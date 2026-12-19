@@ -23,7 +23,9 @@ nav a.on{background:var(--ac);color:var(--on)}
 <iframe id="view" title="Content" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
 <script>
 // The top bar stays put; clicking a button swaps what is shown in the embed below.
-var PAGES={yt:'/yt',media:'/media'};
+// Plain file names (no leading slash) so it works from any folder.
+// Change these if your files are named differently.
+var PAGES={yt:'yt.html',media:'media.html'};
 function show(){
   var k=location.hash.slice(1);if(!PAGES[k])k='yt';
   var f=document.getElementById('view');
