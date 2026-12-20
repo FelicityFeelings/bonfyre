@@ -65,10 +65,10 @@
       style=document.createElement('style');style.id='vanta-cursor-style';
       style.textContent=[
         'html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:none!important}',
-        '#vanta-ipad-cursor{position:fixed;left:0;top:0;width:30px;height:30px;z-index:2147483647;pointer-events:none;border:1.5px solid rgba(255,255,255,.88);background:rgba(255,255,255,.13);box-shadow:0 2px 12px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.08);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-radius:50%;transform:translate3d(-50%,-50%,0);transition:width .2s cubic-bezier(.2,.8,.2,1),height .2s cubic-bezier(.2,.8,.2,1),border-radius .2s,background .2s,border-color .2s,opacity .15s;opacity:0}',
+        '#vanta-ipad-cursor{position:fixed;left:0;top:0;width:30px;height:30px;z-index:2147483647;pointer-events:none;border:1.5px solid rgba(255,255,255,.88);background:rgba(255,255,255,.13);box-shadow:0 2px 12px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.08);border-radius:50%;transform:translate3d(-50%,-50%,0);transition:width .2s cubic-bezier(.2,.8,.2,1),height .2s cubic-bezier(.2,.8,.2,1),border-radius .2s,background .2s,border-color .2s,opacity .15s;opacity:0}',
         '#vanta-ipad-cursor.visible{opacity:1}',
-        '#vanta-ipad-cursor.button{border-color:color-mix(in srgb,var(--ac,#ffb02e) 75%,white);background:color-mix(in srgb,var(--ac,#ffb02e) 17%,transparent);box-shadow:0 3px 18px rgba(0,0,0,.16),inset 0 0 0 1px color-mix(in srgb,var(--ac,#ffb02e) 24%,transparent)}',
-        '#vanta-ipad-cursor.text{width:3px!important;height:25px!important;border:0;border-radius:3px;background:var(--ac,#ffb02e);box-shadow:0 0 9px color-mix(in srgb,var(--ac,#ffb02e) 55%,transparent);backdrop-filter:none}',
+        '#vanta-ipad-cursor.button{border-color:color-mix(in srgb,var(--ac,#ffb02e) 75%,white);background:color-mix(in srgb,var(--ac,#ffb02e) 12%,transparent);box-shadow:0 3px 18px rgba(0,0,0,.16),inset 0 0 0 1px color-mix(in srgb,var(--ac,#ffb02e) 24%,transparent)}',
+        '#vanta-ipad-cursor.text{width:3px!important;height:25px!important;border:0;border-radius:3px;background:var(--ac,#ffb02e);box-shadow:0 0 9px color-mix(in srgb,var(--ac,#ffb02e) 55%,transparent);',
         '@media(pointer:coarse){html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:auto!important}#vanta-ipad-cursor{display:none!important}}'
       ].join('');
       document.head.appendChild(style);
@@ -83,7 +83,7 @@
       }
     };
     overHandler=function(e){
-      var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],input[type="button"],input[type="submit"],.btn,.chip,.dot,.ib'):null;
+      var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],input[type="button"],input[type="submit"],.btn,.chip,.dot,.ib,.pc,.po,.card,.th,.ch,.ep,.cg a,.hero,.actor,.poster,.thumbnail'):null;
       if(t){
         var r=t.getBoundingClientRect();cursorEl._target=t;cursorEl.classList.remove('text');cursorEl.classList.add('button');
         cursorEl.style.width=Math.max(1,r.width)+'px';cursorEl.style.height=Math.max(1,r.height)+'px';cursorEl.style.borderRadius=getComputedStyle(t).borderRadius||'12px';
