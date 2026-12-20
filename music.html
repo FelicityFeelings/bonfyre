@@ -39,9 +39,12 @@ nav button.on{color:var(--gold);border-color:var(--gold)}
 .info a{color:var(--mute);cursor:pointer;margin:0 6px;text-decoration:underline;text-underline-offset:3px}
 .info a:hover{color:var(--gold)}
 .mute{color:var(--mute)}
-.seek{position:relative;height:6px;background:var(--line);border-radius:3px;cursor:pointer;margin:6px 0 4px}
+.seek{position:relative;height:6px;background:var(--line);border-radius:3px;cursor:pointer;margin:10px 0 6px;touch-action:none}
 .seek::before{content:"";position:absolute;inset:-8px 0}
-#bar,#mbar{height:100%;width:0;background:var(--gold);border-radius:3px;pointer-events:none}
+#bar,#mbar{position:relative;height:100%;width:0;background:var(--gold);border-radius:3px;pointer-events:none}
+#bar::after,#mbar::after{display:none;content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--mute);border:2px solid var(--text);box-shadow:0 1px 4px #0008;transition:transform .15s}
+body.live #bar::after,body.live #mbar::after{display:block}
+.seek:hover #bar::after,.seek:hover #mbar::after{transform:scale(1.2)}
 .times{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
 .ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin:16px 0}
 .ctl button{width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:17px}
@@ -173,6 +176,7 @@ const it = async p => {
 
 let yt, ready = false, pending = null, hintTimer, cur, cands = [], queue = [], qi = 0, favs = [], follows = [], savedAlbums = [], lyr = [], lk = -1, hold = false, ht, shuffle = false, kind = 'song', tab = '', stack = [];
 const fns = [];
+let drag = false;
 
 /* storage: Claude's window.storage if present, otherwise localStorage */
 const store = {
@@ -350,6 +354,7 @@ async function ytSearch(s) {
 async function play(list, i) {
   queue = list; qi = i;
   const s = cur = list[i], img = s.artworkUrl100.replace('100x100', '600x600');
+  document.body.classList.add('live');
   $('#title').textContent = s.trackName;
   $('#pa').textContent = s.artistName;
   $('#pb').textContent = s.collectionName || '';
@@ -391,7 +396,7 @@ async function loadLyrics(s) {
 setInterval(() => {
   if (!cur || !yt?.getCurrentTime) return;
   const t = yt.getCurrentTime(), d = yt.getDuration() || 0;
-  $('#bar').style.width = $('#mbar').style.width = (d ? t / d * 100 : 0) + '%';
+  if (!drag) $('#bar').style.width = $('#mbar').style.width = (d ? t / d * 100 : 0) + '%';
   $('#t0').textContent = $('#mcur').textContent = fmt(t); $('#t1').textContent = $('#mdur').textContent = fmt(d);
   const k = lyr.findLastIndex ? lyr.findLastIndex(l => l.time <= t) : -1;
   if (k === lk) return;
@@ -437,7 +442,19 @@ $('#fav').onclick = () => {
 $('#pa').onclick = () => { showTab('search'); nav(() => artistPage(cur.artistId)); };
 $('#pb').onclick = () => { showTab('search'); nav(() => albumPage(cur)); };
 $('#vol').oninput = e => yt?.setVolume?.(+e.target.value);
-$('#seek').onclick = $('#mseek').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); yt?.getDuration && yt.seekTo((e.clientX - r.left) / r.width * yt.getDuration(), true); };
+/* click or drag the dot on either progress bar */
+['#seek', '#mseek'].forEach(sel => {
+  const el = $(sel);
+  const go = e => {
+    if (!yt?.getDuration) return;
+    const r = el.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    yt.seekTo(f * yt.getDuration(), true);
+    $('#bar').style.width = $('#mbar').style.width = f * 100 + '%';
+  };
+  el.onpointerdown = e => { drag = true; el.setPointerCapture(e.pointerId); go(e); };
+  el.onpointermove = e => { if (drag) go(e); };
+  el.onpointerup = el.onpointercancel = () => { drag = false; };
+});
 $('#lyr').onclick = e => { const p = e.target.closest('[data-t]'); if (p && yt?.seekTo) { yt.seekTo(+p.dataset.t, true); yt.playVideo(); } };
 ['wheel', 'touchmove'].forEach(ev => $('#lyr').addEventListener(ev, () => { hold = true; clearTimeout(ht); ht = setTimeout(() => hold = false, 3000); }, { passive: true }));
 document.onkeydown = e => {
