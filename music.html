@@ -151,9 +151,9 @@ h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
 </main>
 <div id="yt"></div>
 
+<script src="api.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-const KEY = 'AIzaSyDLoGGd9slnoxhKzx1BBPXI9ijnBnn2MDI';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -332,16 +332,21 @@ function paintFav() {
   $('#fav').classList.toggle('on', !!on);
 }
 
-/* try several queries so one unlucky search doesn't leave us with nothing to play */
+/* try several queries so one unlucky search doesn't leave us with nothing to play.
+   All YouTube requests go through api.js, so no key lives in this page. */
 async function ytSearch(s) {
   const good = x => /audio|lyric|topic/i.test(x.snippet.title + x.snippet.channelTitle) && !/music video|\bmv\b/i.test(x.snippet.title);
   const ids = [];
   let failure = null;
   for (const suffix of ['audio', 'lyrics', '']) {
     try {
-      const q = encodeURIComponent(`${s.trackName} ${s.artistName} ${suffix}`.trim());
-      const d = await (await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${q}&type=video&videoEmbeddable=true&maxResults=5&key=${KEY}`)).json();
-      if (d.error) throw new Error(d.error.message);
+      const d = await api('search', {
+        part: 'snippet',
+        q: `${s.trackName} ${s.artistName} ${suffix}`.trim(),
+        type: 'video',
+        videoEmbeddable: 'true',
+        maxResults: 5
+      });
       const v = d.items || [];
       [...v.filter(good), ...v.filter(x => !good(x))].forEach(x => { if (x.id?.videoId && !ids.includes(x.id.videoId)) ids.push(x.id.videoId); });
       if (ids.length >= 3) break;
@@ -370,7 +375,7 @@ async function play(list, i) {
     if (cur !== s) return;
     cands = found;
     tryCand();
-  } catch (e) { if (cur === s) note('YouTube search failed: ' + e.message); }
+  } catch (e) { if (cur === s) note(e.quota ? 'Daily YouTube quota reached. Try again tomorrow.' : 'YouTube search failed: ' + e.message); }
 }
 
 async function loadLyrics(s) {
