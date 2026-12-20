@@ -57,13 +57,27 @@
   function cursorEnabled(){return store.ipadCursor!==false;}
   function tagCursorTargets(root){
     root=root||document;
-    if(!root||!root.querySelectorAll)return;
-    root.querySelectorAll('a,button,.tile,.po,.th > img,[role="button"],[data-c],[data-m],[data-a]').forEach(function(el){
+    if(!root)return;
+    // The package measures the element carrying data-cursor. Use the actual
+    // thumbnail frame (not the card or the img's intrinsic box), and the
+    // complete nav link (icon + label) as a single target.
+    var selector='.th,.po,.tile,nav a,a,button,[role="button"],[data-c],[data-m],[data-a]';
+    var nodes=[];
+    if(root.nodeType===1&&root.matches&&root.matches(selector))nodes.push(root);
+    if(root.querySelectorAll)nodes=nodes.concat(Array.from(root.querySelectorAll(selector)));
+    nodes.forEach(function(el){
+      // Do not let nested anchors/buttons/icons create a second overlapping target.
+      if(el.closest('.th')&& !el.classList.contains('th'))return;
+      if(el.closest('nav a')&&el.tagName!=='A')return;
       if(!el.hasAttribute('data-cursor'))el.setAttribute('data-cursor','block');
+      el.querySelectorAll('svg,img,span,i').forEach(function(child){
+        if(child!==el&&child.getAttribute('data-cursor')==='block')child.removeAttribute('data-cursor');
+      });
     });
-    root.querySelectorAll('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]').forEach(function(el){
-      if(!el.hasAttribute('data-cursor'))el.setAttribute('data-cursor','text');
-    });
+    var fields=[];
+    if(root.nodeType===1&&root.matches&&root.matches('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]'))fields.push(root);
+    if(root.querySelectorAll)fields=fields.concat(Array.from(root.querySelectorAll('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]')));
+    fields.forEach(function(el){el.setAttribute('data-cursor','text');});
   }
   function cursorConfig(){
     var light=document.documentElement.dataset.theme==='light';
@@ -83,8 +97,10 @@
   function startCursor(){
     if(!cursorModule||cursorActive||window.__vantaIpadCursorStarted||!finePointer||!motionAllowed||!cursorEnabled())return;
     try{
+      if(document.querySelector('[data-vanta-cursor-instance]'))return;
       tagCursorTargets(document);
       cursorModule.initCursor(cursorConfig());
+      var cursorInstance=document.createElement('span');cursorInstance.setAttribute('data-vanta-cursor-instance','');cursorInstance.hidden=true;document.documentElement.appendChild(cursorInstance);
       cursorActive=true;window.__vantaIpadCursorStarted=true;
       document.documentElement.classList.add('ipad-cursor-ready');
       if(!targetObserver){
@@ -97,6 +113,7 @@
   }
   function stopCursor(){
     document.documentElement.classList.remove('ipad-cursor-ready');
+    var cursorInstance=document.querySelector('[data-vanta-cursor-instance]');if(cursorInstance)cursorInstance.remove();
     if(cursorActive&&cursorModule&&typeof cursorModule.disposeCursor==='function'){
       try{cursorModule.disposeCursor();}catch(e){console.warn('iPad cursor cleanup failed',e);}
     }
