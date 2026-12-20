@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VANTA</title>
+<title>Video</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="settings.js" data-format="json"></script>
 <style>
@@ -18,7 +18,6 @@ input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac)}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header{position:fixed;inset:0 0 auto;height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--hdr);backdrop-filter:blur(10px);z-index:30;border-bottom:1px solid var(--line)}
-.logo{font-weight:800;font-size:20px;letter-spacing:.5px}.logo b{color:var(--ac)}
 .ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:.2s}.ib:hover{background:var(--panel)}
 .sbox{flex:1;max-width:560px;margin:0 auto;position:relative;display:flex;gap:8px}
 .sbox input{flex:1;border-radius:22px;padding:10px 18px}
@@ -105,7 +104,6 @@ a.btn{text-decoration:none;color:inherit}a.btn.pri{color:var(--on,#111)}
 </style></head><body class="sb-closed">
 <header>
  <button class="ib" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
- <a class="logo" href="#/" style="color:inherit;text-decoration:none">VAN<b>TA</b></a>
  <form class="sbox" id="sf" autocomplete="off"><input id="q" placeholder="Search videos and channels"><div id="sug"></div><button class="btn pri" aria-label="Search">Search</button></form>
 </header>
 <nav id="nav"></nav><div class="scrim" id="scrim"></div>
@@ -318,7 +316,7 @@ async function watch(id){
   await ytLoad();if(!$('#yt'))return;
   P=new YT.Player('yt',{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,autoplay:ls.get('autoplay',true)?1:0,origin:location.protocol.startsWith('http')?location.origin:undefined},
    events:{onReady:()=>{P.setVolume(ls.get('vol',80));if(speed!==1)P.setPlaybackRate(speed);dur0=P.getDuration();timer=setInterval(tick,250);$('#ld').classList.remove('show')},
-    onStateChange:e=>{const s=e.data;pl.classList.toggle('paused',s!==1);$('#pp').innerHTML=ic(s===1?'pause':'play');$('#ld').classList.toggle('show',s===3||s===-1&&0);
+    onStateChange:e=>{const s=e.data;pl.classList.toggle('paused',s!==1);$('#pp').innerHTML=ic(s===1?'pause':'play');$('#ld').classList.toggle('show',s===3||s===-1&0);
      $('#bp').innerHTML=s===1?'':`<div class="ib" style="width:72px;height:72px;background:rgba(0,0,0,.5)">${ic('play')}</div>`;
      if(s===1){dur0=P.getDuration();if(P.getPlaybackRate()!==speed)P.setPlaybackRate(speed)}if(s===0&&loop){P.seekTo(0);P.playVideo()}},
     onError:e=>{$('#ld').classList.remove('show');$('#er').classList.add('show');$('#em').textContent=({2:'Invalid video ID.',5:'Playback error.',100:'This video was removed or is private.',101:'The owner disabled embedding.',150:'The owner disabled embedding.',153:'Embedding failed. Open this file from a web address (http), not file://.'})[e.data]||'This video can\'t be played here.'}}});
@@ -350,7 +348,7 @@ async function watch(id){
   try{
     const j=await vids([id]);const v=j.items[0];if(!v){$('#info').innerHTML='<div class="empty">Video not found.</div>';return}
     const s=v.snippet,c=(await chans([s.channelId]))[s.channelId];
-    st.hist=[id,...st.hist.filter(x=>x!==id)].slice(0,100);save('hist');document.title=s.title+' · VANTA';
+    st.hist=[id,...st.hist.filter(x=>x!==id)].slice(0,100);save('hist');document.title=s.title;
     const lk=st.liked.includes(id),dl=st.disliked.includes(id),sb=st.subs.includes(s.channelId);
     $('#info').innerHTML=`<h2 style="margin:14px 0 4px;font-size:20px">${esc(s.title)}</h2>
     <div class="meta" style="align-items:center;flex-wrap:wrap;gap:14px"><img class="av" src="${c.snippet.thumbnails.default.url}" alt=""><div style="cursor:pointer" id="cl"><b>${esc(s.channelTitle)}</b><div class="sub">${fmtN(c.statistics.subscriberCount)} subscribers</div></div>
@@ -420,7 +418,7 @@ async function shorts(qq){
 
 // ---------- router ----------
 async function route(){
-  cleanup.forEach(f=>f());cleanup=[];document.title='VANTA';document.body.classList.remove('peek');$('#drawer').classList.remove('show');scrollTo(0,0);
+  cleanup.forEach(f=>f());cleanup=[];document.title='Video';document.body.classList.remove('peek');$('#drawer').classList.remove('show');scrollTo(0,0);
   const h=location.hash||'#/',[,p,a]=h.match(/^#\/([^/]*)\/?(.*)$/)||[];
   const back=$('#route-back');const sidebarPages=new Set(['','shorts','subs','history','playlists','liked']);const showBack=!sidebarPages.has(p);back.style.display=showBack?'inline-flex':'none';document.body.classList.toggle('has-route-back',showBack);
   $$('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.h===h||(x.dataset.h==='#/'&&!p)));
