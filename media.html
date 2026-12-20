@@ -4,6 +4,7 @@
 <title>Media</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="settings.js" data-format="json"></script>
+<script src="settings-extra.js"></script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--r:14px;--side:64px;--hdr:rgba(12,15,22,.9);--on:#111;color-scheme:dark}
 html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;--hdr:rgba(244,246,250,.92);color-scheme:light}
@@ -33,6 +34,7 @@ nav a:hover,nav .tg:hover{background:var(--panel);color:var(--tx)}nav a.on{backg
 nav hr{border:0;border-top:1px solid var(--line);margin:10px 4px}
 .subnav{display:none}.subnav.open{display:block}nav:not(:hover) #cat{display:none}
 .subnav a.cl{font-size:12.5px;padding:8px 14px;white-space:normal}.subnav a.cl span{max-width:none}
+.subnav a img{width:24px;height:24px;border-radius:6px;object-fit:contain;background:rgba(255,255,255,.1);flex:none}
 .fb{width:24px;height:24px;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
 main{margin:60px 0 0 var(--side);padding:20px;min-height:calc(100vh - 60px)}
 #route-back{position:fixed;top:70px;left:calc(var(--side) + 20px);z-index:18;display:none;box-shadow:0 4px 18px rgba(0,0,0,.18)}body.has-back main{padding-top:66px}
@@ -79,6 +81,11 @@ body.noanim *{animation:none!important;transition:none!important}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--on,#111);padding:10px 20px;border-radius:20px;z-index:99;font-weight:600}
 @media(max-width:700px){.dt{grid-template-columns:110px 1fr;gap:14px;margin-top:-50px}.dt h1{margin-top:30px}.actor{grid-template-columns:100px 1fr}.hc{padding:20px}#route-back{left:76px}}
 @media(max-width:800px){#route-back{left:76px}main{padding:14px}}
+/* extra settings (settings-extra.js) */
+body.nav-open{--side:224px}body.nav-open nav{width:224px}body.nav-open nav a,body.nav-open nav .tg{justify-content:flex-start;padding:11px 14px;gap:16px}body.nav-open nav a span,body.nav-open nav .tg span{max-width:150px;opacity:1}body.nav-open nav:not(:hover) #cat.open{display:block}
+body.no-ratings .rb{display:none}body.no-hero .hero{display:none}
+body.spoiler .ep img,body.spoiler .ep .ph{filter:blur(14px)}body.spoiler .ep p{filter:blur(5px);transition:.2s}body.spoiler .ep:hover img,body.spoiler .ep:hover .ph,body.spoiler .ep:hover p{filter:none}
+body.hide-svc #pt,body.hide-svc #pv,body.hide-studio #ct,body.hide-studio #cat{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header>
@@ -107,13 +114,13 @@ const backLink=()=>{const t=stack[stack.length-1];return names[t]?`<button class
 
 // ---------- settings.js integration ----------
 // Theme, accent, thumbnail size and animations are stored as prefixed JSON keys and applied by settings.js.
-const applyPrefs=()=>{try{window.VS&&VS.applyBasic()}catch(e){console.warn('settings.js not applied',e)}};
+const applyPrefs=()=>{try{typeof VS!=='undefined'&&VS.applyBasic()}catch(e){console.warn('settings.js not applied',e)}window.VX&&VX.apply()};
 applyPrefs();
 addEventListener('storage',e=>{if(!e.key||e.key.startsWith('vanta_'))applyPrefs()});
 
 // ---------- TMDB ----------
 const KEY='79c1de8a90112f2951a563bb7ce87969',IMG='https://image.tmdb.org/t/p/',cache=new Map();
-async function tmdb(p,q={}){const u=new URL('https://api.themoviedb.org/3/'+p);u.searchParams.set('api_key',KEY);for(const[k,v]of Object.entries(q))if(v!==''&&v!=null)u.searchParams.set(k,v);const ck=u.toString();if(cache.has(ck))return cache.get(ck);const r=await fetch(ck),j=await r.json();if(!r.ok)throw Error(j.status_message||'Could not load TMDB data');cache.set(ck,j);return j}
+async function tmdb(p,q={}){const u=new URL('https://api.themoviedb.org/3/'+p);u.searchParams.set('api_key',KEY);if(!('language' in q))u.searchParams.set('language',window.VX?VX.get('lang','en-US'):'en-US');for(const[k,v]of Object.entries(q))if(v!==''&&v!=null)u.searchParams.set(k,v);const ck=u.toString();if(cache.has(ck))return cache.get(ck);const r=await fetch(ck),j=await r.json();if(!r.ok)throw Error(j.status_message||'Could not load TMDB data');cache.set(ck,j);return j}
 const region=()=>ls.get('region','US');
 const tt=x=>x.title||x.name||'Untitled',yr=x=>(x.release_date||x.first_air_date||'').slice(0,4),rt=x=>x.vote_average?'★ '+x.vote_average.toFixed(1):'';
 const errView=e=>`<div class="empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p><br><button class="btn pri" onclick="cache.clear();route()">Try again</button></div>`;
@@ -146,7 +153,7 @@ async function loadProviders(){
   const u=[...new Map([...(m.results||[]),...(t.results||[])].filter(x=>x.provider_id&&x.logo_path).map(x=>[x.provider_id,x])).values()];
   const cr=u.find(x=>+x.provider_id===283)||{provider_id:283,provider_name:'Crunchyroll',logo_path:null},pop=[8,9,15,337,386,531,1899,350,283];
   providers=[...u.filter(x=>+x.provider_id!==283),cr].sort((a,b)=>{const i=pop.indexOf(+a.provider_id),j=pop.indexOf(+b.provider_id);return i>-1||j>-1?(i<0?999:i)-(j<0?999:j):(a.display_priority??999)-(b.display_priority??999)}).slice(0,28);
-  $('#pv').innerHTML=providers.map(p=>`<a href="#/service/${p.provider_id}" data-h="#/service/${p.provider_id}" title="${esc(p.provider_name)}"><i class="fb">${esc(String(p.provider_name||'?').slice(0,1))}</i><span>${esc(p.provider_name)}</span></a>`).join('');
+  $('#pv').innerHTML=providers.map(p=>`<a href="#/service/${p.provider_id}" data-h="#/service/${p.provider_id}" title="${esc(p.provider_name)}">${p.logo_path?`<img loading="lazy" src="${IMG}w92${p.logo_path}" alt="">`:`<i class="fb">${esc(String(p.provider_name||'?').slice(0,1))}</i>`}<span>${esc(p.provider_name)}</span></a>`).join('');
  }catch(e){$('#pv').innerHTML='<a href="#/service/283" data-h="#/service/283"><i class="fb">CR</i><span>Crunchyroll</span></a>'}
  mark()}
 const mark=()=>{const h=location.hash||'#/',p=(h.match(/^#\/([^/]*)/)||[])[1]||'';$$('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.h===h||(x.dataset.h==='#/'&&!p)));if(p==='service')openSub('#pt','#pv',true);if(p==='brand')openSub('#ct','#cat',true)};
@@ -162,8 +169,8 @@ async function home(){
   const show=n=>{i=n;$$('.hs').forEach((x,k)=>x.classList.toggle('on',k===n));$$('.hd button').forEach((x,k)=>x.classList.toggle('on',k===n))};
   $('.hd').onclick=e=>{const b=e.target.closest('[data-d]');if(b)show(+b.dataset.d)};
   clearInterval(heroT);if(items.length>1)heroT=setInterval(()=>show((i+1)%items.length),6500);
-  $('#cm').innerHTML=m.results.filter(x=>x.poster_path).slice(0,18).map(x=>pc(x,'movie')).join('');
-  $('#cs').innerHTML=s.results.filter(x=>x.poster_path).slice(0,18).map(x=>pc(x,'tv')).join('');
+  $('#cm').innerHTML=m.results.filter(x=>x.poster_path).slice(0,+(window.VX?VX.get('homecount',18):18)).map(x=>pc(x,'movie')).join('');
+  $('#cs').innerHTML=s.results.filter(x=>x.poster_path).slice(0,+(window.VX?VX.get('homecount',18):18)).map(x=>pc(x,'tv')).join('');
  }catch(e){$('#app').innerHTML=errView(e)}
 }
 function browse(kind,f){
