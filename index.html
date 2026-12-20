@@ -1874,7 +1874,6 @@ const T=[['sci','Basic calculator','Everyday and scientific keys, DEG/RAD, memor
 const GR=[['math','Math',['sci','graph','solve','matrix','stats','geo','num','unit','fin','trig','seq','poly','sys','logic','ref','prac']],['code','Code',['html','py','json','enc','md','csv','jsoncsv','regex','uuid','gradient','shadow','diff']],['text','Text',['wc','case','notes']],['every','Everyday',['pw','rnd','color','timer','date','pdf','image','imageformat','filesize','bill','contrast']]];
 const TT=Object.fromEntries(T.map(t=>[t[0],t])),grpOf=k=>(GR.find(g=>g[2].includes(k))||[])[0];
 let openG=S.get('ng',{math:0,code:0,text:0,every:0});
-// Start with the Math dropdown collapsed on every launch, even if it was left open previously.
 openG.math=0;S.set('ng',openG);
 const GI={math:'fa-square-root-variable',code:'fa-code',text:'fa-font',every:'fa-toolbox'};
 $('#nav').innerHTML='<h1>Bonfyre</h1><a data-v="home" class="top-l"><i class="fa-solid fa-fire-flame-curved"></i>Bonfyre</a>'+GR.map(g=>`<div class="grp" data-g="${g[0]}"><button class="gh" data-g="${g[0]}" aria-expanded="false"><span><i class="fa-solid ${GI[g[0]]}"></i>${g[1]}</span><span class="car"></span></button><div class="gb">${g[2].map(k=>`<a data-v="${k}">${TT[k][1]}</a>`).join('')}</div></div>`).join('')+'<a data-v="settings" class="top-l"><i class="fa-solid fa-gear"></i>Settings</a>';
@@ -2199,47 +2198,47 @@ $('#dto').textContent=`Age: ${ymd(b,t)}\nDays lived: ${Math.round((t-b)/864e5).t
 /* ---------- extra utility tools ---------- */
 const dlBlob=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
 const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-// PDF merge and page extraction (pdf-lib CDN)
+// pdf merge
 $('#pdfMerge').onclick=async()=>{try{if(!window.PDFLib)throw Error('PDF library did not load. Check your internet connection.');const files=[...$('#pdfFiles').files];if(files.length<2)throw Error('Choose at least two PDF files.');const out=await PDFLib.PDFDocument.create();for(const f of files){const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());const pages=await out.copyPages(doc,doc.getPageIndices());pages.forEach(pg=>out.addPage(pg))}dlBlob('merged.pdf',new Blob([await out.save()],{type:'application/pdf'}));$('#pdfOut').textContent=`Merged ${files.length} PDFs into ${out.getPageCount()} pages.`}catch(e){bad('#pdfOut',e)}};
 $('#pdfSplit').onclick=async()=>{try{if(!window.PDFLib)throw Error('PDF library did not load. Check your internet connection.');const f=$('#pdfSplitFile').files[0];if(!f)throw Error('Choose a PDF file.');const src=await PDFLib.PDFDocument.load(await f.arrayBuffer()),spec=$('#pdfPages').value.trim();if(!spec)throw Error('Enter pages, e.g. 1-3,5.');const idx=[];for(const part of spec.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('Use a page list like 1-3,5.');let a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>src.getPageCount())throw Error(`Page range ${part} is outside 1–${src.getPageCount()}.`);for(let n=a;n<=b;n++)idx.push(n-1)}const out=await PDFLib.PDFDocument.create(),pages=await out.copyPages(src,[...new Set(idx)]);pages.forEach(pg=>out.addPage(pg));dlBlob('extracted-pages.pdf',new Blob([await out.save()],{type:'application/pdf'}));$('#pdfOut').textContent=`Extracted ${pages.length} page(s) from ${src.getPageCount()} total pages.`}catch(e){bad('#pdfOut',e)}};
-// Image compressor and resizer
+// compresser and resizer
 let imgObj=null;$('#imgQ').oninput=()=>$('#imgQVal').textContent=$('#imgQ').value+'%';$('#imgFile').onchange=()=>{const f=$('#imgFile').files[0];if(!f)return;const u=URL.createObjectURL(f);imgObj=new Image();imgObj.onload=()=>{$('#imgW').value=imgObj.naturalWidth;$('#imgH').value=imgObj.naturalHeight;$('#imgPreview').src=u;$('#imgPreview').style.display='block';$('#imgOut').textContent=`Original: ${imgObj.naturalWidth} × ${imgObj.naturalHeight}px · ${(f.size/1024).toFixed(1)} KB`};imgObj.src=u};$('#imgGo').onclick=()=>{try{if(!imgObj)throw Error('Choose an image first.');const w=Math.max(1,Math.floor(+$('#imgW').value||imgObj.naturalWidth)),h=Math.max(1,Math.floor(+$('#imgH').value||imgObj.naturalHeight));if(w*h>40000000)throw Error('Image dimensions are too large (maximum 40 megapixels).');const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(imgObj,0,0,w,h);c.toBlob(b=>{if(!b){$('#imgOut').textContent='Could not convert this image format.';return}dlBlob('converted-image.'+({'image/webp':'webp','image/jpeg':'jpg','image/png':'png'}[$('#imgFmt').value]),b);$('#imgOut').textContent=`Output: ${w} × ${h}px · ${(b.size/1024).toFixed(1)} KB`},$('#imgFmt').value,+$('#imgQ').value/100)}catch(e){bad('#imgOut',e)}};
-// Markdown preview (safe, intentionally small Markdown subset)
+// markdown preview
 function renderMD(t){let x=escHTML(t);x=x.replace(/^###### (.*)$/gm,'<h6>$1</h6>').replace(/^##### (.*)$/gm,'<h5>$1</h5>').replace(/^#### (.*)$/gm,'<h4>$1</h4>').replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>').replace(/^[-*] (.*)$/gm,'• $1').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');return x.split(/\n{2,}/).map(p=>/^<h[1-6]>|^<blockquote>/.test(p)?p:'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('')};const mdUpdate=()=>$('#mdPreview').innerHTML=renderMD($('#mdInput').value);$('#mdInput').oninput=mdUpdate;mdUpdate();
-// CSV parsing/serialization with quoted fields
+// csv parsing, etc
 function parseCSV(t){const rows=[];let row=[],v='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(q)throw Error('CSV contains an unclosed quote.');if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}return rows.filter(r=>r.some(c=>c!==''))}function csvCell(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 $('#csvToJson').onclick=()=>{try{const rows=parseCSV($('#csvInput').value);if(rows.length<2)throw Error('Provide a header row and at least one data row.');const heads=rows[0];const data=rows.slice(1).map(r=>Object.fromEntries(heads.map((h,i)=>[h,r[i]??''])));$('#csvOutput').textContent=JSON.stringify(data,null,2)}catch(e){bad('#csvOutput',e)}};$('#jsonToCsv').onclick=()=>{try{const data=JSON.parse($('#csvInput').value);if(!Array.isArray(data)||!data.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))throw Error('Input must be an array of JSON objects.');const keys=[...new Set(data.flatMap(Object.keys))];$('#csvOutput').textContent=[keys.map(csvCell).join(','),...data.map(o=>keys.map(k=>csvCell(o[k])).join(','))].join('\n')}catch(e){bad('#csvOutput',e)}};$('#csvDownload').onclick=()=>dlBlob('converted.csv',new Blob([$('#csvOutput').textContent],{type:'text/csv;charset=utf-8'}));
-// Regex tester
+// regex tester
 $('#rxRun').onclick=()=>{try{const flags=$('#rxFlags').value;if(/[^dgimsuvy]/.test(flags)||new Set(flags).size!==flags.length)throw Error('Use valid, non-duplicated JavaScript regex flags.');const re=new RegExp($('#rxPattern').value,flags),t=$('#rxText').value;let matches=[],m,guard=0;if(re.global||re.sticky){while((m=re.exec(t))&&guard++<1000){matches.push(`Match ${matches.length+1}: “${m[0]}” at index ${m.index}${m.length>1?' · groups: '+m.slice(1).map(x=>x??'').join(', '):''}`);if(m[0]==='')re.lastIndex++}}else{m=re.exec(t);if(m)matches.push(`Match: “${m[0]}” at index ${m.index}`)}$('#rxOut').textContent=matches.length?`${matches.length} match(es) found.\n\n${matches.join('\n')}`:'No matches found.'}catch(e){bad('#rxOut',e)}};
-// UUID generator
+// uuid
 $('#uuidGo').onclick=()=>{try{const n=Math.max(1,Math.min(100,Math.floor(+$('#uuidCount').value)||1));const make=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]%16;return(c==='x'?r:(r&3|8)).toString(16)});$('#uuidOut').textContent=Array.from({length:n},make).join('\n')}catch(e){bad('#uuidOut',e)}};$('#uuidCopy').onclick=e=>copy($('#uuidOut').textContent,e.currentTarget);
-// CSS gradient
+// css gradient
 function gradientUpdate(){const code=`background: linear-gradient(${$('#gradAngle').value}deg, ${$('#gradA').value}, ${$('#gradB').value});`;$('#gradCode').value=code;$('#gradPreview').style.background=code;$('#gradAngleVal').textContent=$('#gradAngle').value+'°'}['#gradA','#gradB','#gradAngle'].forEach(id=>$(id).oninput=gradientUpdate);$('#gradCopy').onclick=e=>copy($('#gradCode').value,e.currentTarget);gradientUpdate();
-// Box shadow
+// shadow of the box
 function shadowUpdate(){const rgba=`rgba(0, 0, 0, ${(+$('#shOpacity').value/100).toFixed(2)})`,code=`box-shadow: ${$('#shX').value}px ${$('#shY').value}px ${$('#shBlur').value}px ${$('#shSpread').value}px ${rgba};`;$('#shadowCode').value=code;$('#shadowPreview>div').style.boxShadow=code.replace('box-shadow: ','').replace(/;$/,'')}['#shX','#shY','#shBlur','#shSpread','#shOpacity'].forEach(id=>$(id).oninput=shadowUpdate);$('#shadowCopy').onclick=e=>copy($('#shadowCode').value,e.currentTarget);shadowUpdate();
 // File size converter
 const units=[['B',1],['KB',1000],['MB',1e6],['GB',1e9],['TB',1e12],['KiB',1024],['MiB',1048576],['GiB',1073741824],['TiB',1099511627776]];function fsUpdate(){const v=Math.max(0,Number($('#fsValue').value)||0),b=v*Number($('#fsFrom').value);$('#fsOut').textContent=units.map(([n,k])=>`${n}: ${(b/k).toLocaleString(undefined,{maximumFractionDigits:6})}`).join('\n')}['#fsValue','#fsFrom'].forEach(id=>$(id).oninput=fsUpdate);fsUpdate();
-// Text diff (line-based)
+// text diff line based
 $('#diffGo').onclick=()=>{const a=$('#diffA').value.split('\n'),b=$('#diffB').value.split('\n'),out=[];let i=0,j=0;while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&a[i]===b[j]){out.push('  '+a[i]);i++;j++}else if(i<a.length&&(!b.slice(j).includes(a[i])||j>=b.length)){out.push('− '+a[i++])}else if(j<b.length&&(!a.slice(i).includes(b[j])||i>=a.length)){out.push('+ '+b[j++])}else{out.push('− '+a[i++]);out.push('+ '+b[j++])}}$('#diffOut').textContent=out.join('\n')||'Texts are identical.'};
 // Split bill
 $('#billGo').onclick=()=>{const subtotal=+$('#billSubtotal').value,tax=+$('#billTax').value,tip=+$('#billTip').value,people=Math.floor(+$('#billPeople').value);if([subtotal,tax,tip].some(x=>!isFinite(x)||x<0)||people<1){bad('#billOut',Error('Enter non-negative amounts and at least one person.'));return}const taxAmt=subtotal*tax/100,tipAmt=subtotal*tip/100,total=subtotal+taxAmt+tipAmt;$('#billOut').textContent=`Subtotal: $${subtotal.toFixed(2)}\nTax: $${taxAmt.toFixed(2)}\nTip: $${tipAmt.toFixed(2)}\nTotal: $${total.toFixed(2)}\n\nEach of ${people} people pays: $${(total/people).toFixed(2)}`};$('#billGo').click();
-// Dedicated JSON to CSV converter
+// JSON to CSV 
 $('#jsonCsvGo').onclick=()=>{try{const data=JSON.parse($('#jsonCsvInput').value);if(!Array.isArray(data)||!data.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))throw Error('Enter an array of JSON objects.');const keys=[...new Set(data.flatMap(Object.keys))];$('#jsonCsvOut').textContent=[keys.map(csvCell).join(','),...data.map(o=>keys.map(k=>csvCell(o[k])).join(','))].join('\n')}catch(e){bad('#jsonCsvOut',e)}};$('#jsonCsvDownload').onclick=()=>dlBlob('data.csv',new Blob([$('#jsonCsvOut').textContent],{type:'text/csv;charset=utf-8'}));
 // Image format converter
 $('#ifGo').onclick=()=>{const f=$('#ifFile').files[0];if(!f){bad('#ifOut',Error('Choose an image first.'));return}const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>{if(!b){bad('#ifOut',Error('Conversion failed.'));return}const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[$('#ifFormat').value];dlBlob('converted.'+ext,b);$('#ifOut').textContent=`Converted ${im.naturalWidth} × ${im.naturalHeight}px · ${(b.size/1024).toFixed(1)} KB`},$('#ifFormat').value,.92);URL.revokeObjectURL(u)};im.onerror=()=>bad('#ifOut',Error('Could not read that image.'));im.src=u};
-// Contrast checker
+// contrast checker
 function contrastUpdate(){const a=$('#conText').value,b=$('#conBg').value,lum2=hx=>{const c=[1,3,5].map(i=>{const v=parseInt(hx.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]},l1=lum2(a),l2=lum2(b),ratio=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);$('#conPreview').style.color=a;$('#conPreview').style.background=b;$('#conOut').textContent=`Contrast ratio: ${ratio.toFixed(2)}:1\nWCAG AA normal text (4.5:1): ${ratio>=4.5?'Pass':'Fail'}\nWCAG AA large text (3:1): ${ratio>=3?'Pass':'Fail'}\nWCAG AAA normal text (7:1): ${ratio>=7?'Pass':'Fail'}`}['#conText','#conBg'].forEach(id=>$(id).oninput=contrastUpdate);contrastUpdate();
 
-/* ---------- home: changing fonts ---------- */
+
 const HF=['Pacifico','Orbitron','"Playfair Display"','"Bebas Neue"','Lobster','"Press Start 2P"','Righteous','Caveat','"Special Elite"','"Abril Fatface"','Monoton','"Permanent Marker"','Georgia','"Courier New"','Impact','"Trebuchet MS"'];
 let hrT=0,hrI=-1;
 function heroRun(on){clearInterval(hrT);hrT=0}
-/* ---------- copy buttons ---------- */
+
 $$('.res').forEach(r=>{const b=document.createElement('button');b.innerHTML='Copy result';b.style.marginTop='6px';b.onclick=()=>{if(r.id==='wco'){const v=$('#wci').value.trim().toLowerCase();if(v==='67'){window.location.href='/bonfyre.html';return}if(v==='41'){window.location.href='/topbar.html';return}}copy(r.innerText,b)};r.after(b)});
 show(location.hash.slice(1)||'home');
 </script>
 <script type="module">
-  // iPad-style magnetic cursor. The system cursor is hidden only while this effect is active.
+  // the ipad cursor thing that took me forever to code but its fine ig
   let cursorModule = null;
   let cursorActive = false;
   let targetObserver = null;
@@ -2319,7 +2318,7 @@ show(location.hash.slice(1)||'home');
       cursorModule = imported.default || imported;
       if (settingEnabled()) startCursor();
 
-      // Keep the custom cursor readable whenever the user switches themes.
+      // keep the custom cursor readable whenever the user switches themes
       new MutationObserver(() => {
         if (!cursorActive || !cursorModule || typeof cursorModule.updateConfig !== 'function') return;
         try { cursorModule.updateConfig(cursorConfig()); }
