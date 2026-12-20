@@ -46,58 +46,78 @@
     if(mx!==mn){var d=mx-mn;sa=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}
     return'hsl('+Math.round((hh+35)%360)+' '+Math.round(Math.max(sa,.5)*100)+'% '+Math.round(l*100)+'%)'}
 
-  // iPad-style pointer. The expanded state covers the entire hovered control.
-  var cursorEl=null,moveHandler=null,overHandler=null,outHandler=null;
+  // iPad-style magnetic cursor: use the same ipad-cursor package and
+  // configuration as the supplied Bonfyre reference files.
+  var cursorModule=null,cursorActive=false,targetObserver=null;
+  var finePointer=matchMedia('(pointer: fine)').matches;
+  var motionAllowed=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!document.getElementById('vanta-ipad-cursor-hide-style')){var cursorHideStyle=document.createElement('style');cursorHideStyle.id='vanta-ipad-cursor-hide-style';cursorHideStyle.textContent='@media (pointer:fine) and (prefers-reduced-motion:no-preference){html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:none!important}}';(document.head||document.documentElement).appendChild(cursorHideStyle);}
+  function cursorEnabled(){return store.ipadCursor!==false;}
+  function tagCursorTargets(root){
+    root=root||document;
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll('a,button,.tile,.pc,.po,.card,.th,.ch,.ep,.hero,.actor,.poster,.thumbnail,[role="button"],[data-c],[data-m],[data-a]').forEach(function(el){
+      if(!el.hasAttribute('data-cursor'))el.setAttribute('data-cursor','block');
+    });
+    root.querySelectorAll('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]').forEach(function(el){
+      if(!el.hasAttribute('data-cursor'))el.setAttribute('data-cursor','text');
+    });
+  }
+  function cursorConfig(){
+    var light=document.documentElement.dataset.theme==='light';
+    var stroke=light?'rgba(25,29,36,0.88)':'rgba(255,255,255,0.9)';
+    var fill=light?'rgba(25,29,36,0.88)':'rgba(255,255,255,0.9)';
+    return {
+      enableLighting:false,
+      enableMouseDownEffect:true,
+      enableAutoTextCursor:true,
+      enableAutoUpdateCursor:true,
+      normalStyle:{width:16,height:16,radius:'50%',background:'transparent',border:'1px solid '+stroke,backdropBlur:'0px',durationPosition:65},
+      textStyle:{width:3,height:22,radius:'3px',background:fill,border:'0',backdropBlur:'0px',durationPosition:55},
+      blockStyle:{radius:'auto',background:'transparent',border:'1px solid '+stroke,backdropBlur:'0px',durationPosition:70},
+      mouseDownStyle:{scale:0.94,background:'transparent',backdropBlur:'0px'}
+    };
+  }
+  function startCursor(){
+    if(!cursorModule||cursorActive||!finePointer||!motionAllowed||!cursorEnabled())return;
+    try{
+      tagCursorTargets(document);
+      cursorModule.initCursor(cursorConfig());
+      cursorActive=true;
+      document.documentElement.classList.add('ipad-cursor-ready');
+      if(!targetObserver){
+        targetObserver=new MutationObserver(function(records){
+          records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)tagCursorTargets(node);});});
+        });
+        targetObserver.observe(document.body,{childList:true,subtree:true});
+      }
+    }catch(e){document.documentElement.classList.remove('ipad-cursor-ready');cursorActive=false;console.warn('iPad cursor unavailable',e);}
+  }
+  function stopCursor(){
+    document.documentElement.classList.remove('ipad-cursor-ready');
+    if(cursorActive&&cursorModule&&typeof cursorModule.disposeCursor==='function'){
+      try{cursorModule.disposeCursor();}catch(e){console.warn('iPad cursor cleanup failed',e);}
+    }
+    cursorActive=false;
+  }
   function applyCursor(){
-    var enabled=store.ipadCursor!==false&&matchMedia('(pointer:fine)').matches;
-    document.documentElement.classList.toggle('ipad-cursor-ready',enabled);
-    if(!enabled){
-      if(moveHandler)document.removeEventListener('pointermove',moveHandler);
-      if(overHandler)document.removeEventListener('pointerover',overHandler,true);
-      if(outHandler)document.removeEventListener('pointerout',outHandler,true);
-      moveHandler=overHandler=outHandler=null;
-      if(cursorEl){cursorEl.remove();cursorEl=null}
-      return;
+    if(!cursorEnabled()){stopCursor();return;}
+    if(cursorActive&&cursorModule&&typeof cursorModule.updateConfig==='function'){
+      try{cursorModule.updateConfig(cursorConfig());}catch(e){}
     }
-    if(cursorEl)return;
-    var style=document.getElementById('vanta-cursor-style');
-    if(!style){
-      style=document.createElement('style');style.id='vanta-cursor-style';
-      style.textContent=[
-        'html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:none!important}',
-        '#vanta-ipad-cursor{position:fixed;left:0;top:0;width:30px;height:30px;z-index:2147483647;pointer-events:none;border:1.5px solid rgba(255,255,255,.88);background:rgba(255,255,255,.13);box-shadow:0 2px 12px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.08);border-radius:50%;transform:translate3d(-50%,-50%,0);transition:width .2s cubic-bezier(.2,.8,.2,1),height .2s cubic-bezier(.2,.8,.2,1),border-radius .2s,background .2s,border-color .2s,opacity .15s;opacity:0}',
-        '#vanta-ipad-cursor.visible{opacity:1}',
-        '#vanta-ipad-cursor.button{border-color:color-mix(in srgb,var(--ac,#ffb02e) 75%,white);background:color-mix(in srgb,var(--ac,#ffb02e) 12%,transparent);box-shadow:0 3px 18px rgba(0,0,0,.16),inset 0 0 0 1px color-mix(in srgb,var(--ac,#ffb02e) 24%,transparent)}',
-        '#vanta-ipad-cursor.text{width:3px!important;height:25px!important;border:0;border-radius:3px;background:var(--ac,#ffb02e);box-shadow:0 0 9px color-mix(in srgb,var(--ac,#ffb02e) 55%,transparent);',
-        '@media(pointer:coarse){html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:auto!important}#vanta-ipad-cursor{display:none!important}}'
-      ].join('');
-      document.head.appendChild(style);
-    }
-    cursorEl=document.createElement('div');cursorEl.id='vanta-ipad-cursor';document.body.appendChild(cursorEl);
-    moveHandler=function(e){
-      cursorEl.style.left=e.clientX+'px';cursorEl.style.top=e.clientY+'px';cursorEl.classList.add('visible');
-      if(cursorEl.classList.contains('button')){
-        var t=cursorEl._target;
-        if(t&&!t.isConnected){cursorEl.classList.remove('button');cursorEl._target=null;return}
-        if(t){var r=t.getBoundingClientRect();cursorEl.style.width=Math.max(1,r.width)+'px';cursorEl.style.height=Math.max(1,r.height)+'px';cursorEl.style.borderRadius=getComputedStyle(t).borderRadius||'12px'}
-      }
-    };
-    overHandler=function(e){
-      var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],input[type="button"],input[type="submit"],.btn,.chip,.dot,.ib,.pc,.po,.card,.th,.ch,.ep,.cg a,.hero,.actor,.poster,.thumbnail'):null;
-      if(t){
-        var r=t.getBoundingClientRect();cursorEl._target=t;cursorEl.classList.remove('text');cursorEl.classList.add('button');
-        cursorEl.style.width=Math.max(1,r.width)+'px';cursorEl.style.height=Math.max(1,r.height)+'px';cursorEl.style.borderRadius=getComputedStyle(t).borderRadius||'12px';
-      }else{
-        cursorEl._target=null;cursorEl.classList.remove('button');
-        var text=e.target&&e.target.closest?e.target.closest('p,h1,h2,h3,h4,h5,h6,span,label,li,a,small,strong,em,.ti,.sub'):null;
-        cursorEl.classList.toggle('text',!!text);
-        if(!text){cursorEl.style.width='30px';cursorEl.style.height='30px';cursorEl.style.borderRadius='50%'}
-      }
-    };
-    outHandler=function(e){if(e.relatedTarget==null)cursorEl.classList.remove('visible')};
-    document.addEventListener('pointermove',moveHandler,{passive:true});
-    document.addEventListener('pointerover',overHandler,true);
-    document.addEventListener('pointerout',outHandler,true);
+    if(cursorModule)startCursor();
+  }
+  window.setBonfyreCursorEnabled=function(enabled){store.ipadCursor=!!enabled;persist();applyCursor();};
+  if(finePointer&&motionAllowed){
+    import('https://unpkg.com/ipad-cursor@0.5.2').then(function(mod){
+      cursorModule=mod.default||mod;
+      if(cursorEnabled())startCursor();
+      new MutationObserver(function(){
+        if(cursorActive&&cursorModule&&typeof cursorModule.updateConfig==='function'){
+          try{cursorModule.updateConfig(cursorConfig());}catch(e){}
+        }
+      }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    }).catch(function(e){document.documentElement.classList.remove('ipad-cursor-ready');console.warn('iPad cursor failed to load',e);});
   }
 
   // used by pages that have no apply code of their own (index, settings)
