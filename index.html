@@ -2234,7 +2234,6 @@ const HF=['Pacifico','Orbitron','"Playfair Display"','"Bebas Neue"','Lobster','"
 let hrT=0,hrI=-1;
 function heroRun(on){clearInterval(hrT);hrT=0}
 
-$$('.res').forEach(r=>{const b=document.createElement('button');b.innerHTML='Copy result';b.style.marginTop='6px';b.onclick=()=>{if(r.id==='wco'){const v=$('#wci').value.trim().toLowerCase();if(v==='67'){window.location.href='/bonfyre.html';return}if(v==='41'){window.location.href='/topbar.html';return}}copy(r.innerText,b)};r.after(b)});
 show(location.hash.slice(1)||'home');
 </script>
 <script type="module">
