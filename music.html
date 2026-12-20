@@ -22,10 +22,8 @@ nav button{flex:1;padding:10px 0;background:none;border:0;border-bottom:2px soli
 nav button.on{color:var(--gold);border-color:var(--gold)}
 .tab{display:none}.tab.on{display:block}
 
-/* heart sits in the controls row */
 #fav.on{color:#ff4757}
 
-/* favorites tab, bottom */
 .bottom{margin-top:20px;border-top:1px solid var(--line);padding-top:20px}
 .bottom button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
 .bottom button:hover{background:var(--bg)}
@@ -54,7 +52,6 @@ body.live #bar::after,body.live #mbar::after{display:block}
 .vol{display:flex;align-items:center;gap:12px;color:var(--gold)}
 input[type=range]{flex:1;accent-color:var(--gold)}
 
-/* search + lists */
 .bar{display:flex;gap:8px;margin-bottom:12px}
 .bar input{flex:1;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;outline:0}
 .bar input:focus{border-color:var(--gold)}
@@ -85,7 +82,6 @@ h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
 .mini{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .mini button{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--gold);color:var(--bg)}
 
-/* lyrics */
 #lyr{max-height:430px;overflow:auto;position:relative;text-align:center;padding:10px 0}
 #lyr p{padding:8px 10px;color:var(--mute);cursor:pointer;border-radius:8px;transition:.25s}
 #lyr p.on{color:var(--gold);font-size:19px;font-weight:700}
@@ -178,7 +174,6 @@ let yt, ready = false, pending = null, hintTimer, cur, cands = [], queue = [], q
 const fns = [];
 let drag = false;
 
-/* storage: Claude's window.storage if present, otherwise localStorage */
 const store = {
   get: async k => { try { return JSON.parse(window.storage ? (await window.storage.get(k)).value : localStorage.getItem(k)) || []; } catch { return []; } },
   set: async (k, v) => { try { const s = JSON.stringify(v); window.storage ? await window.storage.set(k, s) : localStorage.setItem(k, s); } catch {} }
@@ -187,7 +182,6 @@ store.get('music-favorites').then(f => { favs = f; paintFav(); });
 store.get('music-artists').then(f => follows = f);
 store.get('music-albums').then(f => savedAlbums = f);
 
-/* ---------- list rendering ---------- */
 const row = (img, t, s, fn, round) => `<div class="row" data-f="${fns.push(fn) - 1}">${img
   ? `<img class="${round ? 'r' : ''}" src="${esc(img)}" alt="">`
   : `<span class="ph ${round ? 'r' : ''}"${round ? ` data-a="${esc(t)}"` : ''}>${esc(t[0])}</span>`}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`;
@@ -210,7 +204,6 @@ const act = (k, item) => {
 const head = (img, title, sub, list, a) => `<div class="head">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h3>${esc(title)}</h3><p class="mute">${esc(sub)}</p><div class="acts"><button class="btn" data-f="${fns.push(() => play(list, 0)) - 1}">Play all</button>${a ? `<button class="btn${a.get() ? ' ghost' : ''}" data-f="${fns.push(b => { a.toggle(); b.innerHTML = a.html(a.get()); b.classList.toggle('ghost', a.get()); }) - 1}">${a.html(a.get())}</button>` : ''}</div></div></div>`;
 document.addEventListener('click', e => { const r = e.target.closest('[data-f]'); if (r) fns[r.dataset.f](r); });
 
-/* ---------- artist pictures (iTunes has none, so ask Deezer) ---------- */
 const picCache = new Map();
 function artistPic(name) {
   if (!picCache.has(name)) {
@@ -234,7 +227,6 @@ function fillArtists() {
   });
 }
 
-/* ---------- navigation inside the Search tab ---------- */
 async function nav(fn, keep = true) {
   const out = $('#out');
   keep ? stack.push(out.innerHTML) : stack = [];
@@ -246,7 +238,6 @@ async function nav(fn, keep = true) {
 }
 $('#back').onclick = () => { $('#out').innerHTML = stack.pop(); $('#back').hidden = !stack.length; };
 
-/* iTunes returns results ranked by popularity/relevance, so "Most popular" keeps its order */
 const SORT = {
   newest: (a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''),
   az: (a, b) => label(a).localeCompare(label(b))
@@ -278,7 +269,6 @@ async function artistPage(id) {
   return head(pic || albums[0]?.artworkUrl100, name, `${albums.length} albums`, songs, act('artist', { artistId: id, artistName: name })) + '<h4>Top songs</h4>' + songRows(songs) + '<h4>Albums</h4>' + albumRows(albums);
 }
 
-/* ---------- playback ---------- */
 const setIcon = p => ['#play', '#mplay'].forEach(s => $(s).innerHTML = `<i class="fas fa-${p ? 'pause' : 'play'}"></i>`);
 const note = m => { $('#st').textContent = m; $('#ma').textContent = m; };
 
@@ -286,7 +276,6 @@ function load(id) {
   yt.loadVideoById(id);
   yt.playVideo();
   clearTimeout(hintTimer);
-  /* if the browser blocked autoplay, tell the person to press play */
   hintTimer = setTimeout(() => {
     const st = yt?.getPlayerState?.();
     if (cur && st !== 1 && st !== 3 && st !== 0) note('Press play to start');
@@ -332,8 +321,6 @@ function paintFav() {
   $('#fav').classList.toggle('on', !!on);
 }
 
-/* try several queries so one unlucky search doesn't leave us with nothing to play.
-   All YouTube requests go through api.js, so no key lives in this page. */
 async function ytSearch(s) {
   const good = x => /audio|lyric|topic/i.test(x.snippet.title + x.snippet.channelTitle) && !/music video|\bmv\b/i.test(x.snippet.title);
   const ids = [];
@@ -397,7 +384,6 @@ async function loadLyrics(s) {
   } catch { box.innerHTML = '<p class="msg">Couldn’t load lyrics.</p>'; }
 }
 
-/* one timer drives the progress bar and the synced lyrics */
 setInterval(() => {
   if (!cur || !yt?.getCurrentTime) return;
   const t = yt.getCurrentTime(), d = yt.getDuration() || 0;
@@ -411,7 +397,6 @@ setInterval(() => {
   if (ps[k] && !hold) box.scrollTo({ top: ps[k].offsetTop - box.clientHeight / 2, behavior: 'smooth' });
 }, 250);
 
-/* ---------- tabs and events ---------- */
 function renderLibrary() {
   const sec = (t, l, html, hint) => `<h4>${t}</h4>` + (l.length ? html : `<p class="empty">${hint}</p>`);
   $('#favOut').innerHTML =
@@ -447,7 +432,6 @@ $('#fav').onclick = () => {
 $('#pa').onclick = () => { showTab('search'); nav(() => artistPage(cur.artistId)); };
 $('#pb').onclick = () => { showTab('search'); nav(() => albumPage(cur)); };
 $('#vol').oninput = e => yt?.setVolume?.(+e.target.value);
-/* click or drag the dot on either progress bar */
 ['#seek', '#mseek'].forEach(sel => {
   const el = $(sel);
   const go = e => {
