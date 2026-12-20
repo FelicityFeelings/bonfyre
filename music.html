@@ -22,9 +22,7 @@ nav button{flex:1;padding:10px 0;background:none;border:0;border-bottom:2px soli
 nav button.on{color:var(--gold);border-color:var(--gold)}
 .tab{display:none}.tab.on{display:block}
 
-/* favorite heart, top right */
-#fav{position:fixed;top:20px;right:20px;width:44px;height:44px;border-radius:10px;border:0;background:var(--panel);color:var(--mute);font-size:20px;display:grid;place-items:center;z-index:100;box-shadow:0 4px 16px #0006}
-#fav:hover{background:var(--line)}
+/* heart sits in the controls row */
 #fav.on{color:#ff4757}
 
 /* favorites tab, bottom */
@@ -43,7 +41,7 @@ nav button.on{color:var(--gold);border-color:var(--gold)}
 .mute{color:var(--mute)}
 .seek{position:relative;height:6px;background:var(--line);border-radius:3px;cursor:pointer;margin:6px 0 4px}
 .seek::before{content:"";position:absolute;inset:-8px 0}
-#bar{height:100%;width:0;background:var(--gold);border-radius:3px;pointer-events:none}
+#bar,#mbar{height:100%;width:0;background:var(--gold);border-radius:3px;pointer-events:none}
 .times{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
 .ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin:16px 0}
 .ctl button{width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:17px}
@@ -57,7 +55,10 @@ input[type=range]{flex:1;accent-color:var(--gold)}
 .bar{display:flex;gap:8px;margin-bottom:12px}
 .bar input{flex:1;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;outline:0}
 .bar input:focus{border-color:var(--gold)}
-.btn{padding:10px 16px;border-radius:10px;border:0;background:var(--gold);color:var(--bg);font-weight:700}
+.btn{padding:10px 16px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:var(--bg);font-weight:700}
+.btn.ghost{background:none;color:var(--gold)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:6px 8px 12px;color:var(--mute);font-size:14px}
 .chips{display:flex;gap:6px;align-items:center;margin-bottom:14px}
 .chips button{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute)}
 .chips button.on{background:var(--gold);border-color:var(--gold);color:var(--bg)}
@@ -78,7 +79,7 @@ input[type=range]{flex:1;accent-color:var(--gold)}
 .head h3{font-size:19px;line-height:1.2}
 .head .mute{margin:2px 0 8px}
 h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
-.mini{margin-top:16px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:12px}
+.mini{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .mini button{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--gold);color:var(--bg)}
 
 /* lyrics */
@@ -92,7 +93,6 @@ h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
 </head>
 <body>
 <div id="bg"></div>
-<button id="fav" title="Favorite"><i class="far fa-heart"></i></button>
 <main>
   <nav>
     <button data-tab="player"><i class="fas fa-play-circle"></i> Player</button>
@@ -114,6 +114,7 @@ h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
       <button id="prev" title="Previous"><i class="fas fa-backward-step"></i></button>
       <button id="play" class="play" title="Play / pause"><i class="fas fa-play"></i></button>
       <button id="next" title="Next"><i class="fas fa-forward-step"></i></button>
+      <button id="fav" title="Favorite"><i class="far fa-heart"></i></button>
     </div>
     <div class="vol"><i class="fas fa-volume-up"></i><input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume"></div>
   </section>
@@ -132,13 +133,17 @@ h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
 
   <section class="tab" id="favs"><div class="list" id="favOut"></div></section>
 
-  <div class="row mini" id="mini" hidden>
-    <img id="mimg" alt=""><div><b id="mt"></b><small id="ma"></small></div>
-    <button id="mplay" title="Play / pause"><i class="fas fa-play"></i></button>
+  <div class="mini" id="mini" hidden>
+    <div class="row" id="mrow">
+      <img id="mimg" alt=""><div><b id="mt"></b><small id="ma"></small></div>
+      <button id="mplay" title="Play / pause"><i class="fas fa-play"></i></button>
+    </div>
+    <div class="seek" id="mseek"><div id="mbar"></div></div>
+    <div class="times"><span id="mcur">0:00</span><span id="mdur">0:00</span></div>
   </div>
 
   <div class="bottom">
-    <button data-tab="favs"><i class="fas fa-heart"></i> Favorites</button>
+    <button data-tab="favs"><i class="fas fa-bookmark"></i> Your Library</button>
   </div>
 </main>
 <div id="yt"></div>
@@ -166,7 +171,7 @@ const it = async p => {
   return d.results || [];
 };
 
-let yt, ready = false, pending = null, hintTimer, cur, cands = [], queue = [], qi = 0, favs = [], lyr = [], lk = -1, hold = false, ht, shuffle = false, kind = 'song', tab = '', stack = [];
+let yt, ready = false, pending = null, hintTimer, cur, cands = [], queue = [], qi = 0, favs = [], follows = [], savedAlbums = [], lyr = [], lk = -1, hold = false, ht, shuffle = false, kind = 'song', tab = '', stack = [];
 const fns = [];
 
 /* storage: Claude's window.storage if present, otherwise localStorage */
@@ -175,16 +180,31 @@ const store = {
   set: async (k, v) => { try { const s = JSON.stringify(v); window.storage ? await window.storage.set(k, s) : localStorage.setItem(k, s); } catch {} }
 };
 store.get('music-favorites').then(f => { favs = f; paintFav(); });
+store.get('music-artists').then(f => follows = f);
+store.get('music-albums').then(f => savedAlbums = f);
 
 /* ---------- list rendering ---------- */
 const row = (img, t, s, fn, round) => `<div class="row" data-f="${fns.push(fn) - 1}">${img
   ? `<img class="${round ? 'r' : ''}" src="${esc(img)}" alt="">`
   : `<span class="ph ${round ? 'r' : ''}"${round ? ` data-a="${esc(t)}"` : ''}>${esc(t[0])}</span>`}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`;
 const songRows = l => l.map((s, i) => row(s.artworkUrl60, s.trackName, s.artistName, () => play(l, i))).join('');
-const albumRows = l => l.map(a => row(a.artworkUrl100, a.collectionName, `${a.artistName} (${yr(a)})`, () => nav(() => albumPage(a)))).join('');
-const artistRows = l => l.map(a => row(null, a.artistName, a.primaryGenreName || 'Artist', () => nav(() => artistPage(a.artistId)), 1)).join('');
-const head = (img, title, sub, list) => `<div class="head">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h3>${esc(title)}</h3><p class="mute">${esc(sub)}</p><button class="btn" data-f="${fns.push(() => play(list, 0)) - 1}">Play all</button></div></div>`;
-document.addEventListener('click', e => { const r = e.target.closest('[data-f]'); if (r) fns[r.dataset.f](); });
+const albumRows = l => l.map(a => row(a.artworkUrl100, a.collectionName, `${a.artistName} (${yr(a)})`, () => { showTab('search'); nav(() => albumPage(a)); })).join('');
+const artistRows = l => l.map(a => row(null, a.artistName, a.primaryGenreName || 'Artist', () => { showTab('search'); nav(() => artistPage(a.artistId)); }, 1)).join('');
+/* follow artists / save albums */
+const LIB = {
+  artist: { list: () => follows, key: 'artistId', store: 'music-artists', on: '<i class="fas fa-check"></i> Following', off: '<i class="fas fa-plus"></i> Follow' },
+  album: { list: () => savedAlbums, key: 'collectionId', store: 'music-albums', on: '<i class="fas fa-heart"></i> Saved', off: '<i class="far fa-heart"></i> Save' }
+};
+const act = (k, item) => {
+  const c = LIB[k];
+  return {
+    get: () => c.list().some(x => x[c.key] === item[c.key]),
+    toggle: () => { const l = c.list(), i = l.findIndex(x => x[c.key] === item[c.key]); i > -1 ? l.splice(i, 1) : l.push(item); store.set(c.store, l); },
+    html: on => on ? c.on : c.off
+  };
+};
+const head = (img, title, sub, list, a) => `<div class="head">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h3>${esc(title)}</h3><p class="mute">${esc(sub)}</p><div class="acts"><button class="btn" data-f="${fns.push(() => play(list, 0)) - 1}">Play all</button>${a ? `<button class="btn${a.get() ? ' ghost' : ''}" data-f="${fns.push(b => { a.toggle(); b.innerHTML = a.html(a.get()); b.classList.toggle('ghost', a.get()); }) - 1}">${a.html(a.get())}</button>` : ''}</div></div></div>`;
+document.addEventListener('click', e => { const r = e.target.closest('[data-f]'); if (r) fns[r.dataset.f](r); });
 
 /* ---------- artist pictures (iTunes has none, so ask Deezer) ---------- */
 const picCache = new Map();
@@ -200,7 +220,7 @@ function artistPic(name) {
   return picCache.get(name);
 }
 function fillArtists() {
-  $$('#out .ph[data-a]').forEach(async ph => {
+  $$('.ph[data-a]').forEach(async ph => {
     const url = await artistPic(ph.dataset.a);
     if (!url || !ph.isConnected) return;
     const img = new Image();
@@ -242,7 +262,7 @@ function search() {
 
 async function albumPage(a) {
   const songs = (await it(`lookup?id=${a.collectionId}&entity=song`)).filter(x => x.wrapperType === 'track');
-  return head(a.artworkUrl100, a.collectionName, `${a.artistName} (${yr(a)}), ${songs.length} songs`, songs) + songRows(songs);
+  return head(a.artworkUrl100, a.collectionName, `${a.artistName} (${yr(a)}), ${songs.length} songs`, songs, act('album', { collectionId: a.collectionId, collectionName: a.collectionName, artistName: a.artistName, releaseDate: a.releaseDate, artworkUrl100: a.artworkUrl100, artworkUrl60: a.artworkUrl60 })) + songRows(songs);
 }
 
 async function artistPage(id) {
@@ -251,7 +271,7 @@ async function artistPage(id) {
   const albums = a.filter(x => x.wrapperType === 'collection').sort(SORT.newest);
   const name = (s[0] || a[0] || {}).artistName || 'Artist';
   const pic = await artistPic(name);
-  return head(pic || albums[0]?.artworkUrl100, name, `${albums.length} albums`, songs) + '<h4>Top songs</h4>' + songRows(songs) + '<h4>Albums</h4>' + albumRows(albums);
+  return head(pic || albums[0]?.artworkUrl100, name, `${albums.length} albums`, songs, act('artist', { artistId: id, artistName: name })) + '<h4>Top songs</h4>' + songRows(songs) + '<h4>Albums</h4>' + albumRows(albums);
 }
 
 /* ---------- playback ---------- */
@@ -371,8 +391,8 @@ async function loadLyrics(s) {
 setInterval(() => {
   if (!cur || !yt?.getCurrentTime) return;
   const t = yt.getCurrentTime(), d = yt.getDuration() || 0;
-  $('#bar').style.width = (d ? t / d * 100 : 0) + '%';
-  $('#t0').textContent = fmt(t); $('#t1').textContent = fmt(d);
+  $('#bar').style.width = $('#mbar').style.width = (d ? t / d * 100 : 0) + '%';
+  $('#t0').textContent = $('#mcur').textContent = fmt(t); $('#t1').textContent = $('#mdur').textContent = fmt(d);
   const k = lyr.findLastIndex ? lyr.findLastIndex(l => l.time <= t) : -1;
   if (k === lk) return;
   lk = k;
@@ -382,11 +402,19 @@ setInterval(() => {
 }, 250);
 
 /* ---------- tabs and events ---------- */
+function renderLibrary() {
+  const sec = (t, l, html, hint) => `<h4>${t}</h4>` + (l.length ? html : `<p class="empty">${hint}</p>`);
+  $('#favOut').innerHTML =
+    sec('Favorite songs', favs, songRows([...favs]), 'Tap the heart on a song to save it.') +
+    sec('Followed artists', follows, artistRows(follows), 'Open an artist and tap Follow.') +
+    sec('Saved albums', savedAlbums, albumRows(savedAlbums), 'Open an album and tap Save.');
+  fillArtists();
+}
 function showTab(t) {
   tab = t;
   $$('.tab').forEach(e => e.classList.toggle('on', e.id === t));
   $$('button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  if (t === 'favs') { const l = [...favs]; $('#favOut').innerHTML = l.length ? songRows(l) : '<p class="msg">Tap the heart on any song to save it here.</p>'; }
+  if (t === 'favs') renderLibrary();
   if (t === 'lyrics') lk = -2;
   $('#mini').hidden = !cur || t === 'player';
 }
@@ -395,7 +423,7 @@ $$('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; $$('[data-k]
 $('#sort').onchange = $('#go').onclick = search;
 $('#q').onkeydown = e => { if (e.key === 'Enter') search(); };
 $('#play').onclick = $('#mplay').onclick = e => { e.stopPropagation(); toggle(); };
-$('#mini').onclick = () => showTab('player');
+$('#mrow').onclick = () => showTab('player');
 $('#next').onclick = next;
 $('#prev').onclick = prev;
 $('#shuf').onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle('on', shuffle); };
@@ -409,7 +437,7 @@ $('#fav').onclick = () => {
 $('#pa').onclick = () => { showTab('search'); nav(() => artistPage(cur.artistId)); };
 $('#pb').onclick = () => { showTab('search'); nav(() => albumPage(cur)); };
 $('#vol').oninput = e => yt?.setVolume?.(+e.target.value);
-$('#seek').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); yt?.getDuration && yt.seekTo((e.clientX - r.left) / r.width * yt.getDuration(), true); };
+$('#seek').onclick = $('#mseek').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); yt?.getDuration && yt.seekTo((e.clientX - r.left) / r.width * yt.getDuration(), true); };
 $('#lyr').onclick = e => { const p = e.target.closest('[data-t]'); if (p && yt?.seekTo) { yt.seekTo(+p.dataset.t, true); yt.playVideo(); } };
 ['wheel', 'touchmove'].forEach(ev => $('#lyr').addEventListener(ev, () => { hold = true; clearTimeout(ht); ht = setTimeout(() => hold = false, 3000); }, { passive: true }));
 document.onkeydown = e => {
