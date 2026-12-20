@@ -1,10 +1,14 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Orbitron:wght@700&family=Playfair+Display:ital,wght@1,700&family=Bebas+Neue&family=Lobster&family=Press+Start+2P&family=Righteous&family=Caveat:wght@700&family=Special+Elite&family=Abril+Fatface&family=Monoton&family=Permanent+Marker&display=swap">
-<title>Bonfyre</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&amp;family=Orbitron:wght@700&amp;family=Playfair+Display:ital,wght@1,700&amp;family=Bebas+Neue&amp;family=Lobster&amp;family=Press+Start+2P&amp;family=Righteous&amp;family=Caveat:wght@700&amp;family=Special+Elite&amp;family=Abril+Fatface&amp;family=Monoton&amp;family=Permanent+Marker&amp;display=swap" rel="stylesheet"/>
+  <title>
+   Bonfyre
+  </title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
 :root{--bg:#15171b;--p:#1e2127;--p2:#2a2e37;--t:#ece9e1;--m:#9a9ca3;--a:#f2b84b;--b:#56c7b0;--on:#15171b;--r:#ef6f6c;--ln:#343944;--gr:#2a2e37;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -14,7 +18,6 @@
 @media (pointer:fine) and (prefers-reduced-motion:no-preference){html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:none!important}}
 body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;min-height:100vh}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-
 
 nav{width:226px;flex:none;background:var(--p);border-right:1px solid var(--ln);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
 nav h1{font:italic 700 24px Georgia,"Iowan Old Style",serif;margin:0 8px 14px;letter-spacing:.3px}
@@ -79,136 +82,1785 @@ main:has(#v-home:not([hidden])){max-width:none;padding:0;min-height:100vh;displa
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .notes-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;margin-bottom:10px;position:sticky;top:6px;z-index:2}.notes-toolbar button,.notes-toolbar select{width:auto;min-width:32px;padding:5px 8px;border-radius:6px}.notes-toolbar select{max-width:145px}.nt-color{display:flex;align-items:center;gap:3px;padding:2px 5px;border:1px solid var(--ln);border-radius:6px;color:var(--t);font-size:13px}.nt-color input{width:22px;height:24px;padding:0;border:0;background:transparent}.notes-toolbar button:focus{border-color:var(--a)}#nt{min-height:340px;padding:14px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--t);outline:none;overflow-wrap:anywhere}#nt:empty:before{content:attr(data-placeholder);color:var(--m);pointer-events:none}#nt h1,#nt h2,#nt h3{font-family:inherit;font-style:normal}#nt blockquote{border-left:3px solid var(--a);margin-left:0;padding-left:12px;color:var(--m)}#nt pre{white-space:pre-wrap;background:var(--p2);padding:8px;border-radius:6px}
 
-</style></head><body>
-<nav id="nav"></nav>
-<main>
-
-<section id="v-home" aria-label="Bonfyre homepage">
-  <div class="bonfyre-home" role="img" aria-label="A softly animated bonfire">
-    <div class="bonfyre-fire">
-      <div class="bonfyre-glow"></div>
-      <div class="bonfyre-flames">
-        <div class="bonfyre-flame outer"></div>
-        <div class="bonfyre-flame left"></div>
-        <div class="bonfyre-flame right"></div>
-        <div class="bonfyre-flame core"></div>
-        <span class="bonfyre-spark"></span><span class="bonfyre-spark s2"></span><span class="bonfyre-spark s3"></span><span class="bonfyre-spark s4"></span>
+</style>
+ </head>
+ <body>
+  <nav id="nav">
+  </nav>
+  <main>
+   <section aria-label="Bonfyre homepage" id="v-home">
+    <div aria-label="A softly animated bonfire" class="bonfyre-home" role="img">
+     <div class="bonfyre-fire">
+      <div class="bonfyre-glow">
       </div>
-      <div class="bonfyre-logs"><div class="bonfyre-log one"></div><div class="bonfyre-log two"></div></div>
+      <div class="bonfyre-flames">
+       <div class="bonfyre-flame outer">
+       </div>
+       <div class="bonfyre-flame left">
+       </div>
+       <div class="bonfyre-flame right">
+       </div>
+       <div class="bonfyre-flame core">
+       </div>
+       <span class="bonfyre-spark">
+       </span>
+       <span class="bonfyre-spark s2">
+       </span>
+       <span class="bonfyre-spark s3">
+       </span>
+       <span class="bonfyre-spark s4">
+       </span>
+      </div>
+      <div class="bonfyre-logs">
+       <div class="bonfyre-log one">
+       </div>
+       <div class="bonfyre-log two">
+       </div>
+      </div>
+     </div>
     </div>
-  </div>
-</section>
-
-<section id="v-graph" hidden><h2>Graphing calculator</h2><p class="sub">Type an equation or inequality in the black box, e.g. y=mx+b or y&gt;2x-1, then press Enter. Letters like m and b get sliders automatically. Drag to pan, scroll to zoom.</p>
-<div class="card"><input id="eq" autocomplete="off" placeholder="Type y=mx+b or an inequality like y>2x-1, then press Enter" style="background:#000;color:#fff;border-color:#444;font-size:17px;padding:12px 14px;margin-bottom:10px"><canvas id="gc"></canvas><div id="gi" class="sub" style="margin:8px 0 0">Hover the graph to read coordinates.</div></div>
-<div class="card"><div id="fns"></div><div class="row" id="params"></div><div class="row"><button id="addf">Add function</button><button id="gres">Reset view</button>
-<button id="anim">Animate sliders</button><button class="pri" id="roots">Find roots, intersections, critical points</button></div><div class="res" id="groots">Results appear here.</div></div></section>
-
-<section id="v-sci" hidden><h2>Basic calculator</h2><p class="sub">Type or tap the keys. Press Enter or = to calculate. Number pad on the right, scientific keys on the left.</p>
-<div class="card" style="max-width:780px"><input id="disp" placeholder="0" autocomplete="off"><div id="ans"></div>
-<div class="row"><button id="dm">Mode: DEG</button><button id="mc">MC</button><button id="mr">MR</button><button id="mp">M+</button><button id="mm">M−</button><button id="cp">Copy result</button></div>
-<div class="calc"><div class="fnp" id="fnp"></div><div class="keys" id="keys"></div></div></div>
-<div class="card"><b>History</b><div class="res" id="sh" style="margin-top:8px"></div></div></section>
-
-<section id="v-solve" hidden><h2>Equation solver &amp; calculus</h2><p class="sub">Solve equations (steps for linear and quadratic), simplify, differentiate, integrate numerically, take limits.</p>
-<div class="card"><div class="row"><label>Operation<select id="sop" style="width:100%;margin-top:3px"><option value="solve">Solve equation (use =)</option><option value="eval">Evaluate</option><option value="simp">Simplify</option><option value="der">Derivative</option><option value="int">Definite integral</option><option value="lim">Limit</option></select></label>
-<label style="flex:3">Expression or equation<input id="sin" value="2x + 5 = 17"></label></div>
-<div class="row"><label>Variable<input id="sv" value="x"></label><label>Order / a / point<input id="s1" value="1"></label><label>b (integral upper)<input id="s2" value="1"></label><button class="pri" id="sgo">Compute</button></div><div class="res" id="sout"></div></div></section>
-
-<section id="v-matrix" hidden><h2>Matrix &amp; vectors</h2><p class="sub">Use math.js syntax, e.g. [1,2;3,4] for a matrix and [1,2,3] for a vector.</p>
-<div class="card"><div class="row"><label>A<textarea id="ma">[2,1;1,3]</textarea></label><label>B<textarea id="mb">[1,0;0,1]</textarea></label></div>
-<div class="row" id="mops"></div><div class="res" id="mout"></div></div></section>
-
-<section id="v-stats" hidden><h2>Statistics &amp; probability</h2><p class="sub">Separate values with spaces, commas or new lines.</p>
-<div class="card"><div class="row"><label>Data (x)<textarea id="sx">4 8 15 16 23 42 15</textarea></label><label>Optional y values (regression)<textarea id="sy"></textarea></label></div><button class="pri" id="sgo2">Analyze</button><div class="res" id="stout" style="margin-top:10px"></div><div class="bars" id="hist" style="margin-top:10px"></div></div>
-<div class="card"><b>Probability</b><div class="row" style="margin-top:8px"><label>n<input id="pn" value="10"></label><label>r / k<input id="pk" value="3"></label><label>p<input id="pp" value="0.5"></label><label>Mean μ<input id="pm" value="0"></label><label>SD σ<input id="ps" value="1"></label><label>x<input id="px" value="1.96"></label><button class="pri" id="pgo">Compute</button></div><div class="res" id="pout"></div></div></section>
-
-<section id="v-geo" hidden><h2>Geometry calculator</h2><p class="sub">Formulas with your values substituted.</p><div class="card"><div class="row"><label>Shape<select id="gsh" style="width:100%;margin-top:3px"></select></label></div><div class="row" id="gin"></div><button class="pri" id="ggo">Calculate</button><div class="res" id="gout" style="margin-top:10px"></div></div></section>
-
-<section id="v-num" hidden><h2>Number theory</h2><p class="sub">Whole numbers only; arithmetic uses exact BigInt where it matters.</p><div class="card"><div class="row"><label>n<input id="nn" value="360"></label><label>a<input id="na" value="84"></label><label>b<input id="nb" value="36"></label><label>m (mod)<input id="nm" value="13"></label><button class="pri" id="ngo">Compute</button></div><div class="res" id="nout"></div></div></section>
-
-<section id="v-unit" hidden><h2>Unit converter</h2><div class="card"><div class="row"><label>Category<select id="uc" style="width:100%;margin-top:3px"></select></label><label>Value<input id="uv" value="1"></label><label>From<select id="uf" style="width:100%;margin-top:3px"></select></label><label>To<select id="ut" style="width:100%;margin-top:3px"></select></label></div><div class="res" id="uout"></div></div></section>
-
-<section id="v-fin" hidden><h2>Financial calculator</h2><div class="card"><b>Compound interest</b><div class="row" style="margin-top:8px"><label>Principal<input id="fp" value="10000"></label><label>Rate %<input id="fr" value="5"></label><label>Times/yr<input id="fn" value="12"></label><label>Years<input id="fy" value="10"></label></div>
-<b>Loan</b><div class="row" style="margin-top:8px"><label>Loan amount<input id="lp" value="250000"></label><label>Rate % (yearly)<input id="lr" value="6.5"></label><label>Years<input id="ly" value="30"></label></div>
-<b>Percentage change</b><div class="row" style="margin-top:8px"><label>Old<input id="co" value="80"></label><label>New<input id="cn" value="100"></label><button class="pri" id="fgo">Compute all</button></div><div class="res" id="fout"></div></div></section>
-
-<section id="v-trig" hidden><h2>Trigonometry</h2><p class="sub">Values, exact special angles, a live unit circle, and a triangle solver.</p>
-<div class="card"><div class="row"><label>Angle<input id="ta" value="30"></label><label>Unit<select id="tu" style="width:100%;margin-top:3px"><option value="d">degrees</option><option value="r">radians</option></select></label><label>Value for inverse functions<input id="ti" value="0.5"></label></div>
-<div class="row" style="align-items:flex-start"><div style="flex:2;min-width:240px"><div class="res" id="tout"></div></div><canvas id="uc2" width="260" height="260" style="flex:1;max-width:260px;min-width:180px"></canvas></div></div>
-<div class="card"><b>Triangle solver</b><p class="sub" style="margin:4px 0 8px">Enter any three values, including at least one side. Angles are in degrees; angle A is opposite side a.</p><div class="row" id="tri"><label>a<input></label><label>b<input></label><label>c<input></label><label>A°<input></label><label>B°<input></label><label>C°<input></label><button class="pri" id="trg">Solve</button></div><div class="res" id="triout"></div></div></section>
-<section id="v-seq" hidden><h2>Sequences and series</h2><div class="card"><div class="row"><label>Type<select id="qt" style="width:100%;margin-top:3px"><option value="a">Arithmetic</option><option value="g">Geometric</option><option value="f">Fibonacci</option></select></label><label>First term a₁<input id="q1" value="2"></label><label>Difference d or ratio r<input id="q2" value="3"></label><label>n<input id="qn" value="10"></label><button class="pri" id="qgo">Compute</button></div><div class="res" id="qout"></div></div>
-<div class="card"><b>Summation Σ</b><div class="row" style="margin-top:8px"><label>Expression in k<input id="ske" value="k^2"></label><label>From<input id="skf" value="1"></label><label>To<input id="skt" value="100"></label><button class="pri" id="skgo">Sum</button></div><div class="res" id="skout"></div></div></section>
-<section id="v-poly" hidden><h2>Polynomials</h2><p class="sub">Write a polynomial in x, like x^3-6x^2+11x-6 (up to degree 10).</p><div class="card"><div class="row"><label style="flex:3">p(x)<input id="p1" value="x^3-6x^2+11x-6"></label><button class="pri" id="polgo">Roots and factoring</button></div><div class="row"><label style="flex:3">Divisor d(x)<input id="p2" value="x-1"></label><button id="pdv">Divide p ÷ d</button></div><div class="res" id="pol"></div></div></section>
-<section id="v-sys" hidden><h2>Systems of equations</h2><p class="sub">One linear equation per line, with any variable names.</p><div class="card"><textarea id="sy1" style="min-height:110px">2x + y = 5
-x - y = 1</textarea><div class="row" style="margin-top:8px"><button class="pri" id="sysgo">Solve system</button></div><div class="res" id="syout"></div></div></section>
-<section id="v-logic" hidden><h2>Logic and sets</h2><div class="card"><b>Truth table</b><div class="row" style="margin-top:8px"><label style="flex:3">Expression (and, or, not, xor)<input id="lg" value="(A and B) or not C"></label><button class="pri" id="lgo">Build table</button></div><div class="res" id="lgout"></div></div>
-<div class="card"><b>Set operations</b><div class="row" style="margin-top:8px"><label>Set A<input id="sa" value="1, 2, 3, 4"></label><label>Set B<input id="sb" value="3, 4, 5"></label><button class="pri" id="setgo">Compute</button></div><div class="res" id="setout"></div></div></section>
-<section id="v-ref" hidden><h2>Formula reference</h2><p class="sub">Search, then click a formula to copy it.</p><input id="fq" placeholder="Search formulas, e.g. circle or derivative"><div id="fl" style="margin-top:12px"></div></section>
-<section id="v-html" hidden><h2>HTML, CSS and JavaScript editor</h2><p class="sub">Edit the three tabs. The preview updates as you type, and console output appears under it.</p>
-<div class="ed"><div class="card"><div class="row"><button data-t="h" class="on">HTML</button><button data-t="c">CSS</button><button data-t="j">JavaScript</button><span style="flex:1"></span><button id="hrun" class="pri">Run</button></div>
-<textarea id="e-h" spellcheck="false"></textarea><textarea id="e-c" spellcheck="false" hidden></textarea><textarea id="e-j" spellcheck="false" hidden></textarea>
-<div class="row" style="margin:8px 0 0"><button id="hcp">Copy as one HTML file</button><button id="hcpt">Copy this tab</button><button id="hrs">Reset</button></div></div>
-<div class="card"><iframe id="hf" sandbox="allow-scripts allow-modals" title="Preview"></iframe><div class="res" id="hcon" style="margin-top:8px;max-height:120px;overflow:auto"></div></div></div></section>
-<section id="v-py" hidden><h2>Python editor</h2><p class="sub">Runs real Python in your browser with Pyodide. The first run downloads the Python runtime, so it needs an internet connection. Press Ctrl+Enter (Cmd+Enter on Mac) to run. Packages such as numpy load automatically when you import them; input() is not supported.</p>
-<div class="card"><textarea id="pyc" spellcheck="false" style="min-height:280px;white-space:pre;tab-size:4"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="pyrun">Run</button><button id="pyclr">Clear output</button><button id="pycp">Copy code</button><span class="sub" id="pyst" style="margin:0"></span></div><div class="res" id="pyout"></div></div></section>
-
-<section id="v-pdf" hidden><h2><i class="fa-solid fa-file-pdf" style="color:var(--a);margin-right:10px"></i>PDF Merger & Splitter</h2><p class="sub">Combine PDFs or extract a page range into a new PDF. Processing happens in your browser.</p><div class="card"><label>PDF files to merge (select multiple)<input id="pdfFiles" type="file" accept="application/pdf" multiple></label><div class="row" style="margin-top:10px"><button class="pri" id="pdfMerge">Merge PDFs</button></div><hr style="border-color:var(--ln);margin:18px 0"><label>PDF to split<input id="pdfSplitFile" type="file" accept="application/pdf"></label><div class="row"><label>Pages to extract (e.g. 1-3,5)<input id="pdfPages" placeholder="1-3,5"></label><button class="pri" id="pdfSplit">Extract pages</button></div><div class="res" id="pdfOut">Choose PDF files to begin.</div></div></section>
-<section id="v-image" hidden><h2><i class="fa-solid fa-image" style="color:var(--a);margin-right:10px"></i>Image Compressor & Resizer</h2><p class="sub">Resize an image and export it as JPEG, PNG, or WebP.</p><div class="card"><label>Choose image<input id="imgFile" type="file" accept="image/*"></label><div class="row" style="margin-top:10px"><label>Width (px)<input id="imgW" type="number" min="1" placeholder="Original width"></label><label>Height (px)<input id="imgH" type="number" min="1" placeholder="Original height"></label><label>Quality <span id="imgQVal">80%</span><input id="imgQ" type="range" min="10" max="100" value="80"></label></div><div class="row"><label>Format<select id="imgFmt"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label><button class="pri" id="imgGo">Convert & Download</button></div><img id="imgPreview" alt="Selected image preview" style="display:none;max-width:100%;max-height:300px;border-radius:10px"><div class="res" id="imgOut">Select an image to view its dimensions.</div></div></section>
-<section id="v-md" hidden><h2><i class="fa-brands fa-markdown" style="color:var(--a);margin-right:10px"></i>Markdown Editor</h2><p class="sub">Write Markdown and preview headings, lists, links, code, and emphasis live.</p><div class="ed"><div class="card"><textarea id="mdInput" style="min-height:360px" spellcheck="false"># Hello!\n\nWrite **Markdown** here.\n\n- First item\n- Second item\n\n`inline code`</textarea></div><div class="card"><b>Live preview</b><div id="mdPreview" style="padding:12px;overflow-wrap:anywhere"></div></div></div></section>
-<section id="v-csv" hidden><h2><i class="fa-solid fa-file-csv" style="color:var(--a);margin-right:10px"></i>CSV & JSON Converter</h2><p class="sub">Convert CSV rows into JSON objects, or convert JSON arrays back to CSV.</p><div class="card"><label>Input<textarea id="csvInput" style="min-height:190px" placeholder="name,age\nAlex,22\nSam,25"></textarea></label><div class="row" style="margin-top:10px"><button class="pri" id="csvToJson">CSV → JSON</button><button id="jsonToCsv">JSON → CSV</button><button id="csvDownload">Download result</button></div><div class="res" id="csvOutput"></div></div></section>
-
-<section id="v-regex" hidden><h2><i class="fa-solid fa-code" style="color:var(--a);margin-right:10px"></i>Regex Tester</h2><p class="sub">Test a JavaScript regular expression against text and inspect all matches.</p><div class="card"><div class="row"><label>Pattern<input id="rxPattern" value="\\b(cat|dog)\\b" spellcheck="false"></label><label>Flags<input id="rxFlags" value="gi" maxlength="6"></label></div><label>Test text<textarea id="rxText" style="min-height:150px">The cat saw a dog. Another CAT came by.</textarea></label><button class="pri" id="rxRun" style="margin-top:10px">Test regex</button><div class="res" id="rxOut" style="margin-top:10px"></div></div></section>
-<section id="v-uuid" hidden><h2><i class="fa-solid fa-fingerprint" style="color:var(--a);margin-right:10px"></i>UUID Generator</h2><p class="sub">Generate random UUID v4 identifiers.</p><div class="card"><div class="row"><label>How many<input id="uuidCount" type="number" min="1" max="100" value="5"></label><button class="pri" id="uuidGo">Generate UUIDs</button><button id="uuidCopy">Copy results</button></div><div class="res" id="uuidOut"></div></div></section>
-<section id="v-gradient" hidden><h2><i class="fa-solid fa-palette" style="color:var(--a);margin-right:10px"></i>CSS Gradient Generator</h2><p class="sub">Build a linear gradient and copy the CSS.</p><div class="card"><div class="row"><label>First color<input type="color" id="gradA" value="#f2b84b"></label><label>Second color<input type="color" id="gradB" value="#56c7b0"></label><label>Angle<input type="range" id="gradAngle" min="0" max="360" value="135"><span id="gradAngleVal">135°</span></label></div><div id="gradPreview" style="height:170px;border-radius:12px;border:1px solid var(--ln);margin:12px 0"></div><div class="row"><input id="gradCode" readonly><button class="pri" id="gradCopy">Copy CSS</button></div></div></section>
-<section id="v-shadow" hidden><h2><i class="fa-solid fa-square" style="color:var(--a);margin-right:10px"></i>Box Shadow Generator</h2><p class="sub">Adjust a shadow and copy the CSS declaration.</p><div class="card"><div class="row"><label>Horizontal offset<input id="shX" type="range" min="-50" max="50" value="8"></label><label>Vertical offset<input id="shY" type="range" min="-50" max="50" value="12"></label></div><div class="row"><label>Blur<input id="shBlur" type="range" min="0" max="100" value="24"></label><label>Spread<input id="shSpread" type="range" min="-30" max="50" value="0"></label><label>Opacity<input id="shOpacity" type="range" min="0" max="100" value="25"></label></div><div id="shadowPreview" style="height:180px;display:grid;place-items:center;margin:15px"><div style="width:130px;height:90px;background:var(--p2);border:1px solid var(--ln);border-radius:12px"></div></div><div class="row"><input id="shadowCode" readonly><button class="pri" id="shadowCopy">Copy CSS</button></div></div></section>
-<section id="v-filesize" hidden><h2><i class="fa-solid fa-hard-drive" style="color:var(--a);margin-right:10px"></i>File Size Converter</h2><p class="sub">Convert between decimal and binary storage units.</p><div class="card"><div class="row"><label>Value<input id="fsValue" type="number" min="0" value="1024"></label><label>From<select id="fsFrom"><option value="1">Bytes (B)</option><option value="1000">KB (decimal)</option><option value="1000000">MB (decimal)</option><option value="1000000000">GB (decimal)</option><option value="1024">KiB (binary)</option><option value="1048576">MiB (binary)</option><option value="1073741824">GiB (binary)</option><option value="1099511627776">TiB (binary)</option></select></label></div><div class="res" id="fsOut"></div></div></section>
-<section id="v-diff" hidden><h2><i class="fa-solid fa-code-compare" style="color:var(--a);margin-right:10px"></i>Text Diff Checker</h2><p class="sub">Compare two texts line by line to see what was added, removed, or kept.</p><div class="card"><div class="row"><label>Original text<textarea id="diffA" style="min-height:180px"></textarea></label><label>New text<textarea id="diffB" style="min-height:180px"></textarea></label></div><button class="pri" id="diffGo">Compare texts</button><div id="diffOut" class="res" style="margin-top:10px"></div></div></section>
-<section id="v-bill" hidden><h2><i class="fa-solid fa-receipt" style="color:var(--a);margin-right:10px"></i>Split Bill Calculator</h2><p class="sub">Split a bill evenly, including tax and tip.</p><div class="card"><div class="row"><label>Bill subtotal ($)<input id="billSubtotal" type="number" min="0" step="0.01" value="60"></label><label>Tax (%)<input id="billTax" type="number" min="0" step="0.1" value="8"></label><label>Tip (%)<input id="billTip" type="number" min="0" step="0.5" value="18"></label><label>People<input id="billPeople" type="number" min="1" step="1" value="3"></label></div><button class="pri" id="billGo">Calculate split</button><div class="res" id="billOut" style="margin-top:10px"></div></div></section>
-<section id="v-jsoncsv" hidden><h2><i class="fa-solid fa-table" style="color:var(--a);margin-right:10px"></i>JSON to CSV</h2><p class="sub">Convert an array of JSON objects into a downloadable CSV file.</p><div class="card"><label>JSON array<textarea id="jsonCsvInput" style="min-height:190px">[{"name":"Alex","age":22},{"name":"Sam","age":25}]</textarea></label><div class="row" style="margin-top:10px"><button class="pri" id="jsonCsvGo">Convert to CSV</button><button id="jsonCsvDownload">Download CSV</button></div><div class="res" id="jsonCsvOut"></div></div></section>
-
-<section id="v-imageformat" hidden><h2><i class="fa-solid fa-file-image" style="color:var(--a);margin-right:10px"></i>Image Format Converter</h2><p class="sub">Convert an image to PNG, JPEG, or WebP using your browser.</p><div class="card"><label>Choose image<input id="ifFile" type="file" accept="image/*"></label><div class="row" style="margin-top:10px"><label>Output format<select id="ifFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label><button class="pri" id="ifGo">Convert & Download</button></div><div class="res" id="ifOut">Choose an image to convert.</div></div></section>
-<section id="v-contrast" hidden><h2><i class="fa-solid fa-circle-half-stroke" style="color:var(--a);margin-right:10px"></i>Color Contrast Checker</h2><p class="sub">Check text contrast against WCAG readability guidelines.</p><div class="card"><div class="row"><label>Text color<input id="conText" type="color" value="#ffffff"></label><label>Background color<input id="conBg" type="color" value="#15171b"></label></div><div id="conPreview" style="padding:28px;border-radius:10px;font-size:22px;font-weight:700;margin-bottom:12px">Sample text preview</div><div class="res" id="conOut"></div></div></section>
-
-<section id="v-settings" hidden><h2>Settings</h2><p class="sub">Changes apply instantly and are remembered in this browser.</p>
-<div class="card"><b>Dark mode</b><div class="row" style="margin:10px 0 16px" id="modes"><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
-<b>Theme color</b><p class="sub" style="margin:4px 0 10px">Pick any color you like, or type a hex code such as #ff5733.</p>
-<div class="row"><input type="color" id="cc" aria-label="Pick a theme color"><input id="hx" placeholder="#f2b84b" maxlength="7" aria-label="Hex color code" spellcheck="false"></div>
-<div class="row" id="accents"></div>
-<hr style="border-color:var(--ln);margin:18px 0">
-<b>Cursor effect</b>
-<p class="sub" style="margin:4px 0 10px">Turn the iPad-style cursor effect on or off. The cursor automatically changes contrast for light and dark mode.</p>
-<label style="display:flex;align-items:center;gap:9px;color:var(--t);cursor:pointer"><input type="checkbox" id="cursorEnabled" style="width:auto" checked> Enable iPad-style cursor</label>
-</div></section>
-<section id="v-wc" hidden><h2>Word counter</h2><p class="sub">Paste or type text to see live counts.</p><div class="card"><textarea id="wci" style="min-height:200px" placeholder="Type or paste your text here…"></textarea><div class="res" id="wco" style="margin-top:10px"></div></div></section>
-<section id="v-case" hidden><h2>Case converter</h2><p class="sub">Paste text, then tap a style. The result appears below.</p><div class="card"><textarea id="csi" style="min-height:140px" placeholder="Your text…"></textarea><div class="row" id="csb" style="margin-top:10px"></div><div class="res" id="cso"></div></div></section>
-<section id="v-notes" hidden><h2>Notes</h2><p class="sub">A scratchpad that saves automatically in this browser.</p><div class="card"><div class="notes-toolbar" role="toolbar" aria-label="Text formatting">
-<select id="ntstyle" aria-label="Paragraph style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option><option value="pre">Code</option></select>
-<select id="ntfont" aria-label="Font"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option><option value="Verdana">Verdana</option><option value="system-ui">System</option></select>
-<button type="button" data-cmd="bold" aria-label="Bold" title="Bold"><b>B</b></button><button type="button" data-cmd="italic" aria-label="Italic" title="Italic"><i>I</i></button><button type="button" data-cmd="underline" aria-label="Underline" title="Underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
-<label class="nt-color" title="Text color">A <input id="ntcolor" type="color" value="#222222" aria-label="Text color"></label><label class="nt-color" title="Highlight color">🖍 <input id="nthighlight" type="color" value="#fff176" aria-label="Highlight color"></label>
-<button type="button" id="ntlink" title="Insert link" aria-label="Insert link">🔗</button><button type="button" data-cmd="justifyLeft" title="Align left" aria-label="Align left">☰</button><button type="button" data-cmd="justifyCenter" title="Center" aria-label="Center">≡</button><button type="button" data-cmd="justifyRight" title="Align right" aria-label="Align right">☷</button><button type="button" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">• List</button><button type="button" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. List</button><button type="button" data-cmd="outdent" title="Decrease indent" aria-label="Decrease indent">⇤</button><button type="button" data-cmd="indent" title="Increase indent" aria-label="Increase indent">⇥</button><button type="button" id="ntclear" title="Clear formatting" aria-label="Clear formatting">Tx</button></div>
-<div id="nt" contenteditable="true" role="textbox" aria-label="Notes editor" aria-multiline="true" data-placeholder="Start typing…" spellcheck="true"></div><div class="row" style="margin:10px 0 0"><button id="ntcp">Copy all</button><button id="ntdl">Download .txt</button><span class="sub" id="nts" style="margin:0"></span></div></div></section>
-<section id="v-json" hidden><h2>JSON formatter</h2><p class="sub">Format, minify or validate JSON.</p><div class="card"><textarea id="ji" style="min-height:200px" spellcheck="false" placeholder='{"name":"example","list":[1,2,3]}'></textarea><div class="row" style="margin-top:10px"><button class="pri" data-j="f">Format</button><button data-j="m">Minify</button><button data-j="v">Validate</button><label style="flex:0 0 auto">Indent <select id="jin" style="margin-left:6px"><option>2</option><option>4</option><option value="tab">Tab</option></select></label></div><div class="res" id="jo"></div></div></section>
-<section id="v-enc" hidden><h2>Encode &amp; decode</h2><p class="sub">Base64, URL and HTML encoding, with full Unicode support.</p><div class="card"><textarea id="ei" style="min-height:140px" placeholder="Text to convert…"></textarea><div class="row" id="eb" style="margin-top:10px"><button data-e="b64e">Base64 encode</button><button data-e="b64d">Base64 decode</button><button data-e="ue">URL encode</button><button data-e="ud">URL decode</button><button data-e="he">HTML escape</button><button data-e="hd">HTML unescape</button></div><div class="res" id="eo"></div></div></section>
-<section id="v-pw" hidden><h2>Password generator</h2><p class="sub">Passwords are made in your browser with secure random numbers and are never sent anywhere.</p><div class="card"><div class="row"><label>Length: <b id="pwl">16</b><input type="range" id="pwn" min="6" max="64" value="16"></label><label>How many<input id="pwc" type="number" min="1" max="20" value="5"></label></div><div class="row"><label style="flex:0 0 auto"><input type="checkbox" id="pwu" checked style="width:auto;margin:0 4px 0 0"> A–Z</label><label style="flex:0 0 auto"><input type="checkbox" id="pwlw" checked style="width:auto;margin:0 4px 0 0"> a–z</label><label style="flex:0 0 auto"><input type="checkbox" id="pwd" checked style="width:auto;margin:0 4px 0 0"> 0–9</label><label style="flex:0 0 auto"><input type="checkbox" id="pws" checked style="width:auto;margin:0 4px 0 0"> Symbols</label><label style="flex:0 0 auto"><input type="checkbox" id="pwx" style="width:auto;margin:0 4px 0 0"> Skip look-alikes (O, 0, I, l, 1)</label></div><button class="pri" id="pwg">Generate</button><div class="res" id="pwr" style="margin-top:10px"></div><p class="sub" id="pwb" style="margin:8px 0 0"></p></div></section>
-<section id="v-rnd" hidden><h2>Random picker</h2><div class="card"><b>Dice and coin</b><div class="row" style="margin-top:8px"><label>Dice<input id="rdn" type="number" min="1" max="50" value="2"></label><label>Sides<input id="rds" type="number" min="2" max="1000" value="6"></label><button class="pri" id="rdg">Roll</button><button id="rcf">Flip a coin</button></div>
-<b>Random number</b><div class="row" style="margin-top:8px"><label>Min<input id="rmn" type="number" value="1"></label><label>Max<input id="rmx" type="number" value="100"></label><button class="pri" id="rng">Generate</button></div>
-<b>Pick from a list</b><div class="row" style="margin-top:8px"><textarea id="rli" placeholder="One option per line" style="min-height:110px">Pizza
+   </section>
+   <section hidden="" id="v-graph">
+    <h2>
+     Graphing calculator
+    </h2>
+    <p class="sub">
+     Type an equation or inequality in the black box, e.g. y=mx+b or y&gt;2x-1, then press Enter. Letters like m and b get sliders automatically. Drag to pan, scroll to zoom.
+    </p>
+    <div class="card">
+     <input autocomplete="off" id="eq" placeholder="Type y=mx+b or an inequality like y&gt;2x-1, then press Enter" style="background:#000;color:#fff;border-color:#444;font-size:17px;padding:12px 14px;margin-bottom:10px"/>
+     <canvas id="gc">
+     </canvas>
+     <div class="sub" id="gi" style="margin:8px 0 0">
+      Hover the graph to read coordinates.
+     </div>
+    </div>
+    <div class="card">
+     <div id="fns">
+     </div>
+     <div class="row" id="params">
+     </div>
+     <div class="row">
+      <button id="addf">
+       Add function
+      </button>
+      <button id="gres">
+       Reset view
+      </button>
+      <button id="anim">
+       Animate sliders
+      </button>
+      <button class="pri" id="roots">
+       Find roots, intersections, critical points
+      </button>
+     </div>
+     <div class="res" id="groots">
+      Results appear here.
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-sci">
+    <h2>
+     Basic calculator
+    </h2>
+    <p class="sub">
+     Type or tap the keys. Press Enter or = to calculate. Number pad on the right, scientific keys on the left.
+    </p>
+    <div class="card" style="max-width:780px">
+     <input autocomplete="off" id="disp" placeholder="0"/>
+     <div id="ans">
+     </div>
+     <div class="row">
+      <button id="dm">
+       Mode: DEG
+      </button>
+      <button id="mc">
+       MC
+      </button>
+      <button id="mr">
+       MR
+      </button>
+      <button id="mp">
+       M+
+      </button>
+      <button id="mm">
+       M&minus;
+      </button>
+      <button id="cp">
+       Copy result
+      </button>
+     </div>
+     <div class="calc">
+      <div class="fnp" id="fnp">
+      </div>
+      <div class="keys" id="keys">
+      </div>
+     </div>
+    </div>
+    <div class="card">
+     <b>
+      History
+     </b>
+     <div class="res" id="sh" style="margin-top:8px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-solve">
+    <h2>
+     Equation solver &amp; calculus
+    </h2>
+    <p class="sub">
+     Solve equations (steps for linear and quadratic), simplify, differentiate, integrate numerically, take limits.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Operation
+       <select id="sop" style="width:100%;margin-top:3px">
+        <option value="solve">
+         Solve equation (use =)
+        </option>
+        <option value="eval">
+         Evaluate
+        </option>
+        <option value="simp">
+         Simplify
+        </option>
+        <option value="der">
+         Derivative
+        </option>
+        <option value="int">
+         Definite integral
+        </option>
+        <option value="lim">
+         Limit
+        </option>
+       </select>
+      </label>
+      <label style="flex:3">
+       Expression or equation
+       <input id="sin" value="2x + 5 = 17"/>
+      </label>
+     </div>
+     <div class="row">
+      <label>
+       Variable
+       <input id="sv" value="x"/>
+      </label>
+      <label>
+       Order / a / point
+       <input id="s1" value="1"/>
+      </label>
+      <label>
+       b (integral upper)
+       <input id="s2" value="1"/>
+      </label>
+      <button class="pri" id="sgo">
+       Compute
+      </button>
+     </div>
+     <div class="res" id="sout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-matrix">
+    <h2>
+     Matrix &amp; vectors
+    </h2>
+    <p class="sub">
+     Use math.js syntax, e.g. [1,2;3,4] for a matrix and [1,2,3] for a vector.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       A
+       <textarea id="ma">[2,1;1,3]</textarea>
+      </label>
+      <label>
+       B
+       <textarea id="mb">[1,0;0,1]</textarea>
+      </label>
+     </div>
+     <div class="row" id="mops">
+     </div>
+     <div class="res" id="mout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-stats">
+    <h2>
+     Statistics &amp; probability
+    </h2>
+    <p class="sub">
+     Separate values with spaces, commas or new lines.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Data (x)
+       <textarea id="sx">4 8 15 16 23 42 15</textarea>
+      </label>
+      <label>
+       Optional y values (regression)
+       <textarea id="sy"></textarea>
+      </label>
+     </div>
+     <button class="pri" id="sgo2">
+      Analyze
+     </button>
+     <div class="res" id="stout" style="margin-top:10px">
+     </div>
+     <div class="bars" id="hist" style="margin-top:10px">
+     </div>
+    </div>
+    <div class="card">
+     <b>
+      Probability
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       n
+       <input id="pn" value="10"/>
+      </label>
+      <label>
+       r / k
+       <input id="pk" value="3"/>
+      </label>
+      <label>
+       p
+       <input id="pp" value="0.5"/>
+      </label>
+      <label>
+       Mean &mu;
+       <input id="pm" value="0"/>
+      </label>
+      <label>
+       SD &sigma;
+       <input id="ps" value="1"/>
+      </label>
+      <label>
+       x
+       <input id="px" value="1.96"/>
+      </label>
+      <button class="pri" id="pgo">
+       Compute
+      </button>
+     </div>
+     <div class="res" id="pout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-geo">
+    <h2>
+     Geometry calculator
+    </h2>
+    <p class="sub">
+     Formulas with your values substituted.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Shape
+       <select id="gsh" style="width:100%;margin-top:3px">
+       </select>
+      </label>
+     </div>
+     <div class="row" id="gin">
+     </div>
+     <button class="pri" id="ggo">
+      Calculate
+     </button>
+     <div class="res" id="gout" style="margin-top:10px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-num">
+    <h2>
+     Number theory
+    </h2>
+    <p class="sub">
+     Whole numbers only; arithmetic uses exact BigInt where it matters.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       n
+       <input id="nn" value="360"/>
+      </label>
+      <label>
+       a
+       <input id="na" value="84"/>
+      </label>
+      <label>
+       b
+       <input id="nb" value="36"/>
+      </label>
+      <label>
+       m (mod)
+       <input id="nm" value="13"/>
+      </label>
+      <button class="pri" id="ngo">
+       Compute
+      </button>
+     </div>
+     <div class="res" id="nout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-unit">
+    <h2>
+     Unit converter
+    </h2>
+    <div class="card">
+     <div class="row">
+      <label>
+       Category
+       <select id="uc" style="width:100%;margin-top:3px">
+       </select>
+      </label>
+      <label>
+       Value
+       <input id="uv" value="1"/>
+      </label>
+      <label>
+       From
+       <select id="uf" style="width:100%;margin-top:3px">
+       </select>
+      </label>
+      <label>
+       To
+       <select id="ut" style="width:100%;margin-top:3px">
+       </select>
+      </label>
+     </div>
+     <div class="res" id="uout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-fin">
+    <h2>
+     Financial calculator
+    </h2>
+    <div class="card">
+     <b>
+      Compound interest
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Principal
+       <input id="fp" value="10000"/>
+      </label>
+      <label>
+       Rate %
+       <input id="fr" value="5"/>
+      </label>
+      <label>
+       Times/yr
+       <input id="fn" value="12"/>
+      </label>
+      <label>
+       Years
+       <input id="fy" value="10"/>
+      </label>
+     </div>
+     <b>
+      Loan
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Loan amount
+       <input id="lp" value="250000"/>
+      </label>
+      <label>
+       Rate % (yearly)
+       <input id="lr" value="6.5"/>
+      </label>
+      <label>
+       Years
+       <input id="ly" value="30"/>
+      </label>
+     </div>
+     <b>
+      Percentage change
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Old
+       <input id="co" value="80"/>
+      </label>
+      <label>
+       New
+       <input id="cn" value="100"/>
+      </label>
+      <button class="pri" id="fgo">
+       Compute all
+      </button>
+     </div>
+     <div class="res" id="fout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-trig">
+    <h2>
+     Trigonometry
+    </h2>
+    <p class="sub">
+     Values, exact special angles, a live unit circle, and a triangle solver.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Angle
+       <input id="ta" value="30"/>
+      </label>
+      <label>
+       Unit
+       <select id="tu" style="width:100%;margin-top:3px">
+        <option value="d">
+         degrees
+        </option>
+        <option value="r">
+         radians
+        </option>
+       </select>
+      </label>
+      <label>
+       Value for inverse functions
+       <input id="ti" value="0.5"/>
+      </label>
+     </div>
+     <div class="row" style="align-items:flex-start">
+      <div style="flex:2;min-width:240px">
+       <div class="res" id="tout">
+       </div>
+      </div>
+      <canvas height="260" id="uc2" style="flex:1;max-width:260px;min-width:180px" width="260">
+      </canvas>
+     </div>
+    </div>
+    <div class="card">
+     <b>
+      Triangle solver
+     </b>
+     <p class="sub" style="margin:4px 0 8px">
+      Enter any three values, including at least one side. Angles are in degrees; angle A is opposite side a.
+     </p>
+     <div class="row" id="tri">
+      <label>
+       a
+       <input/>
+      </label>
+      <label>
+       b
+       <input/>
+      </label>
+      <label>
+       c
+       <input/>
+      </label>
+      <label>
+       A&deg;
+       <input/>
+      </label>
+      <label>
+       B&deg;
+       <input/>
+      </label>
+      <label>
+       C&deg;
+       <input/>
+      </label>
+      <button class="pri" id="trg">
+       Solve
+      </button>
+     </div>
+     <div class="res" id="triout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-seq">
+    <h2>
+     Sequences and series
+    </h2>
+    <div class="card">
+     <div class="row">
+      <label>
+       Type
+       <select id="qt" style="width:100%;margin-top:3px">
+        <option value="a">
+         Arithmetic
+        </option>
+        <option value="g">
+         Geometric
+        </option>
+        <option value="f">
+         Fibonacci
+        </option>
+       </select>
+      </label>
+      <label>
+       First term a₁
+       <input id="q1" value="2"/>
+      </label>
+      <label>
+       Difference d or ratio r
+       <input id="q2" value="3"/>
+      </label>
+      <label>
+       n
+       <input id="qn" value="10"/>
+      </label>
+      <button class="pri" id="qgo">
+       Compute
+      </button>
+     </div>
+     <div class="res" id="qout">
+     </div>
+    </div>
+    <div class="card">
+     <b>
+      Summation &Sigma;
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Expression in k
+       <input id="ske" value="k^2"/>
+      </label>
+      <label>
+       From
+       <input id="skf" value="1"/>
+      </label>
+      <label>
+       To
+       <input id="skt" value="100"/>
+      </label>
+      <button class="pri" id="skgo">
+       Sum
+      </button>
+     </div>
+     <div class="res" id="skout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-poly">
+    <h2>
+     Polynomials
+    </h2>
+    <p class="sub">
+     Write a polynomial in x, like x^3-6x^2+11x-6 (up to degree 10).
+    </p>
+    <div class="card">
+     <div class="row">
+      <label style="flex:3">
+       p(x)
+       <input id="p1" value="x^3-6x^2+11x-6"/>
+      </label>
+      <button class="pri" id="polgo">
+       Roots and factoring
+      </button>
+     </div>
+     <div class="row">
+      <label style="flex:3">
+       Divisor d(x)
+       <input id="p2" value="x-1"/>
+      </label>
+      <button id="pdv">
+       Divide p &divide; d
+      </button>
+     </div>
+     <div class="res" id="pol">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-sys">
+    <h2>
+     Systems of equations
+    </h2>
+    <p class="sub">
+     One linear equation per line, with any variable names.
+    </p>
+    <div class="card">
+     <textarea id="sy1" style="min-height:110px">2x + y = 5
+x - y = 1</textarea>
+     <div class="row" style="margin-top:8px">
+      <button class="pri" id="sysgo">
+       Solve system
+      </button>
+     </div>
+     <div class="res" id="syout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-logic">
+    <h2>
+     Logic and sets
+    </h2>
+    <div class="card">
+     <b>
+      Truth table
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label style="flex:3">
+       Expression (and, or, not, xor)
+       <input id="lg" value="(A and B) or not C"/>
+      </label>
+      <button class="pri" id="lgo">
+       Build table
+      </button>
+     </div>
+     <div class="res" id="lgout">
+     </div>
+    </div>
+    <div class="card">
+     <b>
+      Set operations
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Set A
+       <input id="sa" value="1, 2, 3, 4"/>
+      </label>
+      <label>
+       Set B
+       <input id="sb" value="3, 4, 5"/>
+      </label>
+      <button class="pri" id="setgo">
+       Compute
+      </button>
+     </div>
+     <div class="res" id="setout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-ref">
+    <h2>
+     Formula reference
+    </h2>
+    <p class="sub">
+     Search, then click a formula to copy it.
+    </p>
+    <input id="fq" placeholder="Search formulas, e.g. circle or derivative"/>
+    <div id="fl" style="margin-top:12px">
+    </div>
+   </section>
+   <section hidden="" id="v-html">
+    <h2>
+     HTML, CSS and JavaScript editor
+    </h2>
+    <p class="sub">
+     Edit the three tabs. The preview updates as you type, and console output appears under it.
+    </p>
+    <div class="ed">
+     <div class="card">
+      <div class="row">
+       <button class="on" data-t="h">
+        HTML
+       </button>
+       <button data-t="c">
+        CSS
+       </button>
+       <button data-t="j">
+        JavaScript
+       </button>
+       <span style="flex:1">
+       </span>
+       <button class="pri" id="hrun">
+        Run
+       </button>
+      </div>
+      <textarea id="e-h" spellcheck="false"></textarea>
+      <textarea hidden="" id="e-c" spellcheck="false"></textarea>
+      <textarea hidden="" id="e-j" spellcheck="false"></textarea>
+      <div class="row" style="margin:8px 0 0">
+       <button id="hcp">
+        Copy as one HTML file
+       </button>
+       <button id="hcpt">
+        Copy this tab
+       </button>
+       <button id="hrs">
+        Reset
+       </button>
+      </div>
+     </div>
+     <div class="card">
+      <iframe id="hf" sandbox="allow-scripts allow-modals" title="Preview">
+      </iframe>
+      <div class="res" id="hcon" style="margin-top:8px;max-height:120px;overflow:auto">
+      </div>
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-py">
+    <h2>
+     Python editor
+    </h2>
+    <p class="sub">
+     Runs real Python in your browser with Pyodide. The first run downloads the Python runtime, so it needs an internet connection. Press Ctrl+Enter (Cmd+Enter on Mac) to run. Packages such as numpy load automatically when you import them; input() is not supported.
+    </p>
+    <div class="card">
+     <textarea id="pyc" spellcheck="false" style="min-height:280px;white-space:pre;tab-size:4"></textarea>
+     <div class="row" style="margin-top:8px">
+      <button class="pri" id="pyrun">
+       Run
+      </button>
+      <button id="pyclr">
+       Clear output
+      </button>
+      <button id="pycp">
+       Copy code
+      </button>
+      <span class="sub" id="pyst" style="margin:0">
+      </span>
+     </div>
+     <div class="res" id="pyout">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-pdf">
+    <h2>
+     <i class="fa-solid fa-file-pdf" style="color:var(--a);margin-right:10px">
+     </i>
+     PDF Merger &amp; Splitter
+    </h2>
+    <p class="sub">
+     Combine PDFs or extract a page range into a new PDF. Processing happens in your browser.
+    </p>
+    <div class="card">
+     <label>
+      PDF files to merge (select multiple)
+      <input accept="application/pdf" id="pdfFiles" multiple="" type="file"/>
+     </label>
+     <div class="row" style="margin-top:10px">
+      <button class="pri" id="pdfMerge">
+       Merge PDFs
+      </button>
+     </div>
+     <hr style="border-color:var(--ln);margin:18px 0"/>
+     <label>
+      PDF to split
+      <input accept="application/pdf" id="pdfSplitFile" type="file"/>
+     </label>
+     <div class="row">
+      <label>
+       Pages to extract (e.g. 1-3,5)
+       <input id="pdfPages" placeholder="1-3,5"/>
+      </label>
+      <button class="pri" id="pdfSplit">
+       Extract pages
+      </button>
+     </div>
+     <div class="res" id="pdfOut">
+      Choose PDF files to begin.
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-image">
+    <h2>
+     <i class="fa-solid fa-image" style="color:var(--a);margin-right:10px">
+     </i>
+     Image Compressor &amp; Resizer
+    </h2>
+    <p class="sub">
+     Resize an image and export it as JPEG, PNG, or WebP.
+    </p>
+    <div class="card">
+     <label>
+      Choose image
+      <input accept="image/*" id="imgFile" type="file"/>
+     </label>
+     <div class="row" style="margin-top:10px">
+      <label>
+       Width (px)
+       <input id="imgW" min="1" placeholder="Original width" type="number"/>
+      </label>
+      <label>
+       Height (px)
+       <input id="imgH" min="1" placeholder="Original height" type="number"/>
+      </label>
+      <label>
+       Quality
+       <span id="imgQVal">
+        80%
+       </span>
+       <input id="imgQ" max="100" min="10" type="range" value="80"/>
+      </label>
+     </div>
+     <div class="row">
+      <label>
+       Format
+       <select id="imgFmt">
+        <option value="image/webp">
+         WebP
+        </option>
+        <option value="image/jpeg">
+         JPEG
+        </option>
+        <option value="image/png">
+         PNG
+        </option>
+       </select>
+      </label>
+      <button class="pri" id="imgGo">
+       Convert &amp; Download
+      </button>
+     </div>
+     <img alt="Selected image preview" id="imgPreview" style="display:none;max-width:100%;max-height:300px;border-radius:10px"/>
+     <div class="res" id="imgOut">
+      Select an image to view its dimensions.
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-md">
+    <h2>
+     <i class="fa-brands fa-markdown" style="color:var(--a);margin-right:10px">
+     </i>
+     Markdown Editor
+    </h2>
+    <p class="sub">
+     Write Markdown and preview headings, lists, links, code, and emphasis live.
+    </p>
+    <div class="ed">
+     <div class="card">
+      <textarea id="mdInput" spellcheck="false" style="min-height:360px"># Hello!\n\nWrite **Markdown** here.\n\n- First item\n- Second item\n\n`inline code`</textarea>
+     </div>
+     <div class="card">
+      <b>
+       Live preview
+      </b>
+      <div id="mdPreview" style="padding:12px;overflow-wrap:anywhere">
+      </div>
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-csv">
+    <h2>
+     <i class="fa-solid fa-file-csv" style="color:var(--a);margin-right:10px">
+     </i>
+     CSV &amp; JSON Converter
+    </h2>
+    <p class="sub">
+     Convert CSV rows into JSON objects, or convert JSON arrays back to CSV.
+    </p>
+    <div class="card">
+     <label>
+      Input
+      <textarea id="csvInput" placeholder="name,age\nAlex,22\nSam,25" style="min-height:190px"></textarea>
+     </label>
+     <div class="row" style="margin-top:10px">
+      <button class="pri" id="csvToJson">
+       CSV &rarr; JSON
+      </button>
+      <button id="jsonToCsv">
+       JSON &rarr; CSV
+      </button>
+      <button id="csvDownload">
+       Download result
+      </button>
+     </div>
+     <div class="res" id="csvOutput">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-regex">
+    <h2>
+     <i class="fa-solid fa-code" style="color:var(--a);margin-right:10px">
+     </i>
+     Regex Tester
+    </h2>
+    <p class="sub">
+     Test a JavaScript regular expression against text and inspect all matches.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Pattern
+       <input id="rxPattern" spellcheck="false" value="\\b(cat|dog)\\b"/>
+      </label>
+      <label>
+       Flags
+       <input id="rxFlags" maxlength="6" value="gi"/>
+      </label>
+     </div>
+     <label>
+      Test text
+      <textarea id="rxText" style="min-height:150px">The cat saw a dog. Another CAT came by.</textarea>
+     </label>
+     <button class="pri" id="rxRun" style="margin-top:10px">
+      Test regex
+     </button>
+     <div class="res" id="rxOut" style="margin-top:10px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-uuid">
+    <h2>
+     <i class="fa-solid fa-fingerprint" style="color:var(--a);margin-right:10px">
+     </i>
+     UUID Generator
+    </h2>
+    <p class="sub">
+     Generate random UUID v4 identifiers.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       How many
+       <input id="uuidCount" max="100" min="1" type="number" value="5"/>
+      </label>
+      <button class="pri" id="uuidGo">
+       Generate UUIDs
+      </button>
+      <button id="uuidCopy">
+       Copy results
+      </button>
+     </div>
+     <div class="res" id="uuidOut">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-gradient">
+    <h2>
+     <i class="fa-solid fa-palette" style="color:var(--a);margin-right:10px">
+     </i>
+     CSS Gradient Generator
+    </h2>
+    <p class="sub">
+     Build a linear gradient and copy the CSS.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       First color
+       <input id="gradA" type="color" value="#f2b84b"/>
+      </label>
+      <label>
+       Second color
+       <input id="gradB" type="color" value="#56c7b0"/>
+      </label>
+      <label>
+       Angle
+       <input id="gradAngle" max="360" min="0" type="range" value="135"/>
+       <span id="gradAngleVal">
+        135&deg;
+       </span>
+      </label>
+     </div>
+     <div id="gradPreview" style="height:170px;border-radius:12px;border:1px solid var(--ln);margin:12px 0">
+     </div>
+     <div class="row">
+      <input id="gradCode" readonly=""/>
+      <button class="pri" id="gradCopy">
+       Copy CSS
+      </button>
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-shadow">
+    <h2>
+     <i class="fa-solid fa-square" style="color:var(--a);margin-right:10px">
+     </i>
+     Box Shadow Generator
+    </h2>
+    <p class="sub">
+     Adjust a shadow and copy the CSS declaration.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Horizontal offset
+       <input id="shX" max="50" min="-50" type="range" value="8"/>
+      </label>
+      <label>
+       Vertical offset
+       <input id="shY" max="50" min="-50" type="range" value="12"/>
+      </label>
+     </div>
+     <div class="row">
+      <label>
+       Blur
+       <input id="shBlur" max="100" min="0" type="range" value="24"/>
+      </label>
+      <label>
+       Spread
+       <input id="shSpread" max="50" min="-30" type="range" value="0"/>
+      </label>
+      <label>
+       Opacity
+       <input id="shOpacity" max="100" min="0" type="range" value="25"/>
+      </label>
+     </div>
+     <div id="shadowPreview" style="height:180px;display:grid;place-items:center;margin:15px">
+      <div style="width:130px;height:90px;background:var(--p2);border:1px solid var(--ln);border-radius:12px">
+      </div>
+     </div>
+     <div class="row">
+      <input id="shadowCode" readonly=""/>
+      <button class="pri" id="shadowCopy">
+       Copy CSS
+      </button>
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-filesize">
+    <h2>
+     <i class="fa-solid fa-hard-drive" style="color:var(--a);margin-right:10px">
+     </i>
+     File Size Converter
+    </h2>
+    <p class="sub">
+     Convert between decimal and binary storage units.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Value
+       <input id="fsValue" min="0" type="number" value="1024"/>
+      </label>
+      <label>
+       From
+       <select id="fsFrom">
+        <option value="1">
+         Bytes (B)
+        </option>
+        <option value="1000">
+         KB (decimal)
+        </option>
+        <option value="1000000">
+         MB (decimal)
+        </option>
+        <option value="1000000000">
+         GB (decimal)
+        </option>
+        <option value="1024">
+         KiB (binary)
+        </option>
+        <option value="1048576">
+         MiB (binary)
+        </option>
+        <option value="1073741824">
+         GiB (binary)
+        </option>
+        <option value="1099511627776">
+         TiB (binary)
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="res" id="fsOut">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-diff">
+    <h2>
+     <i class="fa-solid fa-code-compare" style="color:var(--a);margin-right:10px">
+     </i>
+     Text Diff Checker
+    </h2>
+    <p class="sub">
+     Compare two texts line by line to see what was added, removed, or kept.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Original text
+       <textarea id="diffA" style="min-height:180px"></textarea>
+      </label>
+      <label>
+       New text
+       <textarea id="diffB" style="min-height:180px"></textarea>
+      </label>
+     </div>
+     <button class="pri" id="diffGo">
+      Compare texts
+     </button>
+     <div class="res" id="diffOut" style="margin-top:10px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-bill">
+    <h2>
+     <i class="fa-solid fa-receipt" style="color:var(--a);margin-right:10px">
+     </i>
+     Split Bill Calculator
+    </h2>
+    <p class="sub">
+     Split a bill evenly, including tax and tip.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Bill subtotal ($)
+       <input id="billSubtotal" min="0" step="0.01" type="number" value="60"/>
+      </label>
+      <label>
+       Tax (%)
+       <input id="billTax" min="0" step="0.1" type="number" value="8"/>
+      </label>
+      <label>
+       Tip (%)
+       <input id="billTip" min="0" step="0.5" type="number" value="18"/>
+      </label>
+      <label>
+       People
+       <input id="billPeople" min="1" step="1" type="number" value="3"/>
+      </label>
+     </div>
+     <button class="pri" id="billGo">
+      Calculate split
+     </button>
+     <div class="res" id="billOut" style="margin-top:10px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-jsoncsv">
+    <h2>
+     <i class="fa-solid fa-table" style="color:var(--a);margin-right:10px">
+     </i>
+     JSON to CSV
+    </h2>
+    <p class="sub">
+     Convert an array of JSON objects into a downloadable CSV file.
+    </p>
+    <div class="card">
+     <label>
+      JSON array
+      <textarea id="jsonCsvInput" style="min-height:190px">[{"name":"Alex","age":22},{"name":"Sam","age":25}]</textarea>
+     </label>
+     <div class="row" style="margin-top:10px">
+      <button class="pri" id="jsonCsvGo">
+       Convert to CSV
+      </button>
+      <button id="jsonCsvDownload">
+       Download CSV
+      </button>
+     </div>
+     <div class="res" id="jsonCsvOut">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-imageformat">
+    <h2>
+     <i class="fa-solid fa-file-image" style="color:var(--a);margin-right:10px">
+     </i>
+     Image Format Converter
+    </h2>
+    <p class="sub">
+     Convert an image to PNG, JPEG, or WebP using your browser.
+    </p>
+    <div class="card">
+     <label>
+      Choose image
+      <input accept="image/*" id="ifFile" type="file"/>
+     </label>
+     <div class="row" style="margin-top:10px">
+      <label>
+       Output format
+       <select id="ifFormat">
+        <option value="image/png">
+         PNG
+        </option>
+        <option value="image/jpeg">
+         JPEG
+        </option>
+        <option value="image/webp">
+         WebP
+        </option>
+       </select>
+      </label>
+      <button class="pri" id="ifGo">
+       Convert &amp; Download
+      </button>
+     </div>
+     <div class="res" id="ifOut">
+      Choose an image to convert.
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-contrast">
+    <h2>
+     <i class="fa-solid fa-circle-half-stroke" style="color:var(--a);margin-right:10px">
+     </i>
+     Color Contrast Checker
+    </h2>
+    <p class="sub">
+     Check text contrast against WCAG readability guidelines.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Text color
+       <input id="conText" type="color" value="#ffffff"/>
+      </label>
+      <label>
+       Background color
+       <input id="conBg" type="color" value="#15171b"/>
+      </label>
+     </div>
+     <div id="conPreview" style="padding:28px;border-radius:10px;font-size:22px;font-weight:700;margin-bottom:12px">
+      Sample text preview
+     </div>
+     <div class="res" id="conOut">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-settings">
+    <h2>
+     Settings
+    </h2>
+    <p class="sub">
+     Changes apply instantly and are remembered in this browser.
+    </p>
+    <div class="card">
+     <b>
+      Dark mode
+     </b>
+     <div class="row" id="modes" style="margin:10px 0 16px">
+      <button data-m="light">
+       Light
+      </button>
+      <button data-m="dark">
+       Dark
+      </button>
+     </div>
+     <b>
+      Theme color
+     </b>
+     <p class="sub" style="margin:4px 0 10px">
+      Pick any color you like, or type a hex code such as #ff5733.
+     </p>
+     <div class="row">
+      <input aria-label="Pick a theme color" id="cc" type="color"/>
+      <input aria-label="Hex color code" id="hx" maxlength="7" placeholder="#f2b84b" spellcheck="false"/>
+     </div>
+     <div class="row" id="accents">
+     </div>
+     <hr style="border-color:var(--ln);margin:18px 0"/>
+     <b>
+      Cursor effect
+     </b>
+     <p class="sub" style="margin:4px 0 10px">
+      Turn the iPad-style cursor effect on or off. The cursor automatically changes contrast for light and dark mode.
+     </p>
+     <label style="display:flex;align-items:center;gap:9px;color:var(--t);cursor:pointer">
+      <input checked="" id="cursorEnabled" style="width:auto" type="checkbox"/>
+      Enable iPad-style cursor
+     </label>
+    </div>
+   </section>
+   <section hidden="" id="v-wc">
+    <h2>
+     Word counter
+    </h2>
+    <p class="sub">
+     Paste or type text to see live counts.
+    </p>
+    <div class="card">
+     <textarea id="wci" placeholder="Type or paste your text here&hellip;" style="min-height:200px"></textarea>
+     <div class="res" id="wco" style="margin-top:10px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-case">
+    <h2>
+     Case converter
+    </h2>
+    <p class="sub">
+     Paste text, then tap a style. The result appears below.
+    </p>
+    <div class="card">
+     <textarea id="csi" placeholder="Your text&hellip;" style="min-height:140px"></textarea>
+     <div class="row" id="csb" style="margin-top:10px">
+     </div>
+     <div class="res" id="cso">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-notes">
+    <h2>
+     Notes
+    </h2>
+    <p class="sub">
+     A scratchpad that saves automatically in this browser.
+    </p>
+    <div class="card">
+     <div aria-label="Text formatting" class="notes-toolbar" role="toolbar">
+      <select aria-label="Paragraph style" id="ntstyle">
+       <option value="p">
+        Normal text
+       </option>
+       <option value="h1">
+        Heading 1
+       </option>
+       <option value="h2">
+        Heading 2
+       </option>
+       <option value="h3">
+        Heading 3
+       </option>
+       <option value="blockquote">
+        Quote
+       </option>
+       <option value="pre">
+        Code
+       </option>
+      </select>
+      <select aria-label="Font" id="ntfont">
+       <option value="Arial">
+        Arial
+       </option>
+       <option value="Georgia">
+        Georgia
+       </option>
+       <option value="Times New Roman">
+        Times New Roman
+       </option>
+       <option value="Courier New">
+        Courier New
+       </option>
+       <option value="Verdana">
+        Verdana
+       </option>
+       <option value="system-ui">
+        System
+       </option>
+      </select>
+      <button aria-label="Bold" data-cmd="bold" title="Bold" type="button">
+       <b>
+        B
+       </b>
+      </button>
+      <button aria-label="Italic" data-cmd="italic" title="Italic" type="button">
+       <i>
+        I
+       </i>
+      </button>
+      <button aria-label="Underline" data-cmd="underline" title="Underline" type="button">
+       <u>
+        U
+       </u>
+      </button>
+      <button aria-label="Strikethrough" data-cmd="strikeThrough" title="Strikethrough" type="button">
+       <s>
+        S
+       </s>
+      </button>
+      <label class="nt-color" title="Text color">
+       A
+       <input aria-label="Text color" id="ntcolor" type="color" value="#222222"/>
+      </label>
+      <label class="nt-color" title="Highlight color">
+       🖍
+       <input aria-label="Highlight color" id="nthighlight" type="color" value="#fff176"/>
+      </label>
+      <button aria-label="Insert link" id="ntlink" title="Insert link" type="button">
+       🔗
+      </button>
+      <button aria-label="Align left" data-cmd="justifyLeft" title="Align left" type="button">
+       ☰
+      </button>
+      <button aria-label="Center" data-cmd="justifyCenter" title="Center" type="button">
+       &equiv;
+      </button>
+      <button aria-label="Align right" data-cmd="justifyRight" title="Align right" type="button">
+       ☷
+      </button>
+      <button aria-label="Bulleted list" data-cmd="insertUnorderedList" title="Bulleted list" type="button">
+       &bull; List
+      </button>
+      <button aria-label="Numbered list" data-cmd="insertOrderedList" title="Numbered list" type="button">
+       1. List
+      </button>
+      <button aria-label="Decrease indent" data-cmd="outdent" title="Decrease indent" type="button">
+       &larrb;
+      </button>
+      <button aria-label="Increase indent" data-cmd="indent" title="Increase indent" type="button">
+       &rarrb;
+      </button>
+      <button aria-label="Clear formatting" id="ntclear" title="Clear formatting" type="button">
+       Tx
+      </button>
+     </div>
+     <div aria-label="Notes editor" aria-multiline="true" contenteditable="true" data-placeholder="Start typing&hellip;" id="nt" role="textbox" spellcheck="true">
+     </div>
+     <div class="row" style="margin:10px 0 0">
+      <button id="ntcp">
+       Copy all
+      </button>
+      <button id="ntdl">
+       Download .txt
+      </button>
+      <span class="sub" id="nts" style="margin:0">
+      </span>
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-json">
+    <h2>
+     JSON formatter
+    </h2>
+    <p class="sub">
+     Format, minify or validate JSON.
+    </p>
+    <div class="card">
+     <textarea id="ji" placeholder='{"name":"example","list":[1,2,3]}' spellcheck="false" style="min-height:200px"></textarea>
+     <div class="row" style="margin-top:10px">
+      <button class="pri" data-j="f">
+       Format
+      </button>
+      <button data-j="m">
+       Minify
+      </button>
+      <button data-j="v">
+       Validate
+      </button>
+      <label style="flex:0 0 auto">
+       Indent
+       <select id="jin" style="margin-left:6px">
+        <option>
+         2
+        </option>
+        <option>
+         4
+        </option>
+        <option value="tab">
+         Tab
+        </option>
+       </select>
+      </label>
+     </div>
+     <div class="res" id="jo">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-enc">
+    <h2>
+     Encode &amp; decode
+    </h2>
+    <p class="sub">
+     Base64, URL and HTML encoding, with full Unicode support.
+    </p>
+    <div class="card">
+     <textarea id="ei" placeholder="Text to convert&hellip;" style="min-height:140px"></textarea>
+     <div class="row" id="eb" style="margin-top:10px">
+      <button data-e="b64e">
+       Base64 encode
+      </button>
+      <button data-e="b64d">
+       Base64 decode
+      </button>
+      <button data-e="ue">
+       URL encode
+      </button>
+      <button data-e="ud">
+       URL decode
+      </button>
+      <button data-e="he">
+       HTML escape
+      </button>
+      <button data-e="hd">
+       HTML unescape
+      </button>
+     </div>
+     <div class="res" id="eo">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-pw">
+    <h2>
+     Password generator
+    </h2>
+    <p class="sub">
+     Passwords are made in your browser with secure random numbers and are never sent anywhere.
+    </p>
+    <div class="card">
+     <div class="row">
+      <label>
+       Length:
+       <b id="pwl">
+        16
+       </b>
+       <input id="pwn" max="64" min="6" type="range" value="16"/>
+      </label>
+      <label>
+       How many
+       <input id="pwc" max="20" min="1" type="number" value="5"/>
+      </label>
+     </div>
+     <div class="row">
+      <label style="flex:0 0 auto">
+       <input checked="" id="pwu" style="width:auto;margin:0 4px 0 0" type="checkbox"/>
+       A&ndash;Z
+      </label>
+      <label style="flex:0 0 auto">
+       <input checked="" id="pwlw" style="width:auto;margin:0 4px 0 0" type="checkbox"/>
+       a&ndash;z
+      </label>
+      <label style="flex:0 0 auto">
+       <input checked="" id="pwd" style="width:auto;margin:0 4px 0 0" type="checkbox"/>
+       0&ndash;9
+      </label>
+      <label style="flex:0 0 auto">
+       <input checked="" id="pws" style="width:auto;margin:0 4px 0 0" type="checkbox"/>
+       Symbols
+      </label>
+      <label style="flex:0 0 auto">
+       <input id="pwx" style="width:auto;margin:0 4px 0 0" type="checkbox"/>
+       Skip look-alikes (O, 0, I, l, 1)
+      </label>
+     </div>
+     <button class="pri" id="pwg">
+      Generate
+     </button>
+     <div class="res" id="pwr" style="margin-top:10px">
+     </div>
+     <p class="sub" id="pwb" style="margin:8px 0 0">
+     </p>
+    </div>
+   </section>
+   <section hidden="" id="v-rnd">
+    <h2>
+     Random picker
+    </h2>
+    <div class="card">
+     <b>
+      Dice and coin
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Dice
+       <input id="rdn" max="50" min="1" type="number" value="2"/>
+      </label>
+      <label>
+       Sides
+       <input id="rds" max="1000" min="2" type="number" value="6"/>
+      </label>
+      <button class="pri" id="rdg">
+       Roll
+      </button>
+      <button id="rcf">
+       Flip a coin
+      </button>
+     </div>
+     <b>
+      Random number
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Min
+       <input id="rmn" type="number" value="1"/>
+      </label>
+      <label>
+       Max
+       <input id="rmx" type="number" value="100"/>
+      </label>
+      <button class="pri" id="rng">
+       Generate
+      </button>
+     </div>
+     <b>
+      Pick from a list
+     </b>
+     <div class="row" style="margin-top:8px">
+      <textarea id="rli" placeholder="One option per line" style="min-height:110px">Pizza
 Tacos
-Sushi</textarea></div><div class="row"><button class="pri" id="rpk">Pick one</button><button id="rsh">Shuffle list</button></div><div class="res" id="rro"></div></div></section>
-<section id="v-color" hidden><h2>Color tools</h2><p class="sub">Pick a color or type a code to convert it and build a palette. Click a swatch to copy its hex.</p><div class="card"><div class="row"><input type="color" id="kc" value="#3b82f6" style="width:70px;height:46px;padding:2px;cursor:pointer"><label style="flex:2">Color code (hex, rgb() or hsl())<input id="kt" value="#3b82f6" spellcheck="false"></label></div><div class="res" id="ko"></div><div id="kp" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px"></div></div></section>
-<section id="v-timer" hidden><h2>Timer &amp; stopwatch</h2><div class="card"><b>Countdown</b><div class="row" style="margin-top:8px"><label>Minutes<input id="tmm" type="number" min="0" value="5"></label><label>Seconds<input id="tms" type="number" min="0" max="59" value="0"></label><button class="pri" id="tmg">Start</button><button id="tmr">Reset</button></div><div id="tmd" style="font:44px ui-monospace,monospace;margin:4px 0 2px">05:00</div></div>
-<div class="card"><b>Stopwatch</b><div id="swd" style="font:44px ui-monospace,monospace;margin:8px 0">00:00.00</div><div class="row"><button class="pri" id="swg">Start</button><button id="swl">Lap</button><button id="swr">Reset</button></div><div class="res" id="swo">Laps appear here.</div></div></section>
-<section id="v-date" hidden><h2>Date calculator</h2><div class="card"><b>Days between two dates</b><div class="row" style="margin-top:8px"><label>From<input type="date" id="d1"></label><label>To<input type="date" id="d2"></label><button class="pri" id="dbg">Calculate</button></div>
-<b>Add or subtract days</b><div class="row" style="margin-top:8px"><label>Start date<input type="date" id="d3"></label><label>Days (negative to subtract)<input id="d4" type="number" value="30"></label><button class="pri" id="dag">Calculate</button></div>
-<b>Age</b><div class="row" style="margin-top:8px"><label>Birth date<input type="date" id="d5"></label><button class="pri" id="dgg">Calculate</button></div><div class="res" id="dto"></div></div></section>
-<section id="v-prac" hidden><h2>Math practice</h2><div class="card"><div class="row"><label>Topic<select id="pt" style="width:100%;margin-top:3px"><option value="arith">Arithmetic</option><option value="lin">Linear equations</option><option value="der">Derivatives</option></select></label><label>Difficulty<select id="pd" style="width:100%;margin-top:3px"><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label><button id="pnew" class="pri">New question</button></div>
-<div id="pq" style="font:22px Georgia,serif;margin:10px 0">Press “New question”.</div><div class="row"><input id="pa" placeholder="Your answer (fractions like 3/4 work)" style="flex:2"><button id="pchk">Check</button><button id="phint">Hint</button></div><div class="res" id="pres"></div><p class="sub" id="psc"></p></div></section>
-
-
-</main>
-<script>
+Sushi</textarea>
+     </div>
+     <div class="row">
+      <button class="pri" id="rpk">
+       Pick one
+      </button>
+      <button id="rsh">
+       Shuffle list
+      </button>
+     </div>
+     <div class="res" id="rro">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-color">
+    <h2>
+     Color tools
+    </h2>
+    <p class="sub">
+     Pick a color or type a code to convert it and build a palette. Click a swatch to copy its hex.
+    </p>
+    <div class="card">
+     <div class="row">
+      <input id="kc" style="width:70px;height:46px;padding:2px;cursor:pointer" type="color" value="#3b82f6"/>
+      <label style="flex:2">
+       Color code (hex, rgb() or hsl())
+       <input id="kt" spellcheck="false" value="#3b82f6"/>
+      </label>
+     </div>
+     <div class="res" id="ko">
+     </div>
+     <div id="kp" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-timer">
+    <h2>
+     Timer &amp; stopwatch
+    </h2>
+    <div class="card">
+     <b>
+      Countdown
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Minutes
+       <input id="tmm" min="0" type="number" value="5"/>
+      </label>
+      <label>
+       Seconds
+       <input id="tms" max="59" min="0" type="number" value="0"/>
+      </label>
+      <button class="pri" id="tmg">
+       Start
+      </button>
+      <button id="tmr">
+       Reset
+      </button>
+     </div>
+     <div id="tmd" style="font:44px ui-monospace,monospace;margin:4px 0 2px">
+      05:00
+     </div>
+    </div>
+    <div class="card">
+     <b>
+      Stopwatch
+     </b>
+     <div id="swd" style="font:44px ui-monospace,monospace;margin:8px 0">
+      00:00.00
+     </div>
+     <div class="row">
+      <button class="pri" id="swg">
+       Start
+      </button>
+      <button id="swl">
+       Lap
+      </button>
+      <button id="swr">
+       Reset
+      </button>
+     </div>
+     <div class="res" id="swo">
+      Laps appear here.
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-date">
+    <h2>
+     Date calculator
+    </h2>
+    <div class="card">
+     <b>
+      Days between two dates
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       From
+       <input id="d1" type="date"/>
+      </label>
+      <label>
+       To
+       <input id="d2" type="date"/>
+      </label>
+      <button class="pri" id="dbg">
+       Calculate
+      </button>
+     </div>
+     <b>
+      Add or subtract days
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Start date
+       <input id="d3" type="date"/>
+      </label>
+      <label>
+       Days (negative to subtract)
+       <input id="d4" type="number" value="30"/>
+      </label>
+      <button class="pri" id="dag">
+       Calculate
+      </button>
+     </div>
+     <b>
+      Age
+     </b>
+     <div class="row" style="margin-top:8px">
+      <label>
+       Birth date
+       <input id="d5" type="date"/>
+      </label>
+      <button class="pri" id="dgg">
+       Calculate
+      </button>
+     </div>
+     <div class="res" id="dto">
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="v-prac">
+    <h2>
+     Math practice
+    </h2>
+    <div class="card">
+     <div class="row">
+      <label>
+       Topic
+       <select id="pt" style="width:100%;margin-top:3px">
+        <option value="arith">
+         Arithmetic
+        </option>
+        <option value="lin">
+         Linear equations
+        </option>
+        <option value="der">
+         Derivatives
+        </option>
+       </select>
+      </label>
+      <label>
+       Difficulty
+       <select id="pd" style="width:100%;margin-top:3px">
+        <option value="1">
+         Easy
+        </option>
+        <option value="2">
+         Medium
+        </option>
+        <option value="3">
+         Hard
+        </option>
+       </select>
+      </label>
+      <button class="pri" id="pnew">
+       New question
+      </button>
+     </div>
+     <div id="pq" style="font:22px Georgia,serif;margin:10px 0">
+      Press &ldquo;New question&rdquo;.
+     </div>
+     <div class="row">
+      <input id="pa" placeholder="Your answer (fractions like 3/4 work)" style="flex:2"/>
+      <button id="pchk">
+       Check
+      </button>
+      <button id="phint">
+       Hint
+      </button>
+     </div>
+     <div class="res" id="pres">
+     </div>
+     <p class="sub" id="psc">
+     </p>
+    </div>
+   </section>
+  </main>
+  <script>
 function copy(t,b){const done=()=>{if(b){const o=b.innerHTML;b.innerHTML='Copied';setTimeout(()=>b.innerHTML=o,1300)}};const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;inset:8% 6%;z-index:99;width:88%;height:80%';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(ok){a.remove();done()}else a.onblur=()=>a.remove()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const S={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -381,8 +2033,6 @@ $('#pq').textContent=Q.q;$('#pa').value='';$('#pres').textContent='';psc()};
 $('#phint').onclick=()=>{if(Q)$('#pres').textContent='Hint: '+Q.h};
 $('#pchk').onclick=()=>{if(!Q)return;try{const v=math.evaluate($('#pa').value);if(typeof v!=='number')throw Error('Enter a number.');sc2.n++;if(Math.abs(v-Q.a)<1e-6){sc2.ok++;$('#pres').innerHTML='<span class="ok">Correct.</span> '+Q.e}else{sc2.miss.unshift(Q.q);sc2.miss=sc2.miss.slice(0,10);$('#pres').innerHTML='<span class="err">Not quite.</span> '+Q.e}S.set('prac',sc2);psc()}catch(x){bad('#pres',x)}};
 $('#pa').onkeydown=e=>{if(e.key==='Enter')$('#pchk').click()};psc();
-
-
 
 /* ---------- trigonometry ---------- */
 const SP={0:['0','1'],30:['1/2','√3/2'],45:['√2/2','√2/2'],60:['√3/2','1/2'],90:['1','0']};
@@ -680,4 +2330,6 @@ show(location.hash.slice(1)||'home');
     document.documentElement.classList.remove('ipad-cursor-ready');
     console.warn('Bonfyre cursor effect could not load:', error);
   }
-</script></body></html>
+</script>
+ </body>
+</html>
