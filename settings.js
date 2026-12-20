@@ -56,7 +56,7 @@
   function tagCursorTargets(root){
     root=root||document;
     if(!root||!root.querySelectorAll)return;
-    root.querySelectorAll('a,button,.tile,.pc,.po,.card,.th,.ch,.ep,.hero,.actor,.poster,.thumbnail,[role="button"],[data-c],[data-m],[data-a]').forEach(function(el){
+    root.querySelectorAll('a,button,.tile,.po,.th,[role="button"],[data-c],[data-m],[data-a]').forEach(function(el){
       if(!el.hasAttribute('data-cursor'))el.setAttribute('data-cursor','block');
     });
     root.querySelectorAll('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]').forEach(function(el){
