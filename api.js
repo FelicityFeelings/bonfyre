@@ -1,5 +1,4 @@
-/* api.js: the only file that knows about the YouTube keys.
-   Both pages call api(endpoint, params); neither page contains a key. */
+
 (() => {
   const KEYS = [
     "AIzaSyDLoGGd9slnoxhKzx1BBPXI9ijnBnn2MDI",
@@ -10,7 +9,6 @@
   const PREFIX = "yt_cache_";
   let keyIndex = 0;
 
-  /* ---------- cache (memory + localStorage) ---------- */
   const mem = new Map();
   window.cache = {
     get(k) {
@@ -38,18 +36,15 @@
     }
   };
 
-  /* ---------- key rotation ---------- */
   const currentKey = () => KEYS[keyIndex];
   function nextKey() {
     if (keyIndex < KEYS.length - 1) { keyIndex++; return true; }
     return false;
   }
 
-  /* ---------- main request function ---------- */
   window.api = async function api(endpoint, params = {}) {
     if (!KEYS.length || !KEYS[0]) throw new Error("NOKEY");
 
-    // drop empty values so things like pageToken:'' are not sent
     const clean = {};
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null && v !== "") clean[k] = v;
@@ -88,6 +83,5 @@
     }
   };
 
-  /* kept for older code */
   window.youtubeRequest = (url, params) => api(String(url).replace(BASE, ""), params);
 })();
