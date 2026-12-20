@@ -984,7 +984,7 @@ body.nav-open nav a span {
 <button class="btn" id="route-back" type="button">← Back</button><main id="app"></main>
 <div class="drawer" id="drawer"></div>
 <script>
-// ---------- helpers ----------
+// helpers
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 (()=>{try{if(!localStorage.getItem('vanta_migrated')){Object.keys(localStorage).filter(k=>k.startsWith('reel_')).forEach(k=>{const n='vanta_'+k.slice(5);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k))});localStorage.setItem('vanta_migrated','1')}}catch{}})();
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('vanta_'+k))??d}catch{return d}},set:(k,v)=>localStorage.setItem('vanta_'+k,JSON.stringify(v))};
@@ -1005,7 +1005,7 @@ const dur=iso=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso||'');if(!
 const clock=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 
-// ---------- API (cached to save quota) ----------
+// api
 const DEFAULT_KEY='AIzaSyDLoGGd9slnoxhKzx1BBPXI9ijnBnn2MDI';
 const getKey=()=>ls.get('key','')||DEFAULT_KEY;
 const cache=new Map();
@@ -1027,12 +1027,12 @@ function errView(e){
   return `<div class="empty"><h3>Something went wrong</h3><p>${m}</p><br><button class="btn pri" onclick="cache.clear();route()">Try again</button></div>`;
 }
 
-// ---------- state ----------
+//state
 const st={subs:ls.get('subs',[]),liked:ls.get('liked',[]),disliked:ls.get('disliked',[]),hist:ls.get('hist',[]),lists:ls.get('lists',{'Watch later':[]}),sh:ls.get('sh',[])};
 const save=k=>ls.set(k,st[k]);
 const toggle=(k,v)=>{const i=st[k].indexOf(v);i<0?st[k].push(v):st[k].splice(i,1);save(k);return i<0};
 
-// ---------- sidebar ----------
+//sidebar
 const NAV=[['#/','home','Home'],['#/shorts','shorts','Shorts'],['#/subs','subs','Subscriptions'],['#/history','hist','History'],['#/playlists','list','Playlists'],['#/liked','like','Liked videos']];
 $('#nav').innerHTML=NAV.map(([h,i,t])=>`<a href="${h}" data-h="${h}" title="${t}">${ic(i)}<span>${t}</span></a>`).join('');
 const ACC=[['#ffb02e','#ff6b4a'],['#ff6b4a','#ff3d81'],['#3ddc97','#2bb5d6'],['#4cc3ff','#7c6bff'],['#a78bfa','#ff6fae'],['#8b95ab','#5b6477']];
@@ -1054,7 +1054,7 @@ applyPrefs();setSb('default');ls.set('sidebar','default');
 // filter box on library pages
 document.addEventListener('input',e=>{if(e.target.id==='lf'){const v=e.target.value.toLowerCase();$$('.card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(v)?'':'none')}});
 
-// ---------- cards ----------
+// cards
 const skel=n=>`<div class="grid">${'<div><div class="sk" style="aspect-ratio:16/9"></div><div class="sk" style="height:40px;margin-top:10px"></div></div>'.repeat(n)}</div>`;
 function card(v,ch){
   const s=v.snippet,c=ch?.[s.channelId],id=v.id.videoId||v.id;
@@ -1064,11 +1064,9 @@ function card(v,ch){
 }
 document.addEventListener('click',e=>{const c=e.target.closest('.card[data-v]');if(c)location.hash='#/watch/'+c.dataset.v;const h=e.target.closest('[data-ch]');if(h)location.hash='#/search/'+encodeURIComponent(h.dataset.ch)});
 
-// ---------- YouTube IFrame API ----------
 let ytReady;const ytLoad=()=>ytReady||(ytReady=new Promise(r=>{if(window.YT?.Player)return r();window.onYouTubeIframeAPIReady=r;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}));
 let cleanup=[];const onLeave=f=>cleanup.push(f);
 
-// ---------- views ----------
 const CATS=[['','All'],['10','Music'],['20','Gaming'],['24','Entertainment'],['25','News'],['28','Science & Tech'],['17','Sports'],['27','Education'],['23','Comedy']];
 async function home(){
   const cat=ls.get('cat','');let tok='';
@@ -1115,7 +1113,7 @@ function playlistsPage(){
     if(st.lists[n].length)try{const j=await vids(st.lists[n].slice(0,50));$('#pv').innerHTML='<br><h3>'+esc(n)+'</h3><br><div class="grid">'+j.items.map(v=>card(v)).join('')+'</div>'}catch(x){$('#pv').innerHTML=errView(x)}});
 }
 
-// ---------- search ----------
+
 async function search(q){
   q=decodeURIComponent(q);const F=ls.get('filters',{order:'relevance',dur:'',date:''});
   $('#q').value=q;
@@ -1164,7 +1162,7 @@ async function channelPage(id){
   $('#sb').onclick=e=>{const on=toggle('subs',id);e.target.textContent=on?'Subscribed':'Subscribe';e.target.classList.toggle('pri',!on)};
   load(true);
 }
-// suggestions: built from local search history (the official API has no suggest endpoint)
+
 const q=$('#q'),sug=$('#sug');
 q.oninput=q.onfocus=()=>{const v=q.value.toLowerCase();const m=ls.get('shist',[]).filter(h=>h.toLowerCase().includes(v)).slice(0,6);sug.innerHTML=m.map(h=>`<div>${ic('hist')} ${esc(h)}</div>`).join('');sug.style.display=m.length?'block':'none';$$('div',sug).forEach((d,i)=>d.onmousedown=()=>{q.value=m[i];$('#sf').requestSubmit()})};
 q.onblur=()=>setTimeout(()=>sug.style.display='none',120);
@@ -1172,7 +1170,6 @@ function go(v){v=v.trim();if(!v)return;const h='#/search/'+encodeURIComponent(v)
 $('#sf').onsubmit=e=>{e.preventDefault();go(q.value)};
 addEventListener('keydown',e=>{if(e.key==='/'&&!/input|select|textarea/i.test(e.target.tagName)){e.preventDefault();q.focus();q.select()}});
 
-// ---------- watch page + custom player ----------
 async function watch(id){
   $('#app').innerHTML=`<div class="watch" id="w"><div><div id="pl" class="paused"><div class="yt"><div id="yt"></div></div><div class="ov" id="ov"></div>
   <div class="cover show" id="ld"><div class="spin"></div></div><div class="cover" id="er"><div><h3>Video unavailable</h3><p class="sub" id="em">This video can't be played here.</p><br><a class="btn pri" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}">Watch on YouTube</a></div></div>
@@ -1218,7 +1215,6 @@ async function watch(id){
     if(m[k]){e.preventDefault();m[k]()}else if(/^[0-9]$/.test(k))P.seekTo(P.getDuration()*k/10,true)};
   addEventListener('keydown',kb);onLeave(()=>removeEventListener('keydown',kb));
   touch();
-  // info
   try{
     const j=await vids([id]);const v=j.items[0];if(!v){$('#info').innerHTML='<div class="empty">Video not found.</div>';return}
     const s=v.snippet,c=(await chans([s.channelId]))[s.channelId];
@@ -1237,7 +1233,6 @@ async function watch(id){
     $('#sh').onclick=()=>{navigator.clipboard?.writeText('https://youtu.be/'+id);toast('Link copied')};
     $('#sv').onclick=()=>{const n=Object.keys(st.lists);const c=prompt('Save to which playlist?\n'+n.join(', ')+'\n(type a new name to create one)',n[0]);if(!c)return;(st.lists[c]??=[]);if(!st.lists[c].includes(id))st.lists[c].push(id);save('lists');toast('Saved to '+c)};
     $('#ds').onclick=e=>e.currentTarget.classList.toggle('c');
-    // related: relatedToVideoId was retired, so search on the title instead
     api('search',{part:'snippet',q:s.title,type:'video',maxResults:15}).then(async r=>{const ids=r.items.map(i=>i.id.videoId).filter(x=>x&&x!==id);const d=await vids(ids);$('#rel').innerHTML=d.items.map(x=>card(x)).join('')}).catch(e=>$('#rel').innerHTML=e.quota?'<div class="sub">Related videos paused: search quota used.</div>':'');
     comments(id,'#cms');
   }catch(e){$('#info').innerHTML=errView(e)}
@@ -1248,7 +1243,6 @@ async function comments(id,sel){
     el.innerHTML=`<h3 style="margin:20px 0 8px">Comments</h3><p class="sub">Posting comments needs Google sign-in, which this app doesn't include.</p>`+j.items.map(t=>{const c=t.snippet.topLevelComment.snippet;return`<div class="cm"><img class="av" src="${c.authorProfileImageUrl}" alt=""><div><b>${esc(c.authorDisplayName)}</b> <span class="sub">${ago(c.publishedAt)}</span><div style="white-space:pre-wrap;word-break:break-word">${esc(c.textDisplay)}</div><div class="sub">${fmtN(c.likeCount)} likes</div></div></div>`}).join('')}catch(e){el.innerHTML=`<h3 style="margin:20px 0 8px">Comments</h3><p class="sub">${esc(e.message.includes('disabled')?'Comments are turned off for this video.':e.message)}</p>`}
 }
 
-// ---------- shorts ----------
 async function shorts(qq){
   qq=qq?decodeURIComponent(qq):'';
   $('#app').innerHTML=(qq?`<div class="fl" style="align-items:center"><a class="btn" href="#/search/${encodeURIComponent(qq)}">Back to results</a><span class="sub">Shorts for “${esc(qq)}”</span></div>`:'')+`<div class="shorts" id="sf2" ${qq?'style="height:calc(100vh - 160px)"':''}>${skel(1).replace('grid','x')}</div>`;
@@ -1290,7 +1284,6 @@ async function shorts(qq){
   add();
 }
 
-// ---------- router ----------
 async function route(){
   cleanup.forEach(f=>f());cleanup=[];document.title='Video';document.body.classList.remove('peek');$('#drawer').classList.remove('show');scrollTo(0,0);
   const h=location.hash||'#/',[,p,a]=h.match(/^#\/([^/]*)\/?(.*)$/)||[];
