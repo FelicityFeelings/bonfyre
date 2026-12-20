@@ -5,7 +5,7 @@
     "AIzaSyDdi6PbHe80cHlolrQ7mAX4ib-3LweKkw4"
   ];
   const BASE = "https://www.googleapis.com/youtube/v3/";
-  const TTL = 6 * 3600 * 1000;      // cached responses stay valid for 6 hours
+  const TTL = 6 * 3600 * 1000;     
   const PREFIX = "yt_cache_";
   let keyIndex = 0;
 
@@ -23,7 +23,7 @@
       const e = { t: Date.now(), d };
       mem.set(k, e);
       try { localStorage.setItem(PREFIX + k, JSON.stringify(e)); }
-      catch { this.prune(); }   // storage full: drop old entries, keep memory copy
+      catch { this.prune(); } 
     },
     prune() {
       try {
@@ -73,7 +73,7 @@
       const isQuota = reason === "quotaExceeded" || reason === "dailyLimitExceeded" || reason === "rateLimitExceeded";
 
       if (isQuota) {
-        if (nextKey()) continue;          // try the backup key
+        if (nextKey()) continue;      
         const err = new Error("Daily API quota reached.");
         err.quota = true;
         throw err;
