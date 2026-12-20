@@ -10,11 +10,11 @@ html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--m
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:var(--bg)}
 body{display:flex;flex-direction:column;font-family:Sora,system-ui,sans-serif}
-nav{flex:none;height:40px;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
-nav a{padding:6px 16px;border-radius:18px;color:var(--mut);text-decoration:none;font-weight:600;font-size:13px;transition:background .2s,color .2s}
+nav{flex:none;height:40px;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto}
+nav a{padding:6px 16px;border-radius:18px;color:var(--mut);text-decoration:none;font-weight:600;font-size:13px;transition:background .2s,color .2s;white-space:nowrap}
 nav a:hover{background:var(--panel);color:var(--tx)}
 nav a.on{background:var(--ac);color:var(--on)}
-nav a.gear{margin-left:auto;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%}
+nav a.gear{margin-left:auto;width:30px;height:30px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none}
 nav a.gear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.noanim *{transition:none!important;animation:none!important}
 #view{flex:1;width:100%;border:0;background:var(--bg)}
@@ -23,13 +23,15 @@ body.noanim *{transition:none!important;animation:none!important}
 <nav>
   <a id="yt" href="#yt">Youtube</a>
   <a id="media" href="#media">Media</a>
+  <a id="music" href="#music">Music</a>
+  <a id="games" href="#games">Games</a>
   <a id="settings" class="gear" href="#settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></a>
 </nav>
 <iframe id="view" title="Content" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
 <script>
 
-var PAGES={yt:'yt.html',media:'media.html',settings:'settings.html'};
-var TITLES={yt:'Youtube',media:'Media',settings:'Settings'};
+var PAGES={yt:'yt.html',media:'media.html',music:'music.html',games:'bonfyre.html',settings:'settings.html'};
+var TITLES={yt:'Youtube',media:'Media',music:'Music',games:'Games',settings:'Settings'};
 function show(){
   var k=location.hash.slice(1);if(!PAGES[k])k='yt';
   var f=document.getElementById('view');
