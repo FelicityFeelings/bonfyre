@@ -49,6 +49,8 @@
   // iPad-style magnetic cursor: use the same ipad-cursor package and
   // configuration as the supplied Bonfyre reference files.
   var cursorModule=null,cursorActive=false,targetObserver=null;
+  // Pages can include shared settings more than once; keep one cursor instance per document.
+  if(window.__vantaIpadCursorStarted){cursorActive=true;} else {window.__vantaIpadCursorStarted=false;}
   var finePointer=matchMedia('(pointer: fine)').matches;
   var motionAllowed=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!document.getElementById('vanta-ipad-cursor-hide-style')){var cursorHideStyle=document.createElement('style');cursorHideStyle.id='vanta-ipad-cursor-hide-style';cursorHideStyle.textContent='@media (pointer:fine) and (prefers-reduced-motion:no-preference){html.ipad-cursor-ready,html.ipad-cursor-ready *{cursor:none!important}}';(document.head||document.documentElement).appendChild(cursorHideStyle);}
@@ -56,7 +58,7 @@
   function tagCursorTargets(root){
     root=root||document;
     if(!root||!root.querySelectorAll)return;
-    root.querySelectorAll('a,button,.tile,.po,.th,[role="button"],[data-c],[data-m],[data-a]').forEach(function(el){
+    root.querySelectorAll('a,button,.tile,.po,.th > img,[role="button"],[data-c],[data-m],[data-a]').forEach(function(el){
       if(!el.hasAttribute('data-cursor'))el.setAttribute('data-cursor','block');
     });
     root.querySelectorAll('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]').forEach(function(el){
@@ -79,11 +81,11 @@
     };
   }
   function startCursor(){
-    if(!cursorModule||cursorActive||!finePointer||!motionAllowed||!cursorEnabled())return;
+    if(!cursorModule||cursorActive||window.__vantaIpadCursorStarted||!finePointer||!motionAllowed||!cursorEnabled())return;
     try{
       tagCursorTargets(document);
       cursorModule.initCursor(cursorConfig());
-      cursorActive=true;
+      cursorActive=true;window.__vantaIpadCursorStarted=true;
       document.documentElement.classList.add('ipad-cursor-ready');
       if(!targetObserver){
         targetObserver=new MutationObserver(function(records){
@@ -98,7 +100,7 @@
     if(cursorActive&&cursorModule&&typeof cursorModule.disposeCursor==='function'){
       try{cursorModule.disposeCursor();}catch(e){console.warn('iPad cursor cleanup failed',e);}
     }
-    cursorActive=false;
+    cursorActive=false;window.__vantaIpadCursorStarted=false;
   }
   function applyCursor(){
     if(!cursorEnabled()){stopCursor();return;}
