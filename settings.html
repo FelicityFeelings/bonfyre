@@ -156,6 +156,12 @@ const ls = {
   }
 };
 
+/* Music library data is saved by music.html under these keys (no vanta_ prefix) */
+const MUSIC_KEYS = ['music-favorites', 'music-artists', 'music-albums'];
+const musicList = k => {
+  try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; }
+};
+
 function toast(text) {
   const el = document.createElement('div');
   el.className = 'toast';
@@ -179,10 +185,12 @@ function applyPrefs() {
   window.VX && VX.apply();
 }
 
+const isBackupKey = k => (k.startsWith('vanta_') && k !== 'vanta_key') || MUSIC_KEYS.includes(k);
+
 function exportAll() {
   const out = {};
   Object.keys(localStorage)
-    .filter(k => k.startsWith('vanta_') && k !== 'vanta_key')
+    .filter(isBackupKey)
     .forEach(k => { out[k] = localStorage.getItem(k); });
 
   const a = document.createElement('a');
@@ -197,7 +205,7 @@ function importAll(file) {
     const data = JSON.parse(text);
     let count = 0;
     Object.entries(data).forEach(([k, v]) => {
-      if (k.startsWith('vanta_') && k !== 'vanta_key' && typeof v === 'string') {
+      if (isBackupKey(k) && typeof v === 'string') {
         localStorage.setItem(k, v);
         count++;
       }
@@ -230,7 +238,10 @@ function settings() {
     ['Watch history', st.hist.length + ' videos', () => { st.hist = []; save('hist'); }],
     ['Search history', ls.get('shist', []).length + ' searches (video and media)', () => ls.set('shist', [])],
     ['Liked videos', st.liked.length + ' videos', () => { st.liked = []; save('liked'); }],
-    ['Subscriptions', st.subs.length + ' channels', () => { st.subs = []; save('subs'); }]
+    ['Subscriptions', st.subs.length + ' channels', () => { st.subs = []; save('subs'); }],
+    ['Favorite songs', musicList('music-favorites').length + ' songs', () => localStorage.removeItem('music-favorites')],
+    ['Followed artists', musicList('music-artists').length + ' artists', () => localStorage.removeItem('music-artists')],
+    ['Saved albums', musicList('music-albums').length + ' albums', () => localStorage.removeItem('music-albums')]
   ];
 
   const shortcuts = [
@@ -242,19 +253,21 @@ function settings() {
     ['F', 'Fullscreen'],
     ['T', 'Theater mode'],
     ['0–9', 'Jump to 0–90%'],
-    ['/', 'Focus search (video and media)']
+    ['/', 'Focus search (video and media)'],
+    ['Space (music)', 'Play or pause a song'],
+    ['← → (music)', 'Seek 5s in a song']
   ];
 
-  const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Corner style, sidebar and the Media settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
+  const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Corner style, sidebar and the Media and Music settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
 
   const regions = ['US', 'GB', 'CA', 'AU', 'IN', 'DE', 'FR', 'JP', 'BR'];
 
   $('#app').innerHTML = `<div class="set"><h2>Settings</h2>${warning}
   <section class="sc"><h3>Appearance</h3>
-   ${row('Theme', 'Dark, light, or match your device', seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ls.get('theme', 'dark')))}
-   ${row('Accent color', 'Buttons, progress bar and highlights', dots)}
-   ${row('Thumbnail &amp; poster size', 'How large videos and posters appear in grids', seg('density', [['compact', 'Small'], ['cozy', 'Medium'], ['large', 'Large']], ls.get('density', 'cozy')))}
-   ${row('Corner style', 'Roundness of cards, posters and panels', seg('radius', [['sharp', 'Sharp'], ['normal', 'Normal'], ['round', 'Round']], ls.get('radius', 'normal')))}
+   ${row('Theme', 'Dark, light, or match your device. Applies to video, media and music', seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ls.get('theme', 'dark')))}
+   ${row('Accent color', 'Buttons, progress bars and highlights', dots)}
+   ${row('Thumbnail, poster &amp; album art size', 'How large videos, posters and album art appear', seg('density', [['compact', 'Small'], ['cozy', 'Medium'], ['large', 'Large']], ls.get('density', 'cozy')))}
+   ${row('Corner style', 'Roundness of cards, posters, album art and panels', seg('radius', [['sharp', 'Sharp'], ['normal', 'Normal'], ['round', 'Round']], ls.get('radius', 'normal')))}
    ${row('Sidebar', 'Expand on hover, or keep it open on wide screens', seg('navmode', [['hover', 'Hover to expand'], ['open', 'Always open']], ls.get('navmode', 'hover')))}
    ${row('Animations', 'Turn off for a calmer, faster feel', sw('anim', true))}
   </section>
@@ -265,17 +278,30 @@ function settings() {
    ${row('Spoiler protection', 'Blur episode thumbnails and descriptions until you hover them', sw('spoiler', false))}
    ${row('Sidebar: Streaming services', 'Show the streaming services list', sw('navsvc', true))}
    ${row('Sidebar: Studios &amp; networks', 'Show the studios and networks list', sw('navstudio', true))}</section>
+  <section class="sc"><h3>Music</h3>
+   ${row('Autoplay next song', 'Keep playing the next song in the queue when one ends', sw('musicNext', true))}
+   ${row('Repeat', 'What happens when the queue or a song ends', seg('musicRepeat', [['off', 'Off'], ['all', 'Queue'], ['one', 'Song']], ls.get('musicRepeat', 'off')))}
+   ${row('Shuffle by default', 'Start every session with shuffle turned on', sw('musicShuffle', false))}
+   ${row('Volume', 'Remembers the last level you used in the music player', `<input type="range" id="mv" min="0" max="100" value="${ls.get('musicVol', 70)}" style="accent-color:var(--ac);padding:0">`)}
+   ${row('Open on', 'Which tab the music player starts on', seg('musicStart', [['search', 'Search'], ['player', 'Player'], ['lyrics', 'Lyrics'], ['favs', 'Library']], ls.get('musicStart', 'search')))}
+   ${row('Search for', 'What music searches look for by default', seg('musicKind', [['song', 'Songs'], ['album', 'Albums'], ['artist', 'Artists']], ls.get('musicKind', 'song')))}
+   ${row('Sort results', 'Default order of music search results', seg('musicSort', [['popular', 'Popular'], ['newest', 'Newest'], ['az', 'A to Z']], ls.get('musicSort', 'popular')))}
+   ${row('Results per search', 'How many songs, albums or artists to load', seg('musicLimit', [[25, '25'], [50, '50'], [100, '100']], ls.get('musicLimit', 50)))}
+   ${row('Lyrics size', 'Text size on the Lyrics tab', seg('musicLyrSize', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], ls.get('musicLyrSize', 'medium')))}
+   ${row('Auto-scroll lyrics', 'Follow the current line while a song plays', sw('musicScroll', true))}
+   ${row('Album art glow', 'Blurred cover art behind the player', sw('musicGlow', true))}
+   ${row('Mini player', 'Show the now-playing bar on the other music tabs', sw('musicMini', true))}</section>
   <section class="sc"><h3>Video playback</h3>
    ${row('Autoplay', 'Start videos as soon as the page opens', sw('autoplay', true))}
    ${row('Default speed', '', seg('speed', [[0.75, '0.75x'], [1, '1x'], [1.25, '1.25x'], [1.5, '1.5x'], [2, '2x']], ls.get('speed', 1)))}
    ${row('Volume', 'Remembers the last level you used', `<input type="range" id="sv" min="0" max="100" value="${ls.get('vol', 80)}" style="accent-color:var(--ac);padding:0">`)}
    ${row('Start Shorts muted', 'Browsers may block sound until you tap', sw('shmute', true))}</section>
   <section class="sc"><h3>Content</h3>
-   ${row('Region', 'Popular videos, and which streaming services and titles are shown in media', `<select id="rg">${regions.map(r => `<option ${r === ls.get('region', 'US') ? 'selected' : ''}>${r}</option>`).join('')}</select>`)}
-   ${row('API usage', 'Video searches cost 100 of your 10,000 daily YouTube units. Other pages cost about 1–3. The limit resets at midnight Pacific.')}</section>
+   ${row('Region', 'Popular videos, which streaming services and titles are shown in media, and which music store is searched', `<select id="rg">${regions.map(r => `<option ${r === ls.get('region', 'US') ? 'selected' : ''}>${r}</option>`).join('')}</select>`)}
+   ${row('API usage', 'Video searches cost 100 of your 10,000 daily YouTube units. Other pages cost about 1–3. Playing a song in music searches YouTube too. The limit resets at midnight Pacific.')}</section>
   <section class="sc"><h3>Your data</h3>
    ${clearables.map((c, i) => row(c[0], c[1], `<button class="btn" data-d="${i}">Clear</button>`)).join('')}
-   ${row('Backup', 'Save or restore your settings, history, likes and subscriptions (the API key is not included)', `<div class="btns"><button class="btn" id="ex">Export</button><button class="btn" id="im">Import</button><input type="file" id="imf" accept="application/json,.json" hidden></div>`)}
+   ${row('Backup', 'Save or restore your settings, history, likes, subscriptions and music library (the API key is not included)', `<div class="btns"><button class="btn" id="ex">Export</button><button class="btn" id="im">Import</button><input type="file" id="imf" accept="application/json,.json" hidden></div>`)}
    ${row('Reset settings', 'Puts every setting above back to its default', '<button class="btn" id="rs">Reset</button>')}</section>
   <section class="sc"><h3>Keyboard shortcuts</h3><div class="keys">${shortcuts.map(k => `<div><kbd>${k[0]}</kbd>${k[1]}</div>`).join('')}</div></section></div>`;
 
@@ -315,6 +341,7 @@ function settings() {
   };
 
   $('#sv').oninput = e => ls.set('vol', +e.target.value);
+  $('#mv').oninput = e => ls.set('musicVol', +e.target.value);
 
   $('#rg').onchange = e => {
     ls.set('region', e.target.value);
