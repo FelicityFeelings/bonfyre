@@ -81,6 +81,7 @@
   }
 
   const DEFAULTS = {
+    /* media + shared layout */
     radius: 'normal',
     navmode: 'hover',
     ratings: true,
@@ -88,9 +89,23 @@
     homecount: 18,
     spoiler: false,
     navsvc: true,
-    navstudio: true
+    navstudio: true,
+    /* music */
+    musicNext: true,
+    musicRepeat: 'off',
+    musicShuffle: false,
+    musicVol: 70,
+    musicStart: 'search',
+    musicKind: 'song',
+    musicSort: 'popular',
+    musicLimit: 50,
+    musicLyrSize: 'medium',
+    musicScroll: true,
+    musicGlow: true,
+    musicMini: true
   };
   const RADIUS = { sharp: '6px', normal: '14px', round: '22px' };
+  const LYR_SIZE = { small: '13px', medium: '15px', large: '18px' };
 
   const get = (k, d = DEFAULTS[k]) => {
     try {
@@ -105,7 +120,9 @@
     const body = document.body;
     if (!body) return;
 
-    document.documentElement.style.setProperty('--r', RADIUS[get('radius')] || RADIUS.normal);
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--r', RADIUS[get('radius')] || RADIUS.normal);
+    rootStyle.setProperty('--lyr', LYR_SIZE[get('musicLyrSize')] || LYR_SIZE.medium);
     body.classList.toggle('nav-open', get('navmode') === 'open' && innerWidth > 800);
 
     [
@@ -113,7 +130,9 @@
       ['no-hero', !get('hero')],
       ['spoiler', !!get('spoiler')],
       ['hide-svc', !get('navsvc')],
-      ['hide-studio', !get('navstudio')]
+      ['hide-studio', !get('navstudio')],
+      ['music-noglow', !get('musicGlow')],
+      ['music-nomini', !get('musicMini')]
     ].forEach(([cls, on]) => body.classList.toggle(cls, on));
   }
 
