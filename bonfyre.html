@@ -502,13 +502,13 @@ width:100%}
 <div class="topbar"><button class="settings-toggle" id="settingsToggle" type="button" aria-label="Open settings" title="Settings">⚙</button></div>
 <div class="settings-backdrop" id="settingsBackdrop"><div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-head"><h2 id="settingsTitle">Settings</h2><button class="settings-close" id="settingsClose" aria-label="Close settings">×</button></div><div class="setting-group"><strong>Appearance</strong><div class="setting-options"><button class="setting-option" data-theme-choice="dark">Dark mode</button><button class="setting-option" data-theme-choice="light">Light mode</button></div></div><div class="setting-group"><strong>Color theme</strong><div class="setting-options"><button class="setting-option" data-color="amber">Bonfyre amber</button><button class="setting-option" data-color="purple">Purple</button><button class="setting-option" data-color="blue">Ocean blue</button><button class="setting-option" data-color="pink">Pink</button><button class="setting-option" data-color="green">Forest green</button></div><div class="custom-color-row" style="margin-top:12px"><label for="customColor"><strong style="display:block;margin:0 0 5px">Custom color</strong><input type="color" id="customColor" value="#f2b84b" aria-label="Choose your own accent color"></label><span class="hex-value" id="customColorValue">#F2B84B</span><button class="setting-option" id="applyCustomColor" type="button">Use custom color</button></div></div><div class="setting-group"><label class="setting-check"><input type="checkbox" id="cursorEnabled" checked> Enable iPad-style cursor</label></div><div class="setting-group"><label class="setting-check"><input type="checkbox" id="lightEnabled" checked> Bonfire glow / lighting</label></div></div></div>
 <div class="page"><h1>Bonfyre</h1><p class="subtitle">Search the Ultimate Game Stash</p><div class="search-wrap"><input type="text" id="searchInput" placeholder="Search the UGS (Don't use Spaces)" autocomplete="off" aria-label="Search games"><div id="results" role="listbox"></div></div><div class="bonfyre-fire" aria-hidden="true"><div class="bonfyre-glow"></div><div class="bonfyre-flames"><div class="bonfyre-flame outer"></div><div class="bonfyre-flame left"></div><div class="bonfyre-flame right"></div><div class="bonfyre-flame core"></div><span class="bonfyre-spark"></span><span class="bonfyre-spark s2"></span><span class="bonfyre-spark s3"></span><span class="bonfyre-spark s4"></span></div><div class="bonfyre-logs"><div class="bonfyre-log one"></div><div class="bonfyre-log two"></div></div></div></div>
-<footer>Files from <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/" target="_blank" rel="noopener noreferrer">Ultimate Game Stash</a></footer>
+<footer>Files from <a href="https:docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/" target="_blank" rel="noopener noreferrer">Ultimate Game Stash</a></footer>
 <!-- games.js expects these elements to exist -->
 <div id="sidebar" hidden></div><div id="sections-container" hidden></div>
-<script src="https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js"></script>
+<script src="https:cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js"></script>
 <script>
 (function () {
-  // settings panel
+  // the settings pannel thing and presets and stuff like that
   var root = document.documentElement;
   var panel = document.getElementById('settingsBackdrop');
   var gear = document.getElementById('settingsToggle');
@@ -527,7 +527,7 @@ width:100%}
     green:  { a: '#7ed6a2', b: '#c7e879' }
   };
 
-  // saved settings
+  // how the settings save
   var theme = localStorage.getItem('ugs-search-theme') || 'dark';
   var color = localStorage.getItem('ugs-search-color') || 'amber';
   var glow = localStorage.getItem('ugs-search-light') !== 'false';
@@ -578,7 +578,6 @@ width:100%}
     glowBox.checked = glow;
   }
 
-  // highlight the active buttons
   function refresh() {
     document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.themeChoice == theme);
@@ -630,7 +629,7 @@ width:100%}
     if (window.setBonfyreCursorEnabled) window.setBonfyreCursorEnabled(cursorOn);
   });
 
-  // apply saved settings on load
+  // this is for applying the settings on load
   setTheme(theme, false);
   if (color == 'custom') setCustom(custom, false);
   else setColor(color, false);
@@ -638,7 +637,7 @@ width:100%}
   refresh();
 })();
 
-// Build the game list from games.js, with the leading "cl" removed from each name.
+// the game list thing but i removed the cl at the start of all of the files so the games are more accesible 
 const games = [...new Set(
   (typeof files !== 'undefined' && Array.isArray(files) ? files : [])
     .filter(file => typeof file === 'string' && file.toLowerCase().startsWith('cl') && file.length > 2)
