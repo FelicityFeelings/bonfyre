@@ -143,9 +143,9 @@ h4{margin:14px 8px 4px;color:var(--gold);font-size:15px}
 </main>
 <div id="yt"></div>
 
-<script src="https://www.youtube.com/iframe_"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-const KEY = 'api.js';
+const KEY = 'AIzaSyDLoGGd9slnoxhKzx1BBPXI9ijnBnn2MDI';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -179,12 +179,36 @@ store.get('music-favorites').then(f => { favs = f; paintFav(); });
 /* ---------- list rendering ---------- */
 const row = (img, t, s, fn, round) => `<div class="row" data-f="${fns.push(fn) - 1}">${img
   ? `<img class="${round ? 'r' : ''}" src="${esc(img)}" alt="">`
-  : `<span class="ph ${round ? 'r' : ''}">${esc(t[0])}</span>`}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`;
+  : `<span class="ph ${round ? 'r' : ''}"${round ? ` data-a="${esc(t)}"` : ''}>${esc(t[0])}</span>`}<div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`;
 const songRows = l => l.map((s, i) => row(s.artworkUrl60, s.trackName, s.artistName, () => play(l, i))).join('');
 const albumRows = l => l.map(a => row(a.artworkUrl100, a.collectionName, `${a.artistName} (${yr(a)})`, () => nav(() => albumPage(a)))).join('');
 const artistRows = l => l.map(a => row(null, a.artistName, a.primaryGenreName || 'Artist', () => nav(() => artistPage(a.artistId)), 1)).join('');
 const head = (img, title, sub, list) => `<div class="head">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h3>${esc(title)}</h3><p class="mute">${esc(sub)}</p><button class="btn" data-f="${fns.push(() => play(list, 0)) - 1}">Play all</button></div></div>`;
 document.addEventListener('click', e => { const r = e.target.closest('[data-f]'); if (r) fns[r.dataset.f](); });
+
+/* ---------- artist pictures (iTunes has none, so ask Deezer) ---------- */
+const picCache = new Map();
+function artistPic(name) {
+  if (!picCache.has(name)) {
+    picCache.set(name, jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=5&output=jsonp`)
+      .then(d => {
+        const l = d.data || [];
+        const a = l.find(x => x.name.toLowerCase() === name.toLowerCase()) || l[0];
+        return a ? (a.picture_medium || a.picture) : null;
+      }).catch(() => null));
+  }
+  return picCache.get(name);
+}
+function fillArtists() {
+  $$('#out .ph[data-a]').forEach(async ph => {
+    const url = await artistPic(ph.dataset.a);
+    if (!url || !ph.isConnected) return;
+    const img = new Image();
+    img.className = 'r'; img.alt = '';
+    img.onload = () => ph.isConnected && ph.replaceWith(img);
+    img.src = url;
+  });
+}
 
 /* ---------- navigation inside the Search tab ---------- */
 async function nav(fn, keep = true) {
@@ -194,6 +218,7 @@ async function nav(fn, keep = true) {
   try { out.innerHTML = await fn(); } catch (e) { out.innerHTML = `<p class="msg">Something went wrong: ${esc(e.message)}. Check your connection and try again.</p>`; }
   $('#back').hidden = !stack.length;
   out.scrollTop = 0;
+  fillArtists();
 }
 $('#back').onclick = () => { $('#out').innerHTML = stack.pop(); $('#back').hidden = !stack.length; };
 
@@ -225,7 +250,8 @@ async function artistPage(id) {
   const songs = s.filter(x => x.wrapperType === 'track');
   const albums = a.filter(x => x.wrapperType === 'collection').sort(SORT.newest);
   const name = (s[0] || a[0] || {}).artistName || 'Artist';
-  return head(albums[0]?.artworkUrl100, name, `${albums.length} albums`, songs) + '<h4>Top songs</h4>' + songRows(songs) + '<h4>Albums</h4>' + albumRows(albums);
+  const pic = await artistPic(name);
+  return head(pic || albums[0]?.artworkUrl100, name, `${albums.length} albums`, songs) + '<h4>Top songs</h4>' + songRows(songs) + '<h4>Albums</h4>' + albumRows(albums);
 }
 
 /* ---------- playback ---------- */
