@@ -1,296 +1,1628 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Media</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="settings.js" data-format="json"></script>
-<script src="settings-extra.js"></script>
-<style>
-:root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--r:14px;--side:64px;--hdr:rgba(12,15,22,.9);--on:#111;color-scheme:dark}
-html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;--hdr:rgba(244,246,250,.92);color-scheme:light}
-html{background:var(--bg)}
-html[data-theme=light] nav a.on{color:var(--tx)}
-html[data-theme=light] .btn:not(.pri):not(.on),html[data-theme=light] .chip:not(.on){border:1px solid var(--line)}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--tx);font:14px/1.45 Sora,system-ui,sans-serif;overflow-x:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;outline:none}
-input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac)}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-header{position:fixed;inset:0 0 auto;height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--hdr);backdrop-filter:blur(10px);z-index:30;border-bottom:1px solid var(--line)}
-.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:.2s;font-size:20px}.ib:hover{background:var(--panel)}
-.sbox{flex:1;max-width:560px;margin:0 auto;position:relative;display:flex;gap:8px}
-.sbox input{flex:1;border-radius:22px;padding:10px 18px}
-#sug{position:absolute;top:46px;left:0;right:50px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none}
-#sug div{padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:12px}#sug div:hover{background:var(--line)}#sug svg{width:18px;height:18px;color:var(--mut)}#sug img{width:28px;height:42px;object-fit:cover;border-radius:4px}
-nav{position:fixed;top:60px;bottom:0;left:0;width:64px;padding:12px 8px;border-right:1px solid var(--line);transition:width .32s cubic-bezier(.2,.75,.25,1),box-shadow .32s;z-index:20;background:var(--bg);overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav:hover{width:224px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
-nav a,nav .tg{display:flex;align-items:center;justify-content:center;gap:0;width:100%;padding:11px 0;border-radius:12px;color:var(--mut);text-decoration:none;white-space:nowrap;text-align:left;transition:background .2s,color .2s,padding .32s cubic-bezier(.2,.75,.25,1),gap .32s cubic-bezier(.2,.75,.25,1)}
-nav:hover a,nav:hover .tg{justify-content:flex-start;padding:11px 14px;gap:16px}
-nav a span,nav .tg span{max-width:0;opacity:0;overflow:hidden;transition:max-width .32s cubic-bezier(.2,.75,.25,1),opacity .22s ease .04s}
-nav:hover a span,nav:hover .tg span{max-width:150px;opacity:1}
-nav a:hover,nav .tg:hover{background:var(--panel);color:var(--tx)}nav a.on{background:var(--panel);color:var(--ac)}
-nav hr{border:0;border-top:1px solid var(--line);margin:10px 4px}
-.subnav{display:none}.subnav.open{display:block}nav:not(:hover) #cat{display:none}
-.subnav a.cl{font-size:12.5px;padding:8px 14px;white-space:normal}.subnav a.cl span{max-width:none}
-.subnav a img{width:24px;height:24px;border-radius:6px;object-fit:contain;background:rgba(255,255,255,.1);flex:none}
-.fb{width:24px;height:24px;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
-main{margin:60px 0 0 var(--side);padding:20px;min-height:calc(100vh - 60px)}
-#route-back{position:fixed;top:70px;left:calc(var(--side) + 20px);z-index:18;display:none;box-shadow:0 4px 18px rgba(0,0,0,.18)}body.has-back main{padding-top:66px}
-body.noanim *{animation:none!important;transition:none!important}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}
-.chip{padding:7px 14px;border-radius:20px;background:var(--panel);white-space:nowrap;transition:.2s}.chip.on,.chip:hover{background:var(--ac);color:var(--on,#111)}
-.btn{padding:9px 18px;border-radius:22px;background:var(--panel);transition:.2s;display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:inherit}.btn:hover{background:var(--line)}
-.btn.pri{background:var(--ac);color:var(--on,#111);font-weight:600}
-.more{display:block;margin:28px auto}
-.ti{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sub{color:var(--mut);font-size:12.5px}
-.sk{background:linear-gradient(90deg,var(--panel),var(--line),var(--panel));background-size:200%;animation:sh 1.2s infinite;border-radius:var(--r)}@keyframes sh{to{background-position:-200%}}
-.empty{color:var(--mut);text-align:center;padding:60px 0}
-.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--card,270px)*.55),1fr));gap:22px 16px}
-.pc{cursor:pointer;min-width:0;animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.po{position:relative;aspect-ratio:2/3;border-radius:var(--r);overflow:hidden;background:var(--panel);margin-bottom:9px}
-.po img{width:100%;height:100%;object-fit:cover;transition:.3s}.pc:hover .po img{transform:scale(1.05)}
-.rb{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.8);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
-.sh{display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px}.sh h2{font-size:20px}.sh span{display:flex;gap:6px;align-items:center}
-.car{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none;scroll-behavior:smooth}.car .pc{flex:0 0 calc(var(--card,270px)*.6)}
-.hero{position:relative;height:min(520px,60vh);min-height:340px;border-radius:var(--r);overflow:hidden;margin-bottom:22px;background:var(--panel)}
-.hs{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}.hs.on{opacity:1;visibility:visible}.hs>img{width:100%;height:100%;object-fit:cover}
-.hc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:32px;color:#fff;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.15) 72%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 60%)}
-.hc h1{font-size:clamp(26px,4vw,46px);font-weight:800;line-height:1.05;max-width:620px}
-.hc p{max-width:520px;color:#d5dbe8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.hc .sub{color:#c9d0e0}
-.hd{position:absolute;right:20px;bottom:20px;display:flex;gap:6px;z-index:3}.hd button{width:22px;height:5px;border-radius:5px;background:rgba(255,255,255,.35);transition:.3s}.hd button.on{width:40px;background:var(--ac)}
-.dh{height:clamp(220px,34vw,380px);background:var(--panel) center 25%/cover;border-radius:var(--r);position:relative}.dh:after{content:'';position:absolute;inset:0;border-radius:var(--r);background:linear-gradient(0deg,var(--bg),transparent 70%)}
-.dt{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;margin:-90px auto 0;max-width:1100px;position:relative;z-index:2}
-.dp{aspect-ratio:2/3;border-radius:var(--r);overflow:hidden;background:var(--panel)}.dp img{width:100%;height:100%;object-fit:cover}
-.dt h1{font-size:clamp(24px,3.5vw,38px);margin:60px 0 8px}
-.gn{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gn span{background:var(--panel);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--mut)}
-.ov{color:var(--mut);line-height:1.7;max-width:72ch;margin-bottom:16px}
-.blk{max-width:1100px;margin:30px auto 0}.blk h2{margin-bottom:12px;font-size:20px}
-.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:14px}.cg a{color:inherit;text-decoration:none;min-width:0}
-.cg img,.cg .ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--panel);display:grid;place-items:center;color:var(--mut)}
-.cg b{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cg .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.ep{background:var(--panel);border-radius:var(--r);overflow:hidden}.ep img,.ep .ph{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--line)}.ep div.b{padding:12px}.ep p{color:var(--mut);font-size:12.5px;margin:6px 0 10px}
-.watch{max-width:1300px;margin:auto}
-.pl{width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden}.pl iframe{width:100%;height:100%;border:0;display:block}
-.fl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.player-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.player-actions select{min-width:150px;max-width:210px;padding:9px 12px;border-radius:22px;background:var(--panel)}
-.ph-head{display:flex;gap:16px;align-items:center;margin-bottom:16px}
-.actor{display:grid;grid-template-columns:160px 1fr;gap:22px;margin-bottom:28px}.actor img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r)}.actor p{white-space:pre-line}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--on,#111);padding:10px 20px;border-radius:20px;z-index:99;font-weight:600}
-@media(max-width:700px){.dt{grid-template-columns:110px 1fr;gap:14px;margin-top:-50px}.dt h1{margin-top:30px}.actor{grid-template-columns:100px 1fr}.hc{padding:20px}#route-back{left:76px}}
-@media(max-width:800px){#route-back{left:76px}main{padding:14px}}
-/* extra settings (settings-extra.js) */
-body.nav-open{--side:224px}body.nav-open nav{width:224px}body.nav-open nav a,body.nav-open nav .tg{justify-content:flex-start;padding:11px 14px;gap:16px}body.nav-open nav a span,body.nav-open nav .tg span{max-width:150px;opacity:1}body.nav-open nav:not(:hover) #cat.open{display:block}
-body.no-ratings .rb{display:none}body.no-hero .hero{display:none}
-body.spoiler .ep img,body.spoiler .ep .ph{filter:blur(14px)}body.spoiler .ep p{filter:blur(5px);transition:.2s}body.spoiler .ep:hover img,body.spoiler .ep:hover .ph,body.spoiler .ep:hover p{filter:none}
-body.hide-svc #pt,body.hide-svc #pv,body.hide-studio #ct,body.hide-studio #cat{display:none!important}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<header>
- <form class="sbox" id="sf" autocomplete="off"><input id="q" placeholder="Search movies and TV shows"><div id="sug"></div><button class="btn pri" aria-label="Search">Search</button></form>
-</header>
-<nav id="nav"></nav>
-<button class="btn" id="route-back" type="button">← Back</button><main id="app"></main>
-<script>
-// ---------- helpers (same as the YT app) ----------
-const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('vanta_'+k))??d}catch{return d}},set:(k,v)=>localStorage.setItem('vanta_'+k,JSON.stringify(v))};
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const I={
- home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
- movie:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4"/>',
- tv:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 2 4 4 4-4"/>',
- svc:'<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
- star:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',
- hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
-const ic=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
-function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
-let cleanup=[];const onLeave=f=>cleanup.push(f);
-// labels for pages we've rendered, so a page can say "Back to <where you came from>"
-const names={};
-const backLink=()=>{const t=stack[stack.length-1];return names[t]?`<button class="btn" id="ctx-back" style="margin-bottom:14px" onclick="$('#route-back').click()">← Back to ${esc(names[t])}</button>`:''};
-
-// ---------- settings.js integration ----------
-// Theme, accent, thumbnail size and animations are stored as prefixed JSON keys and applied by settings.js.
-const applyPrefs=()=>{try{typeof VS!=='undefined'&&VS.applyBasic()}catch(e){console.warn('settings.js not applied',e)}window.VX&&VX.apply()};
-applyPrefs();
-addEventListener('storage',e=>{if(!e.key||e.key.startsWith('vanta_'))applyPrefs()});
-
-// ---------- TMDB ----------
-const KEY='79c1de8a90112f2951a563bb7ce87969',IMG='https://image.tmdb.org/t/p/',cache=new Map();
-async function tmdb(p,q={}){const u=new URL('https://api.themoviedb.org/3/'+p);u.searchParams.set('api_key',KEY);if(!('language' in q))u.searchParams.set('language',window.VX?VX.get('lang','en-US'):'en-US');for(const[k,v]of Object.entries(q))if(v!==''&&v!=null)u.searchParams.set(k,v);const ck=u.toString();if(cache.has(ck))return cache.get(ck);const r=await fetch(ck),j=await r.json();if(!r.ok)throw Error(j.status_message||'Could not load TMDB data');cache.set(ck,j);return j}
-const region=()=>ls.get('region','US');
-const tt=x=>x.title||x.name||'Untitled',yr=x=>(x.release_date||x.first_air_date||'').slice(0,4),rt=x=>x.vote_average?'★ '+x.vote_average.toFixed(1):'';
-const errView=e=>`<div class="empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p><br><button class="btn pri" onclick="cache.clear();route()">Try again</button></div>`;
-const skel=n=>`<div class="pg">${'<div><div class="sk" style="aspect-ratio:2/3"></div><div class="sk" style="height:34px;margin-top:10px"></div></div>'.repeat(n)}</div>`;
-function pc(x,kind){const k=x.media_type&&x.media_type!=='person'?x.media_type:kind;return `<div class="pc" data-o="${k}/${x.id}"><div class="po">${x.poster_path?`<img loading="lazy" src="${IMG}w342${x.poster_path}" alt="">`:'<div class="empty">No poster</div>'}${rt(x)?`<span class="rb">${rt(x)}</span>`:''}</div><div class="ti">${esc(tt(x))}</div><div class="sub">${yr(x)||'TBA'}</div></div>`}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-o]');if(c){location.hash='#/title/'+c.dataset.o;return}
- const s=e.target.closest('[data-sc]');if(s){const[id,d]=s.dataset.sc.split(':'),el=$('#'+id);el.scrollBy({left:d*el.clientWidth*.8,behavior:'smooth'})}});
-// paged poster grid with load-more button + infinite scroll
-function feed(box,btn,fetchPage,kind){let page=1,total=1,busy=false,first=true;
- const load=async()=>{if(busy)return;busy=true;try{const d=await fetchPage(page);total=d.total_pages||1;const h=(d.results||[]).filter(x=>x.poster_path).map(x=>pc(x,kind)).join('');
-  if(first){box.innerHTML=h?`<div class="pg">${h}</div>`:'<div class="empty">No titles found.</div>';first=false}else $('.pg',box)?.insertAdjacentHTML('beforeend',h);
-  page++;btn.style.display=page<=total?'block':'none'}catch(e){if(first)box.innerHTML=errView(e);else toast(e.message);btn.style.display='none'}busy=false};
- btn.onclick=load;load();
- const io=new IntersectionObserver(en=>en[0].isIntersecting&&page>1&&page<=total&&load(),{rootMargin:'400px'});io.observe(btn);onLeave(()=>io.disconnect())}
-const tabs=k=>`<div class="chips"><button class="chip ${k==='movie'?'on':''}" data-k="movie">Movies</button><button class="chip ${k==='tv'?'on':''}" data-k="tv">TV Shows</button></div>`;
-
-// ---------- sidebar (YT rail, with media-only sections) ----------
-const BRANDS=['Marvel','Star Wars / Lucasfilm','DC','Wizarding World','Pixar','Walt Disney Animation Studios','Disney Channel / Disney Junior','DreamWorks Animation','Illumination','Studio Ghibli','Nickelodeon','Cartoon Network','Adult Swim','Sesame Workshop','National Geographic','Discovery Channel','Smithsonian Channel','BBC Earth / BBC Studios','Animal Planet','HGTV','Magnolia Network','Food Network','History Channel','TLC','Travel Channel','Investigation Discovery (ID)','HBO','Showtime','FX','AMC','Starz','A24','Blumhouse','Neon','Searchlight Pictures','Focus Features','Miramax','Lionsgate','MGM','20th Century Studios','Universal Pictures','Warner Bros.','Paramount','Columbia Pictures / Sony','Legendary Entertainment','New Line Cinema','Amblin Entertainment','Bad Robot','Hammer Films','StudioCanal','Criterion Collection','Turner Classic Movies (TCM)','Hallmark Channel','Lifetime','Syfy','ESPN','Comedy Central','MTV','VH1','BET','Bravo','E!','PBS / Masterpiece','Crunchyroll','Toei Animation','Shudder','Hallmark Movies & Mysteries'];
-// TMDB company names where they differ from the label (otherwise the label itself is searched)
-const AL={'Marvel':['Marvel Studios','Marvel Television'],'Star Wars / Lucasfilm':['Lucasfilm Ltd.','Lucasfilm Animation'],'DC':['DC Entertainment','DC Films','DC Studios'],'Pixar':['Pixar Animation Studios'],'Disney Channel / Disney Junior':['Disney Channel','Disney Television Animation'],'Nickelodeon':['Nickelodeon Movies','Nickelodeon Productions'],'Cartoon Network':['Cartoon Network Studios'],'Adult Swim':['Williams Street'],'Discovery Channel':['Discovery Communications'],'Smithsonian Channel':['Smithsonian Networks'],'BBC Earth / BBC Studios':['BBC Studios'],'History Channel':['History'],'Investigation Discovery (ID)':['Investigation Discovery'],'HBO':['HBO','HBO Films','HBO Documentary Films'],'Showtime':['Showtime Networks'],'FX':['FX Productions'],'AMC':['AMC Studios'],'Blumhouse':['Blumhouse Productions'],'Neon':['NEON'],'MGM':['Metro-Goldwyn-Mayer'],'Warner Bros.':['Warner Bros. Pictures'],'Paramount':['Paramount Pictures'],'Columbia Pictures / Sony':['Columbia Pictures'],'Legendary Entertainment':['Legendary Pictures'],'Hammer Films':['Hammer Film Productions'],'Criterion Collection':['The Criterion Collection'],'Turner Classic Movies (TCM)':['Turner Classic Movies'],'Hallmark Channel':['Hallmark'],'ESPN':['ESPN Films'],'E!':['E! Entertainment Television'],'PBS / Masterpiece':['PBS','WGBH'],'Hallmark Movies & Mysteries':['Hallmark']};
-$('#nav').innerHTML=`<a href="#/" data-h="#/" title="Home">${ic('home')}<span>Home</span></a><a href="#/movies" data-h="#/movies" title="Movies">${ic('movie')}<span>Movies</span></a><a href="#/shows" data-h="#/shows" title="TV Shows">${ic('tv')}<span>TV Shows</span></a><hr>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Media</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap"
+      rel="stylesheet">
+    <script src="settings.js" data-format="json"></script>
+    <script src="settings-extra.js"></script>
+    <style>
+      :root {
+        --bg: #0c0f16;
+        --panel: #141925;
+        --line: #222a3b;
+        --tx: #eef1f7;
+        --mut: #8a94aa;
+        --ac: #ffb02e;
+        --ac2: #ff6b4a;
+        --r: 14px;
+        --side: 64px;
+        --hdr: rgba(12, 15, 22, 0.9);
+        --on: #111;
+        color-scheme: dark;
+      }
+      html[data-theme='light'] {
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --line: #dde2ec;
+        --tx: #141824;
+        --mut: #5b6478;
+        --hdr: rgba(244, 246, 250, 0.92);
+        color-scheme: light;
+      }
+      html {
+        background: var(--bg);
+      }
+      html[data-theme='light'] nav a.on {
+        color: var(--tx);
+      }
+      html[data-theme='light'] .btn:not(.pri):not(.on),
+      html[data-theme='light'] .chip:not(.on) {
+        border: 1px solid var(--line);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          14px/1.45 Sora,
+          system-ui,
+          sans-serif;
+        overflow-x: hidden;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 12px;
+        outline: none;
+      }
+      input:focus,
+      select:focus,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--ac);
+      }
+      svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      header {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 16px;
+        background: var(--hdr);
+        backdrop-filter: blur(10px);
+        z-index: 30;
+        border-bottom: 1px solid var(--line);
+      }
+      .ib {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        transition: 0.2s;
+        font-size: 20px;
+      }
+      .ib:hover {
+        background: var(--panel);
+      }
+      .sbox {
+        flex: 1;
+        max-width: 560px;
+        margin: 0 auto;
+        position: relative;
+        display: flex;
+        gap: 8px;
+      }
+      .sbox input {
+        flex: 1;
+        border-radius: 22px;
+        padding: 10px 18px;
+      }
+      #sug {
+        position: absolute;
+        top: 46px;
+        left: 0;
+        right: 50px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        display: none;
+      }
+      #sug div {
+        padding: 8px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #sug div:hover {
+        background: var(--line);
+      }
+      #sug svg {
+        width: 18px;
+        height: 18px;
+        color: var(--mut);
+      }
+      #sug img {
+        width: 28px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      nav {
+        position: fixed;
+        top: 60px;
+        bottom: 0;
+        left: 0;
+        width: 64px;
+        padding: 12px 8px;
+        border-right: 1px solid var(--line);
+        transition:
+          width 0.32s cubic-bezier(0.2, 0.75, 0.25, 1),
+          box-shadow 0.32s;
+        z-index: 20;
+        background: var(--bg);
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      nav::-webkit-scrollbar {
+        display: none;
+      }
+      nav:hover {
+        width: 224px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+      }
+      nav a,
+      nav .tg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        width: 100%;
+        padding: 11px 0;
+        border-radius: 12px;
+        color: var(--mut);
+        text-decoration: none;
+        white-space: nowrap;
+        text-align: left;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          padding 0.32s cubic-bezier(0.2, 0.75, 0.25, 1),
+          gap 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+      }
+      nav:hover a,
+      nav:hover .tg {
+        justify-content: flex-start;
+        padding: 11px 14px;
+        gap: 16px;
+      }
+      nav a span,
+      nav .tg span {
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition:
+          max-width 0.32s cubic-bezier(0.2, 0.75, 0.25, 1),
+          opacity 0.22s ease 0.04s;
+      }
+      nav:hover a span,
+      nav:hover .tg span {
+        max-width: 150px;
+        opacity: 1;
+      }
+      nav a:hover,
+      nav .tg:hover {
+        background: var(--panel);
+        color: var(--tx);
+      }
+      nav a.on {
+        background: var(--panel);
+        color: var(--ac);
+      }
+      nav hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 10px 4px;
+      }
+      .subnav {
+        display: none;
+      }
+      .subnav.open {
+        display: block;
+      }
+      nav:not(:hover) #cat {
+        display: none;
+      }
+      .subnav a.cl {
+        font-size: 12.5px;
+        padding: 8px 14px;
+        white-space: normal;
+      }
+      .subnav a.cl span {
+        max-width: none;
+      }
+      .subnav a img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.1);
+        flex: none;
+      }
+      .fb {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: var(--line);
+        display: grid;
+        place-items: center;
+        font-size: 10px;
+        font-weight: 800;
+        flex: none;
+      }
+      main {
+        margin: 60px 0 0 var(--side);
+        padding: 20px;
+        min-height: calc(100vh - 60px);
+      }
+      #route-back {
+        position: fixed;
+        top: 70px;
+        left: calc(var(--side) + 20px);
+        z-index: 18;
+        display: none;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+      }
+      body.has-back main {
+        padding-top: 66px;
+      }
+      body.noanim * {
+        animation: none !important;
+        transition: none !important;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 14px;
+        scrollbar-width: none;
+      }
+      .chip {
+        padding: 7px 14px;
+        border-radius: 20px;
+        background: var(--panel);
+        white-space: nowrap;
+        transition: 0.2s;
+      }
+      .chip.on,
+      .chip:hover {
+        background: var(--ac);
+        color: var(--on, #111);
+      }
+      .btn {
+        padding: 9px 18px;
+        border-radius: 22px;
+        background: var(--panel);
+        transition: 0.2s;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        text-decoration: none;
+        color: inherit;
+      }
+      .btn:hover {
+        background: var(--line);
+      }
+      .btn.pri {
+        background: var(--ac);
+        color: var(--on, #111);
+        font-weight: 600;
+      }
+      .more {
+        display: block;
+        margin: 28px auto;
+      }
+      .ti {
+        font-weight: 600;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .sub {
+        color: var(--mut);
+        font-size: 12.5px;
+      }
+      .sk {
+        background: linear-gradient(90deg, var(--panel), var(--line), var(--panel));
+        background-size: 200%;
+        animation: sh 1.2s infinite;
+        border-radius: var(--r);
+      }
+      @keyframes sh {
+        to {
+          background-position: -200%;
+        }
+      }
+      .empty {
+        color: var(--mut);
+        text-align: center;
+        padding: 60px 0;
+      }
+      .pg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(calc(var(--card, 270px) * 0.55), 1fr));
+        gap: 22px 16px;
+      }
+      .pc {
+        cursor: pointer;
+        min-width: 0;
+        animation: in 0.35s both;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .po {
+        position: relative;
+        aspect-ratio: 2/3;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: var(--panel);
+        margin-bottom: 9px;
+      }
+      .po img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.3s;
+      }
+      .pc:hover .po img {
+        transform: scale(1.05);
+      }
+      .rb {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        border-radius: 6px;
+        padding: 1px 7px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .sh {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 8px 0 10px;
+      }
+      .sh h2 {
+        font-size: 20px;
+      }
+      .sh span {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .car {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding-bottom: 14px;
+        scrollbar-width: none;
+        scroll-behavior: smooth;
+      }
+      .car .pc {
+        flex: 0 0 calc(var(--card, 270px) * 0.6);
+      }
+      .hero {
+        position: relative;
+        height: min(520px, 60vh);
+        min-height: 340px;
+        border-radius: var(--r);
+        overflow: hidden;
+        margin-bottom: 22px;
+        background: var(--panel);
+      }
+      .hs {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.8s,
+          visibility 0.8s;
+      }
+      .hs.on {
+        opacity: 1;
+        visibility: visible;
+      }
+      .hs > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .hc {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 32px;
+        color: #fff;
+        background:
+          linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.15) 72%),
+          linear-gradient(0deg, rgba(0, 0, 0, 0.7), transparent 60%);
+      }
+      .hc h1 {
+        font-size: clamp(26px, 4vw, 46px);
+        font-weight: 800;
+        line-height: 1.05;
+        max-width: 620px;
+      }
+      .hc p {
+        max-width: 520px;
+        color: #d5dbe8;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .hc .sub {
+        color: #c9d0e0;
+      }
+      .hd {
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+        display: flex;
+        gap: 6px;
+        z-index: 3;
+      }
+      .hd button {
+        width: 22px;
+        height: 5px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.35);
+        transition: 0.3s;
+      }
+      .hd button.on {
+        width: 40px;
+        background: var(--ac);
+      }
+      .dh {
+        height: clamp(220px, 34vw, 380px);
+        background: var(--panel) center 25% / cover;
+        border-radius: var(--r);
+        position: relative;
+      }
+      .dh:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--r);
+        background: linear-gradient(0deg, var(--bg), transparent 70%);
+      }
+      .dt {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 24px;
+        margin: -90px auto 0;
+        max-width: 1100px;
+        position: relative;
+        z-index: 2;
+      }
+      .dp {
+        aspect-ratio: 2/3;
+        border-radius: var(--r);
+        overflow: hidden;
+        background: var(--panel);
+      }
+      .dp img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .dt h1 {
+        font-size: clamp(24px, 3.5vw, 38px);
+        margin: 60px 0 8px;
+      }
+      .gn {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      .gn span {
+        background: var(--panel);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .ov {
+        color: var(--mut);
+        line-height: 1.7;
+        max-width: 72ch;
+        margin-bottom: 16px;
+      }
+      .blk {
+        max-width: 1100px;
+        margin: 30px auto 0;
+      }
+      .blk h2 {
+        margin-bottom: 12px;
+        font-size: 20px;
+      }
+      .cg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+        gap: 14px;
+      }
+      .cg a {
+        color: inherit;
+        text-decoration: none;
+        min-width: 0;
+      }
+      .cg img,
+      .cg .ph {
+        width: 100%;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        border-radius: 12px;
+        background: var(--panel);
+        display: grid;
+        place-items: center;
+        color: var(--mut);
+      }
+      .cg b {
+        display: block;
+        margin-top: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cg .sub {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .eps {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+      }
+      .ep {
+        background: var(--panel);
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .ep img,
+      .ep .ph {
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        background: var(--line);
+      }
+      .ep div.b {
+        padding: 12px;
+      }
+      .ep p {
+        color: var(--mut);
+        font-size: 12.5px;
+        margin: 6px 0 10px;
+      }
+      .watch {
+        max-width: 1300px;
+        margin: auto;
+      }
+      .pl {
+        width: 100%;
+        aspect-ratio: 16/9;
+        background: #000;
+        border-radius: var(--r);
+        overflow: hidden;
+      }
+      .pl iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+      .fl {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 14px 0;
+      }
+      .player-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .player-actions select {
+        min-width: 150px;
+        max-width: 210px;
+        padding: 9px 12px;
+        border-radius: 22px;
+        background: var(--panel);
+      }
+      .ph-head {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      .actor {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 22px;
+        margin-bottom: 28px;
+      }
+      .actor img {
+        width: 100%;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        border-radius: var(--r);
+      }
+      .actor p {
+        white-space: pre-line;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ac);
+        color: var(--on, #111);
+        padding: 10px 20px;
+        border-radius: 20px;
+        z-index: 99;
+        font-weight: 600;
+      }
+      @media (max-width: 700px) {
+        .dt {
+          grid-template-columns: 110px 1fr;
+          gap: 14px;
+          margin-top: -50px;
+        }
+        .dt h1 {
+          margin-top: 30px;
+        }
+        .actor {
+          grid-template-columns: 100px 1fr;
+        }
+        .hc {
+          padding: 20px;
+        }
+        #route-back {
+          left: 76px;
+        }
+      }
+      @media (max-width: 800px) {
+        #route-back {
+          left: 76px;
+        }
+        main {
+          padding: 14px;
+        }
+      }
+      body.nav-open {
+        --side: 224px;
+      }
+      body.nav-open nav {
+        width: 224px;
+      }
+      body.nav-open nav a,
+      body.nav-open nav .tg {
+        justify-content: flex-start;
+        padding: 11px 14px;
+        gap: 16px;
+      }
+      body.nav-open nav a span,
+      body.nav-open nav .tg span {
+        max-width: 150px;
+        opacity: 1;
+      }
+      body.nav-open nav:not(:hover) #cat.open {
+        display: block;
+      }
+      body.no-ratings .rb {
+        display: none;
+      }
+      body.no-hero .hero {
+        display: none;
+      }
+      body.spoiler .ep img,
+      body.spoiler .ep .ph {
+        filter: blur(14px);
+      }
+      body.spoiler .ep p {
+        filter: blur(5px);
+        transition: 0.2s;
+      }
+      body.spoiler .ep:hover img,
+      body.spoiler .ep:hover .ph,
+      body.spoiler .ep:hover p {
+        filter: none;
+      }
+      body.hide-svc #pt,
+      body.hide-svc #pv,
+      body.hide-studio #ct,
+      body.hide-studio #cat {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <form class="sbox" id="sf" autocomplete="off">
+        <input id="q" placeholder="Search movies and TV shows">
+        <div id="sug"></div>
+        <button class="btn pri" aria-label="Search">Search</button>
+      </form>
+    </header>
+    <nav id="nav"></nav>
+    <button class="btn" id="route-back" type="button">← Back</button>
+    <main id="app"></main>
+    <script>
+      const $ = (s, e = document) => e.querySelector(s),
+        $$ = (s, e = document) => [...e.querySelectorAll(s)];
+      const ls = {
+        get: (k, d) => {
+          try {
+            return JSON.parse(localStorage.getItem('vanta_' + k)) ?? d;
+          } catch {
+            return d;
+          }
+        },
+        set: (k, v) => localStorage.setItem('vanta_' + k, JSON.stringify(v)),
+      };
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      const ICONS = {
+        home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+        movie:
+          '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4"/>',
+        tv: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 2 4 4 4-4"/>',
+        svc: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
+        star: '<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',
+        hist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      };
+      const ic = (n) => `<svg viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+      function toast(t) {
+        const e = document.createElement('div');
+        e.className = 'toast';
+        e.textContent = t;
+        document.body.append(e);
+        setTimeout(() => e.remove(), 2200);
+      }
+      let cleanup = [];
+      const onLeave = (f) => cleanup.push(f);
+      const names = {};
+      const backLink = () => {
+        const t = stack[stack.length - 1];
+        return names[t]
+          ? `<button class="btn" id="ctx-back" style="margin-bottom:14px" onclick="$('#route-back').click()">← Back to ${esc(names[t])}</button>`
+          : '';
+      };
+      const applyPrefs = () => {
+        try {
+          typeof VS !== 'undefined' && VS.applyBasic();
+        } catch (e) {
+          console.warn('settings.js not applied', e);
+        }
+        window.VX && VX.apply();
+      };
+      applyPrefs();
+      addEventListener('storage', (e) => {
+        if (!e.key || e.key.startsWith('vanta_')) applyPrefs();
+      });
+      const TMDB_KEY = '79c1de8a90112f2951a563bb7ce87969',
+        IMG = 'https://image.tmdb.org/t/p/',
+        cache = new Map();
+      async function tmdb(p, q = {}) {
+        const u = new URL('https://api.themoviedb.org/3/' + p);
+        u.searchParams.set('api_key', TMDB_KEY);
+        if (!('language' in q))
+          u.searchParams.set('language', window.VX ? VX.get('lang', 'en-US') : 'en-US');
+        for (const [k, v] of Object.entries(q)) if (v !== '' && v != null) u.searchParams.set(k, v);
+        const cacheKey = u.toString();
+        if (cache.has(cacheKey)) return cache.get(cacheKey);
+        const r = await fetch(cacheKey),
+          j = await r.json();
+        if (!r.ok) throw Error(j.status_message || 'Could not load TMDB data');
+        cache.set(cacheKey, j);
+        return j;
+      }
+      const region = () => ls.get('region', 'US');
+      const titleOf = (x) => x.title || x.name || 'Untitled',
+        yearOf = (x) => (x.release_date || x.first_air_date || '').slice(0, 4),
+        ratingText = (x) => (x.vote_average ? '★ ' + x.vote_average.toFixed(1) : '');
+      const errView = (e) =>
+        `<div class="empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p><br><button class="btn pri" onclick="cache.clear();route()">Try again</button></div>`;
+      const skel = (n) =>
+        `<div class="pg">${'<div><div class="sk" style="aspect-ratio:2/3"></div><div class="sk" style="height:34px;margin-top:10px"></div></div>'.repeat(n)}</div>`;
+      function posterCard(x, kind) {
+        const k = x.media_type && x.media_type !== 'person' ? x.media_type : kind;
+        return `<div class="pc" data-o="${k}/${x.id}"><div class="po">${x.poster_path ? `<img loading="lazy" src="${IMG}w342${x.poster_path}" alt="">` : '<div class="empty">No poster</div>'}${ratingText(x) ? `<span class="rb">${ratingText(x)}</span>` : ''}</div><div class="ti">${esc(titleOf(x))}</div><div class="sub">${yearOf(x) || 'TBA'}</div></div>`;
+      }
+      document.addEventListener('click', (e) => {
+        const c = e.target.closest('[data-o]');
+        if (c) {
+          location.hash = '#/title/' + c.dataset.o;
+          return;
+        }
+        const s = e.target.closest('[data-sc]');
+        if (s) {
+          const [id, d] = s.dataset.sc.split(':'),
+            el = $('#' + id);
+          el.scrollBy({
+            left: d * el.clientWidth * 0.8,
+            behavior: 'smooth',
+          });
+        }
+      });
+      function feed(box, btn, fetchPage, kind) {
+        let page = 1,
+          total = 1,
+          busy = false,
+          first = true;
+        const load = async () => {
+          if (busy) return;
+          busy = true;
+          try {
+            const d = await fetchPage(page);
+            total = d.total_pages || 1;
+            const h = (d.results || [])
+              .filter((x) => x.poster_path)
+              .map((x) => posterCard(x, kind))
+              .join('');
+            if (first) {
+              box.innerHTML = h
+                ? `<div class="pg">${h}</div>`
+                : '<div class="empty">No titles found.</div>';
+              first = false;
+            } else $('.pg', box)?.insertAdjacentHTML('beforeend', h);
+            page++;
+            btn.style.display = page <= total ? 'block' : 'none';
+          } catch (e) {
+            if (first) box.innerHTML = errView(e);
+            else toast(e.message);
+            btn.style.display = 'none';
+          }
+          busy = false;
+        };
+        btn.onclick = load;
+        load();
+        const io = new IntersectionObserver(
+          (en) => en[0].isIntersecting && page > 1 && page <= total && load(),
+          {
+            rootMargin: '400px',
+          },
+        );
+        io.observe(btn);
+        onLeave(() => io.disconnect());
+      }
+      const tabs = (k) =>
+        `<div class="chips"><button class="chip ${k === 'movie' ? 'on' : ''}" data-k="movie">Movies</button><button class="chip ${k === 'tv' ? 'on' : ''}" data-k="tv">TV Shows</button></div>`;
+      const BRANDS = [
+        'Marvel',
+        'Star Wars / Lucasfilm',
+        'DC',
+        'Wizarding World',
+        'Pixar',
+        'Walt Disney Animation Studios',
+        'Disney Channel / Disney Junior',
+        'DreamWorks Animation',
+        'Illumination',
+        'Studio Ghibli',
+        'Nickelodeon',
+        'Cartoon Network',
+        'Adult Swim',
+        'Sesame Workshop',
+        'National Geographic',
+        'Discovery Channel',
+        'Smithsonian Channel',
+        'BBC Earth / BBC Studios',
+        'Animal Planet',
+        'HGTV',
+        'Magnolia Network',
+        'Food Network',
+        'History Channel',
+        'TLC',
+        'Travel Channel',
+        'Investigation Discovery (ID)',
+        'HBO',
+        'Showtime',
+        'FX',
+        'AMC',
+        'Starz',
+        'A24',
+        'Blumhouse',
+        'Neon',
+        'Searchlight Pictures',
+        'Focus Features',
+        'Miramax',
+        'Lionsgate',
+        'MGM',
+        '20th Century Studios',
+        'Universal Pictures',
+        'Warner Bros.',
+        'Paramount',
+        'Columbia Pictures / Sony',
+        'Legendary Entertainment',
+        'New Line Cinema',
+        'Amblin Entertainment',
+        'Bad Robot',
+        'Hammer Films',
+        'StudioCanal',
+        'Criterion Collection',
+        'Turner Classic Movies (TCM)',
+        'Hallmark Channel',
+        'Lifetime',
+        'Syfy',
+        'ESPN',
+        'Comedy Central',
+        'MTV',
+        'VH1',
+        'BET',
+        'Bravo',
+        'E!',
+        'PBS / Masterpiece',
+        'Crunchyroll',
+        'Toei Animation',
+        'Shudder',
+        'Hallmark Movies & Mysteries',
+      ];
+      const BRAND_ALIASES = {
+        Marvel: ['Marvel Studios', 'Marvel Television'],
+        'Star Wars / Lucasfilm': ['Lucasfilm Ltd.', 'Lucasfilm Animation'],
+        DC: ['DC Entertainment', 'DC Films', 'DC Studios'],
+        Pixar: ['Pixar Animation Studios'],
+        'Disney Channel / Disney Junior': ['Disney Channel', 'Disney Television Animation'],
+        Nickelodeon: ['Nickelodeon Movies', 'Nickelodeon Productions'],
+        'Cartoon Network': ['Cartoon Network Studios'],
+        'Adult Swim': ['Williams Street'],
+        'Discovery Channel': ['Discovery Communications'],
+        'Smithsonian Channel': ['Smithsonian Networks'],
+        'BBC Earth / BBC Studios': ['BBC Studios'],
+        'History Channel': ['History'],
+        'Investigation Discovery (ID)': ['Investigation Discovery'],
+        HBO: ['HBO', 'HBO Films', 'HBO Documentary Films'],
+        Showtime: ['Showtime Networks'],
+        FX: ['FX Productions'],
+        AMC: ['AMC Studios'],
+        Blumhouse: ['Blumhouse Productions'],
+        Neon: ['NEON'],
+        MGM: ['Metro-Goldwyn-Mayer'],
+        'Warner Bros.': ['Warner Bros. Pictures'],
+        Paramount: ['Paramount Pictures'],
+        'Columbia Pictures / Sony': ['Columbia Pictures'],
+        'Legendary Entertainment': ['Legendary Pictures'],
+        'Hammer Films': ['Hammer Film Productions'],
+        'Criterion Collection': ['The Criterion Collection'],
+        'Turner Classic Movies (TCM)': ['Turner Classic Movies'],
+        'Hallmark Channel': ['Hallmark'],
+        ESPN: ['ESPN Films'],
+        'E!': ['E! Entertainment Television'],
+        'PBS / Masterpiece': ['PBS', 'WGBH'],
+        'Hallmark Movies & Mysteries': ['Hallmark'],
+      };
+      $('#nav').innerHTML =
+        `<a href="#/" data-h="#/" title="Home">${ic('home')}<span>Home</span></a><a href="#/movies" data-h="#/movies" title="Movies">${ic('movie')}<span>Movies</span></a><a href="#/shows" data-h="#/shows" title="TV Shows">${ic('tv')}<span>TV Shows</span></a><hr>
 <button class="tg" id="pt" aria-expanded="false" title="Streaming services">${ic('svc')}<span>Streaming services</span></button><div class="subnav" id="pv"><div class="sub" style="padding:8px 14px">Loading…</div></div>
-<button class="tg" id="ct" aria-expanded="false" title="Studios &amp; networks">${ic('star')}<span>Studios &amp; networks</span></button><div class="subnav" id="cat">${BRANDS.map(n=>{const h='#/brand/'+encodeURIComponent(n);return `<a class="cl" href="${h}" data-h="${h}"><span>${esc(n)}</span></a>`}).join('')}</div>`;
-const openSub=(b,l,on)=>{$(l).classList.toggle('open',on);$(b).setAttribute('aria-expanded',on)};
-$('#pt').onclick=()=>openSub('#pt','#pv',!$('#pv').classList.contains('open'));
-$('#ct').onclick=()=>openSub('#ct','#cat',!$('#cat').classList.contains('open'));
-let providers=[];
-async function loadProviders(){
- try{const[m,t]=await Promise.all([tmdb('watch/providers/movie',{watch_region:region()}),tmdb('watch/providers/tv',{watch_region:region()})]);
-  const u=[...new Map([...(m.results||[]),...(t.results||[])].filter(x=>x.provider_id&&x.logo_path).map(x=>[x.provider_id,x])).values()];
-  const cr=u.find(x=>+x.provider_id===283)||{provider_id:283,provider_name:'Crunchyroll',logo_path:null},pop=[8,9,15,337,386,531,1899,350,283];
-  providers=[...u.filter(x=>+x.provider_id!==283),cr].sort((a,b)=>{const i=pop.indexOf(+a.provider_id),j=pop.indexOf(+b.provider_id);return i>-1||j>-1?(i<0?999:i)-(j<0?999:j):(a.display_priority??999)-(b.display_priority??999)}).slice(0,28);
-  $('#pv').innerHTML=providers.map(p=>`<a href="#/service/${p.provider_id}" data-h="#/service/${p.provider_id}" title="${esc(p.provider_name)}">${p.logo_path?`<img loading="lazy" src="${IMG}w92${p.logo_path}" alt="">`:`<i class="fb">${esc(String(p.provider_name||'?').slice(0,1))}</i>`}<span>${esc(p.provider_name)}</span></a>`).join('');
- }catch(e){$('#pv').innerHTML='<a href="#/service/283" data-h="#/service/283"><i class="fb">CR</i><span>Crunchyroll</span></a>'}
- mark()}
-const mark=()=>{const h=location.hash||'#/',p=(h.match(/^#\/([^/]*)/)||[])[1]||'';$$('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.h===h||(x.dataset.h==='#/'&&!p)));if(p==='service')openSub('#pt','#pv',true);if(p==='brand')openSub('#ct','#cat',true)};
+<button class="tg" id="ct" aria-expanded="false" title="Studios &amp; networks">${ic('star')}<span>Studios &amp; networks</span></button><div class="subnav" id="cat">${BRANDS.map(
+          (n) => {
+            const h = '#/brand/' + encodeURIComponent(n);
+            return `<a class="cl" href="${h}" data-h="${h}"><span>${esc(n)}</span></a>`;
+          },
+        ).join('')}</div>`;
+      const openSub = (b, l, on) => {
+        $(l).classList.toggle('open', on);
+        $(b).setAttribute('aria-expanded', on);
+      };
+      $('#pt').onclick = () => openSub('#pt', '#pv', !$('#pv').classList.contains('open'));
+      $('#ct').onclick = () => openSub('#ct', '#cat', !$('#cat').classList.contains('open'));
+      let providers = [];
+      async function loadProviders() {
+        try {
+          const [m, t] = await Promise.all([
+            tmdb('watch/providers/movie', {
+              watch_region: region(),
+            }),
+            tmdb('watch/providers/tv', {
+              watch_region: region(),
+            }),
+          ]);
+          const u = [
+            ...new Map(
+              [...(m.results || []), ...(t.results || [])]
+                .filter((x) => x.provider_id && x.logo_path)
+                .map((x) => [x.provider_id, x]),
+            ).values(),
+          ];
+          const cr = u.find((x) => +x.provider_id === 283) || {
+              provider_id: 283,
+              provider_name: 'Crunchyroll',
+              logo_path: null,
+            },
+            pop = [8, 9, 15, 337, 386, 531, 1899, 350, 283];
+          providers = [...u.filter((x) => +x.provider_id !== 283), cr]
+            .sort((a, b) => {
+              const i = pop.indexOf(+a.provider_id),
+                j = pop.indexOf(+b.provider_id);
+              return i > -1 || j > -1
+                ? (i < 0 ? 999 : i) - (j < 0 ? 999 : j)
+                : (a.display_priority ?? 999) - (b.display_priority ?? 999);
+            })
+            .slice(0, 28);
+          $('#pv').innerHTML = providers
+            .map(
+              (p) =>
+                `<a href="#/service/${p.provider_id}" data-h="#/service/${p.provider_id}" title="${esc(p.provider_name)}">${p.logo_path ? `<img loading="lazy" src="${IMG}w92${p.logo_path}" alt="">` : `<i class="fb">${esc(String(p.provider_name || '?').slice(0, 1))}</i>`}<span>${esc(p.provider_name)}</span></a>`,
+            )
+            .join('');
+        } catch (e) {
+          $('#pv').innerHTML =
+            '<a href="#/service/283" data-h="#/service/283"><i class="fb">CR</i><span>Crunchyroll</span></a>';
+        }
+        mark();
+      }
+      const mark = () => {
+        const h = location.hash || '#/',
+          p = (h.match(/^#\/([^/]*)/) || [])[1] || '';
+        $$('#nav a').forEach((x) =>
+          x.classList.toggle('on', x.dataset.h === h || (x.dataset.h === '#/' && !p)),
+        );
+        if (p === 'service') openSub('#pt', '#pv', true);
+        if (p === 'brand') openSub('#ct', '#cat', true);
+      };
+      let heroTimer;
+      async function home() {
+        const carouselSection = (id, t, h) =>
+          `<section><div class="sh"><h2>${t}</h2><span><button class="ib" data-sc="${id}:-1" aria-label="Scroll left">‹</button><button class="ib" data-sc="${id}:1" aria-label="Scroll right">›</button><a class="btn" href="${h}">See all</a></span></div><div class="car" id="${id}"><div class="sk" style="height:260px;flex:1"></div></div></section>`;
+        $('#app').innerHTML =
+          `<div class="hero" id="hero"><div class="sk" style="height:100%"></div></div>${carouselSection('cm', 'Popular movies', '#/movies')}${carouselSection('cs', 'Popular TV shows', '#/shows')}`;
+        try {
+          const [t, m, s] = await Promise.all([
+            tmdb('trending/all/day'),
+            tmdb('movie/popular'),
+            tmdb('tv/popular'),
+          ]);
+          const homeCount = +(window.VX ? VX.get('homecount', 18) : 18);
+          const items = (t.results || [])
+            .filter((x) => x.backdrop_path && ['movie', 'tv'].includes(x.media_type))
+            .slice(0, 6);
+          let i = 0;
+          $('#hero').innerHTML =
+            items
+              .map(
+                (x, n) =>
+                  `<div class="hs ${n ? '' : 'on'}"><img src="${IMG}w1280${x.backdrop_path}" alt=""><div class="hc"><div class="sub">${x.media_type === 'tv' ? 'Featured series' : 'Featured film'} · ${yearOf(x)} · ${ratingText(x)}</div><h1>${esc(titleOf(x))}</h1><p>${esc(x.overview || '')}</p><a class="btn pri" href="#/title/${x.media_type}/${x.id}">▶ Explore title</a></div></div>`,
+              )
+              .join('') +
+            `<div class="hd">${items.map((_, n) => `<button class="${n ? '' : 'on'}" data-d="${n}" aria-label="Slide ${n + 1}"></button>`).join('')}</div>`;
+          const show = (n) => {
+            i = n;
+            $$('.hs').forEach((x, k) => x.classList.toggle('on', k === n));
+            $$('.hd button').forEach((x, k) => x.classList.toggle('on', k === n));
+          };
+          $('.hd').onclick = (e) => {
+            const b = e.target.closest('[data-d]');
+            if (b) show(+b.dataset.d);
+          };
+          clearInterval(heroTimer);
+          if (items.length > 1) heroTimer = setInterval(() => show((i + 1) % items.length), 6500);
+          $('#cm').innerHTML = m.results
+            .filter((x) => x.poster_path)
+            .slice(0, homeCount)
+            .map((x) => posterCard(x, 'movie'))
+            .join('');
+          $('#cs').innerHTML = s.results
+            .filter((x) => x.poster_path)
+            .slice(0, homeCount)
+            .map((x) => posterCard(x, 'tv'))
+            .join('');
+        } catch (e) {
+          $('#app').innerHTML = errView(e);
+        }
+      }
+      function browse(kind, f) {
+        const isMovie = kind === 'movie',
+          F = isMovie
+            ? [
+                ['popular', 'Popular'],
+                ['top_rated', 'Top rated'],
+                ['now_playing', 'Now playing'],
+                ['upcoming', 'Coming soon'],
+              ]
+            : [
+                ['popular', 'Popular'],
+                ['top_rated', 'Top rated'],
+                ['on_the_air', 'On TV'],
+                ['airing_today', 'Airing today'],
+              ];
+        f = f || F[0][0];
+        $('#app').innerHTML =
+          `<h2 style="margin-bottom:14px">${isMovie ? 'Movies' : 'TV Shows'}</h2><div class="chips">${F.map(([i, n]) => `<button class="chip ${i === f ? 'on' : ''}" data-f="${i}">${n}</button>`).join('')}</div><div id="g">${skel(12)}</div><button class="btn more" id="more" style="display:none">Load more</button>`;
+        $$('[data-f]').forEach((b) => (b.onclick = () => browse(kind, b.dataset.f)));
+        feed(
+          $('#g'),
+          $('#more'),
+          (page) =>
+            tmdb(`${kind}/${f}`, {
+              page,
+            }),
+          kind,
+        );
+      }
+      async function servicePage(id, kind = 'movie') {
+        $('#app').innerHTML =
+          `<div id="sh0"><div class="sk" style="height:70px;width:300px"></div></div>${tabs(kind)}<div id="g">${skel(12)}</div><button class="btn more" id="more" style="display:none">Load more</button>`;
+        $$('[data-k]').forEach((b) => (b.onclick = () => servicePage(id, b.dataset.k)));
+        try {
+          let p = providers.find((x) => String(x.provider_id) === String(id));
+          if (!p) {
+            const [m, t] = await Promise.all([
+              tmdb('watch/providers/movie', {
+                watch_region: region(),
+              }),
+              tmdb('watch/providers/tv', {
+                watch_region: region(),
+              }),
+            ]);
+            p = [...(m.results || []), ...(t.results || [])].find(
+              (x) => String(x.provider_id) === String(id),
+            );
+            if (!p && String(id) === '283')
+              p = {
+                provider_name: 'Crunchyroll',
+              };
+          }
+          if (!p) throw Error('Streaming service not found');
+          $('#sh0').innerHTML =
+            `<div class="ph-head"><div><div class="sub">STREAMING SERVICE</div><h2>${esc(p.provider_name)}</h2><div class="sub">Available in your selected region (${esc(region())})</div></div></div>`;
+          feed(
+            $('#g'),
+            $('#more'),
+            (page) =>
+              tmdb(`discover/${kind}`, {
+                with_watch_providers: id,
+                watch_region: region(),
+                sort_by: 'popularity.desc',
+                page,
+              }),
+            kind,
+          );
+        } catch (e) {
+          $('#sh0').innerHTML = '';
+          $('#g').innerHTML = errView(e);
+        }
+      }
+      async function brandPage(enc, kind = 'movie') {
+        const name = decodeURIComponent(enc || '');
+        $('#app').innerHTML =
+          `<div class="sub">STUDIO &amp; NETWORK COLLECTION</div><h2 style="margin-bottom:12px">${esc(name)}</h2>${tabs(kind)}<div id="g">${skel(12)}</div><button class="btn more" id="more" style="display:none">Load more</button>`;
+        $$('[data-k]').forEach((b) => (b.onclick = () => brandPage(enc, b.dataset.k)));
+        let fetchPage;
+        if (name === 'Wizarding World' && kind === 'movie') {
+          let all;
+          fetchPage = async (page) => {
+            all ??= await Promise.all([1241, 435259].map((i) => tmdb('collection/' + i))).then(
+              (cs) =>
+                [...new Map(cs.flatMap((c) => c.parts || []).map((x) => [x.id, x])).values()].sort(
+                  (a, b) => (b.popularity || 0) - (a.popularity || 0),
+                ),
+            );
+            return {
+              results: all.slice((page - 1) * 20, page * 20),
+              total_pages: Math.ceil(all.length / 20) || 1,
+            };
+          };
+        } else if (name === 'Wizarding World')
+          fetchPage = (page) =>
+            tmdb('search/tv', {
+              query: 'Harry Potter',
+              page,
+              include_adult: false,
+            });
+        else {
+          let ids;
+          fetchPage = async (page) => {
+            if (!ids) {
+              const al = BRAND_ALIASES[name] || [name],
+                rs = await Promise.all(
+                  al.map((q) =>
+                    tmdb('search/company', {
+                      query: q,
+                    }),
+                  ),
+                ),
+                norm = (v) =>
+                  String(v)
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '');
+              ids = [
+                ...new Set(
+                  rs.flatMap((r, i) =>
+                    (r.results || []).filter((c) => norm(c.name) === norm(al[i])).map((c) => c.id),
+                  ),
+                ),
+              ];
+            }
+            if (!ids.length) throw Error(`No studio or network on TMDB matches "${name}" exactly.`);
+            return tmdb(`discover/${kind}`, {
+              with_companies: ids.join('|'),
+              sort_by: 'popularity.desc',
+              include_adult: false,
+              page,
+            });
+          };
+        }
+        feed($('#g'), $('#more'), fetchPage, kind);
+      }
+      async function searchPage(q) {
+        q = decodeURIComponent(q);
+        $('#q').value = q;
+        const past = ls.get('shist', []).filter((x) => x !== q);
+        past.unshift(q);
+        ls.set('shist', past.slice(0, 15));
+        $('#app').innerHTML =
+          `<h2 style="margin-bottom:14px">Results for “${esc(q)}”</h2><div id="g">${skel(10)}</div>`;
+        try {
+          const [m, t] = await Promise.all([
+            tmdb('search/movie', {
+              query: q,
+            }),
+            tmdb('search/tv', {
+              query: q,
+            }),
+          ]);
+          const resultBlock = (n, r, k) => {
+            r = (r.results || []).filter((x) => x.poster_path);
+            return r.length
+              ? `<section style="margin-bottom:30px"><div class="sh"><h2>${n}</h2></div><div class="pg">${r.map((x) => posterCard(x, k)).join('')}</div></section>`
+              : '';
+          };
+          $('#g').innerHTML =
+            resultBlock('Movies', m, 'movie') + resultBlock('TV Shows', t, 'tv') ||
+            '<div class="empty">Nothing found for that search.</div>';
+        } catch (e) {
+          $('#g').innerHTML = errView(e);
+        }
+      }
+      async function titlePage(kind, id) {
+        $('#app').innerHTML = skel(4);
+        try {
+          const d = await tmdb(`${kind}/${id}`, {
+              append_to_response: 'credits',
+            }),
+            name = titleOf(d),
+            cast = (d.credits?.cast || []).slice(0, 16),
+            seasons = (d.seasons || []).filter((s) => s.season_number > 0);
+          document.title = name;
+          names['#/title/' + kind + '/' + id] = name;
+          $('#app').innerHTML =
+            `${backLink()}<div class="dh" style="${d.backdrop_path ? `background-image:url(${IMG}w1280${d.backdrop_path})` : ''}"></div>
+  <section class="dt"><div class="dp">${d.poster_path ? `<img src="${IMG}w500${d.poster_path}" alt="">` : ''}</div><div><h1>${esc(name)}</h1>
+   <div class="sub">${yearOf(d) || 'TBA'}${d.runtime ? ' · ' + d.runtime + ' min' : ''}${d.number_of_seasons ? ' · ' + d.number_of_seasons + ' seasons' : ''}${ratingText(d) ? ' · ' + ratingText(d) : ''}</div>
+   <div class="gn">${(d.genres || []).map((g) => `<span>${esc(g.name)}</span>`).join('')}</div><p class="ov">${esc(d.overview || 'No synopsis yet.')}</p>
+   <a class="btn pri" href="#/watch/${kind}/${id}${kind === 'tv' ? '/1/1' : ''}">▶ Watch ${kind === 'movie' ? 'movie' : 'series'}</a></div></section>
+  ${cast.length ? `<section class="resultBlock"><h2>Cast</h2><div class="cg">${cast.map((c) => `<a href="#/person/${c.id}">${c.profile_path ? `<img loading="lazy" src="${IMG}w342${c.profile_path}" alt="">` : '<div class="ph">No photo</div>'}<b>${esc(c.name)}</b><div class="sub">${esc(c.character || '')}</div></a>`).join('')}</div></section>` : ''}
+  ${kind === 'tv' && seasons.length ? `<section class="resultBlock"><h2>Episodes</h2><div class="fl"><select id="season">${seasons.map((s) => `<option value="${s.season_number}">${esc(s.name)} · ${s.episode_count} episodes</option>`).join('')}</select></div><div class="eps" id="eps"></div></section>` : ''}`;
+          if (kind === 'tv' && seasons.length) {
+            const loadSeason = async () => {
+              const sn = $('#season').value,
+                b = $('#eps');
+              b.innerHTML = '<div class="empty">Loading episodes…</div>';
+              try {
+                const s = await tmdb(`tv/${id}/season/${sn}`);
+                b.innerHTML =
+                  (s.episodes || [])
+                    .map(
+                      (ep) =>
+                        `<div class="ep">${ep.still_path ? `<img loading="lazy" src="${IMG}w500${ep.still_path}" alt="">` : '<div class="ph"></div>'}<div class="b"><b>${ep.episode_number}. ${esc(ep.name)}</b><p>${esc((ep.overview || 'No description.').slice(0, 170))}</p><a class="btn pri" href="#/watch/tv/${id}/${sn}/${ep.episode_number}">▶ Watch</a></div></div>`,
+                    )
+                    .join('') || '<div class="empty">No episodes.</div>';
+              } catch (e) {
+                b.innerHTML = errView(e);
+              }
+            };
+            $('#season').onchange = loadSeason;
+            loadSeason();
+          }
+        } catch (e) {
+          $('#app').innerHTML = errView(e);
+        }
+      }
+      async function personPage(id) {
+        $('#app').innerHTML = skel(5);
+        try {
+          const d = await tmdb('person/' + id, {
+            append_to_response: 'movie_credits,tv_credits',
+          });
+          const credits = [
+            ...(d.movie_credits?.cast || []).map((x) => ({
+              ...x,
+              k: 'movie',
+              date: x.release_date,
+            })),
+            ...(d.tv_credits?.cast || []).map((x) => ({
+              ...x,
+              k: 'tv',
+              date: x.first_air_date,
+            })),
+          ]
+            .filter((x) => x.id && x.poster_path)
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          names['#/person/' + id] = d.name;
+          $('#app').innerHTML =
+            `${backLink()}<div class="actor">${d.profile_path ? `<img src="${IMG}w342${d.profile_path}" alt="">` : '<div class="sk" style="aspect-ratio:2/3"></div>'}<div><h2>${esc(d.name)}</h2><div class="sub">${esc(d.known_for_department || '')}</div><p class="ov" style="margin-top:12px">${esc(d.biography || 'No bio available.')}</p></div></div><div class="sh"><h2>Movies &amp; TV shows</h2></div><div class="pg">${credits.map((x) => posterCard(x, x.k)).join('')}</div>`;
+        } catch (e) {
+          $('#app').innerHTML = errView(e);
+        }
+      }
+      const embed = (id, name, base) => ({
+        id,
+        name,
+        movie: (tid) => `${base}/movie/${tid}`,
+        tv: (tid, sn, ep) => `${base}/tv/${tid}/${sn}/${ep}`,
+      });
+      const PLAYERS = [
+        embed('vidfast', 'Vidfast', 'https://vidfast.vc'),
+        embed('vidnest', 'Vidnest', 'https://vidnest.fun'),
+        embed('vidrift', 'Vidrift', 'https://embed.vidrift.net/embed'),
+        embed('vidsrc1', 'VidSrc 1', 'https://vidsrc.fyi/embed'),
+        embed('vidsrc2', 'VidSrc 2', 'https://vidsrc.buzz/embed'),
+        embed('vidsrc3', 'VidSrc 3', 'https://vidsrc.sh/embed'),
+        embed('nontongo', 'NontonGo', 'https://www.nontongo.win/embed'),
+        embed('embedmaster', 'EmbedMaster', 'https://embedmaster.link'),
+        embed('vidcore', 'VidCore', 'https://vidcore.io'),
+      ];
+      async function watchPage(kind, id, season = 1, episode = 1) {
+        $('#app').innerHTML = skel(1);
+        try {
+          const d = await tmdb(`${kind}/${id}`),
+            name = titleOf(d),
+            seasons = (d.seasons || []).filter((x) => x.season_number > 0);
+          if (kind === 'tv' && seasons.length) {
+            if (!seasons.some((s) => s.season_number === +season))
+              season = seasons[0].season_number;
+            const e = await tmdb(`tv/${id}/season/${season}`);
+            if (!e.episodes?.some((x) => x.episode_number === +episode))
+              episode = e.episodes?.[0]?.episode_number || 1;
+          }
 
-// ---------- views ----------
-let heroT;
-async function home(){
- const sec=(id,t,h)=>`<section><div class="sh"><h2>${t}</h2><span><button class="ib" data-sc="${id}:-1" aria-label="Scroll left">‹</button><button class="ib" data-sc="${id}:1" aria-label="Scroll right">›</button><a class="btn" href="${h}">See all</a></span></div><div class="car" id="${id}"><div class="sk" style="height:260px;flex:1"></div></div></section>`;
- $('#app').innerHTML=`<div class="hero" id="hero"><div class="sk" style="height:100%"></div></div>${sec('cm','Popular movies','#/movies')}${sec('cs','Popular TV shows','#/shows')}`;
- try{const[t,m,s]=await Promise.all([tmdb('trending/all/day'),tmdb('movie/popular'),tmdb('tv/popular')]);
-  const items=(t.results||[]).filter(x=>x.backdrop_path&&['movie','tv'].includes(x.media_type)).slice(0,6);let i=0;
-  $('#hero').innerHTML=items.map((x,n)=>`<div class="hs ${n?'':'on'}"><img src="${IMG}w1280${x.backdrop_path}" alt=""><div class="hc"><div class="sub">${x.media_type==='tv'?'Featured series':'Featured film'} · ${yr(x)} · ${rt(x)}</div><h1>${esc(tt(x))}</h1><p>${esc(x.overview||'')}</p><a class="btn pri" href="#/title/${x.media_type}/${x.id}">▶ Explore title</a></div></div>`).join('')+`<div class="hd">${items.map((_,n)=>`<button class="${n?'':'on'}" data-d="${n}" aria-label="Slide ${n+1}"></button>`).join('')}</div>`;
-  const show=n=>{i=n;$$('.hs').forEach((x,k)=>x.classList.toggle('on',k===n));$$('.hd button').forEach((x,k)=>x.classList.toggle('on',k===n))};
-  $('.hd').onclick=e=>{const b=e.target.closest('[data-d]');if(b)show(+b.dataset.d)};
-  clearInterval(heroT);if(items.length>1)heroT=setInterval(()=>show((i+1)%items.length),6500);
-  $('#cm').innerHTML=m.results.filter(x=>x.poster_path).slice(0,+(window.VX?VX.get('homecount',18):18)).map(x=>pc(x,'movie')).join('');
-  $('#cs').innerHTML=s.results.filter(x=>x.poster_path).slice(0,+(window.VX?VX.get('homecount',18):18)).map(x=>pc(x,'tv')).join('');
- }catch(e){$('#app').innerHTML=errView(e)}
-}
-function browse(kind,f){
- const mv=kind==='movie',F=mv?[['popular','Popular'],['top_rated','Top rated'],['now_playing','Now playing'],['upcoming','Coming soon']]:[['popular','Popular'],['top_rated','Top rated'],['on_the_air','On TV'],['airing_today','Airing today']];
- f=f||F[0][0];
- $('#app').innerHTML=`<h2 style="margin-bottom:14px">${mv?'Movies':'TV Shows'}</h2><div class="chips">${F.map(([i,n])=>`<button class="chip ${i===f?'on':''}" data-f="${i}">${n}</button>`).join('')}</div><div id="g">${skel(12)}</div><button class="btn more" id="more" style="display:none">Load more</button>`;
- $$('[data-f]').forEach(b=>b.onclick=()=>browse(kind,b.dataset.f));
- feed($('#g'),$('#more'),page=>tmdb(`${kind}/${f}`,{page}),kind);
-}
-async function servicePage(id,kind='movie'){
- $('#app').innerHTML=`<div id="sh0"><div class="sk" style="height:70px;width:300px"></div></div>${tabs(kind)}<div id="g">${skel(12)}</div><button class="btn more" id="more" style="display:none">Load more</button>`;
- $$('[data-k]').forEach(b=>b.onclick=()=>servicePage(id,b.dataset.k));
- try{let p=providers.find(x=>String(x.provider_id)===String(id));
-  if(!p){const[m,t]=await Promise.all([tmdb('watch/providers/movie',{watch_region:region()}),tmdb('watch/providers/tv',{watch_region:region()})]);p=[...(m.results||[]),...(t.results||[])].find(x=>String(x.provider_id)===String(id));if(!p&&String(id)==='283')p={provider_name:'Crunchyroll'}}
-  if(!p)throw Error('Streaming service not found');
-  $('#sh0').innerHTML=`<div class="ph-head"><div><div class="sub">STREAMING SERVICE</div><h2>${esc(p.provider_name)}</h2><div class="sub">Available in your selected region (${esc(region())})</div></div></div>`;
-  feed($('#g'),$('#more'),page=>tmdb(`discover/${kind}`,{with_watch_providers:id,watch_region:region(),sort_by:'popularity.desc',page}),kind);
- }catch(e){$('#sh0').innerHTML='';$('#g').innerHTML=errView(e)}
-}
-async function brandPage(enc,kind='movie'){
- const name=decodeURIComponent(enc||'');
- $('#app').innerHTML=`<div class="sub">STUDIO &amp; NETWORK COLLECTION</div><h2 style="margin-bottom:12px">${esc(name)}</h2>${tabs(kind)}<div id="g">${skel(12)}</div><button class="btn more" id="more" style="display:none">Load more</button>`;
- $$('[data-k]').forEach(b=>b.onclick=()=>brandPage(enc,b.dataset.k));
- let fp;
- if(name==='Wizarding World'&&kind==='movie'){let all;fp=async page=>{all??=await Promise.all([1241,435259].map(i=>tmdb('collection/'+i))).then(cs=>[...new Map(cs.flatMap(c=>c.parts||[]).map(x=>[x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)));return{results:all.slice((page-1)*20,page*20),total_pages:Math.ceil(all.length/20)||1}}}
- else if(name==='Wizarding World')fp=page=>tmdb('search/tv',{query:'Harry Potter',page,include_adult:false});
- else{let ids;fp=async page=>{if(!ids){const al=AL[name]||[name],rs=await Promise.all(al.map(q=>tmdb('search/company',{query:q}))),norm=v=>String(v).toLowerCase().replace(/[^a-z0-9]/g,'');ids=[...new Set(rs.flatMap((r,i)=>(r.results||[]).filter(c=>norm(c.name)===norm(al[i])).map(c=>c.id)))];}
-  if(!ids.length)throw Error(`TMDB has no exact studio or network match for ${name}, so no unrelated results were added.`);return tmdb(`discover/${kind}`,{with_companies:ids.join('|'),sort_by:'popularity.desc',include_adult:false,page})}}
- feed($('#g'),$('#more'),fp,kind);
-}
-async function searchPage(q){
- q=decodeURIComponent(q);$('#q').value=q;
- const hs=ls.get('shist',[]).filter(x=>x!==q);hs.unshift(q);ls.set('shist',hs.slice(0,15));
- $('#app').innerHTML=`<h2 style="margin-bottom:14px">Results for “${esc(q)}”</h2><div id="g">${skel(10)}</div>`;
- try{const[m,t]=await Promise.all([tmdb('search/movie',{query:q}),tmdb('search/tv',{query:q})]);
-  const blk=(n,r,k)=>{r=(r.results||[]).filter(x=>x.poster_path);return r.length?`<section style="margin-bottom:30px"><div class="sh"><h2>${n}</h2></div><div class="pg">${r.map(x=>pc(x,k)).join('')}</div></section>`:''};
-  $('#g').innerHTML=blk('Movies',m,'movie')+blk('TV Shows',t,'tv')||'<div class="empty">No movies or shows found. Try another search.</div>';
- }catch(e){$('#g').innerHTML=errView(e)}
-}
-async function titlePage(kind,id){
- $('#app').innerHTML=skel(4);
- try{const d=await tmdb(`${kind}/${id}`,{append_to_response:'credits'}),name=tt(d),cast=(d.credits?.cast||[]).slice(0,16),seasons=(d.seasons||[]).filter(s=>s.season_number>0);
-  document.title=name;
-  names['#/title/'+kind+'/'+id]=name;
-  $('#app').innerHTML=`${backLink()}<div class="dh" style="${d.backdrop_path?`background-image:url(${IMG}w1280${d.backdrop_path})`:''}"></div>
-  <section class="dt"><div class="dp">${d.poster_path?`<img src="${IMG}w500${d.poster_path}" alt="">`:''}</div><div><h1>${esc(name)}</h1>
-   <div class="sub">${yr(d)||'TBA'}${d.runtime?' · '+d.runtime+' min':''}${d.number_of_seasons?' · '+d.number_of_seasons+' seasons':''}${rt(d)?' · '+rt(d):''}</div>
-   <div class="gn">${(d.genres||[]).map(g=>`<span>${esc(g.name)}</span>`).join('')}</div><p class="ov">${esc(d.overview||'No synopsis is available yet.')}</p>
-   <a class="btn pri" href="#/watch/${kind}/${id}${kind==='tv'?'/1/1':''}">▶ Watch ${kind==='movie'?'movie':'series'}</a></div></section>
-  ${cast.length?`<section class="blk"><h2>Cast</h2><div class="cg">${cast.map(c=>`<a href="#/person/${c.id}">${c.profile_path?`<img loading="lazy" src="${IMG}w342${c.profile_path}" alt="">`:'<div class="ph">No photo</div>'}<b>${esc(c.name)}</b><div class="sub">${esc(c.character||'')}</div></a>`).join('')}</div></section>`:''}
-  ${kind==='tv'&&seasons.length?`<section class="blk"><h2>Episodes</h2><div class="fl"><select id="season">${seasons.map(s=>`<option value="${s.season_number}">${esc(s.name)} · ${s.episode_count} episodes</option>`).join('')}</select></div><div class="eps" id="eps"></div></section>`:''}`;
-  if(kind==='tv'&&seasons.length){const ls0=async()=>{const sn=$('#season').value,b=$('#eps');b.innerHTML='<div class="empty">Loading episodes…</div>';try{const s=await tmdb(`tv/${id}/season/${sn}`);b.innerHTML=(s.episodes||[]).map(ep=>`<div class="ep">${ep.still_path?`<img loading="lazy" src="${IMG}w500${ep.still_path}" alt="">`:'<div class="ph"></div>'}<div class="b"><b>${ep.episode_number}. ${esc(ep.name)}</b><p>${esc((ep.overview||'No description available.').slice(0,170))}</p><a class="btn pri" href="#/watch/tv/${id}/${sn}/${ep.episode_number}">▶ Watch</a></div></div>`).join('')||'<div class="empty">No episodes listed.</div>'}catch(e){b.innerHTML=errView(e)}};$('#season').onchange=ls0;ls0()}
- }catch(e){$('#app').innerHTML=errView(e)}
-}
-async function personPage(id){
- $('#app').innerHTML=skel(5);
- try{const d=await tmdb('person/'+id,{append_to_response:'movie_credits,tv_credits'});
-  const en=[...(d.movie_credits?.cast||[]).map(x=>({...x,k:'movie',date:x.release_date})),...(d.tv_credits?.cast||[]).map(x=>({...x,k:'tv',date:x.first_air_date}))].filter(x=>x.id&&x.poster_path).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  names['#/person/'+id]=d.name;
-  $('#app').innerHTML=`${backLink()}<div class="actor">${d.profile_path?`<img src="${IMG}w342${d.profile_path}" alt="">`:'<div class="sk" style="aspect-ratio:2/3"></div>'}<div><h2>${esc(d.name)}</h2><div class="sub">${esc(d.known_for_department||'')}</div><p class="ov" style="margin-top:12px">${esc(d.biography||'No biography available.')}</p></div></div><div class="sh"><h2>Movies &amp; TV shows</h2></div><div class="pg">${en.map(x=>pc(x,x.k)).join('')}</div>`;
- }catch(e){$('#app').innerHTML=errView(e)}
-}
-async function watchPage(kind,id,season=1,episode=1){
- $('#app').innerHTML=skel(1);
- try{const d=await tmdb(`${kind}/${id}`),name=tt(d),seasons=(d.seasons||[]).filter(x=>x.season_number>0);
-  if(kind==='tv'&&seasons.length){if(!seasons.some(s=>s.season_number===+season))season=seasons[0].season_number;const e=await tmdb(`tv/${id}/season/${season}`);if(!e.episodes?.some(x=>x.episode_number===+episode))episode=e.episodes?.[0]?.episode_number||1}
-  const playerSources=[
-   {id:'vidfast',name:'Vidfast',movie:id=>`https://vidfast.vc/movie/${id}`,tv:(id,s,e)=>`https://vidfast.vc/tv/${id}/${s}/${e}`},
-   {id:'vidnest',name:'Vidnest',movie:id=>`https://vidnest.fun/movie/${id}`,tv:(id,s,e)=>`https://vidnest.fun/tv/${id}/${s}/${e}`},
-   {id:'vidrift',name:'Vidrift',movie:id=>`https://embed.vidrift.net/embed/movie/${id}`,tv:(id,s,e)=>`https://embed.vidrift.net/embed/tv/${id}/${s}/${e}`},
-   {id:'vidsrc1',name:'VidSrc 1',movie:id=>`https://vidsrc.fyi/embed/movie/${id}`,tv:(id,s,e)=>`https://vidsrc.fyi/embed/tv/${id}/${s}/${e}`},
-   {id:'vidsrc2',name:'VidSrc 2',movie:id=>`https://vidsrc.buzz/embed/movie/${id}`,tv:(id,s,e)=>`https://vidsrc.buzz/embed/tv/${id}/${s}/${e}`},
-   {id:'vidsrc3',name:'VidSrc 3',movie:id=>`https://vidsrc.sh/embed/movie/${id}`,tv:(id,s,e)=>`https://vidsrc.sh/embed/tv/${id}/${s}/${e}`},
-   {id:'nontongo',name:'NontonGo',movie:id=>`https://www.nontongo.win/embed/movie/${id}`,tv:(id,s,e)=>`https://www.nontongo.win/embed/tv/${id}/${s}/${e}`},
-   {id:'embedmaster',name:'EmbedMaster',movie:id=>`https://embedmaster.link/movie/${id}`,tv:(id,s,e)=>`https://embedmaster.link/tv/${id}/${s}/${e}`},
-   {id:'vidcore',name:'VidCore',movie:id=>`https://vidcore.io/movie/${id}`,tv:(id,s,e)=>`https://vidcore.io/tv/${id}/${s}/${e}`}
-  ];
-  const savedSource=ls.get('playerSource','vidfast');let activeSource=playerSources.some(x=>x.id===savedSource)?savedSource:'vidfast';
-  const sourceUrl=()=>{const src=playerSources.find(x=>x.id===activeSource)||playerSources[0];return kind==='movie'?src.movie(id):src.tv(id,season,episode)};
-  document.title=name;
-  $('#app').innerHTML=`<div class="watch"><div class="fl" style="justify-content:space-between"><div><a class="btn" href="#/title/${kind}/${id}">← Back to details</a><h2 style="margin-top:12px">${esc(kind==='movie'?name:`${name} · S${season} E${episode}`)}</h2></div><div class="player-actions"><select id="player-source" aria-label="Choose player source">${playerSources.map(x=>`<option value="${x.id}" ${x.id===activeSource?'selected':''}>${x.name}</option>`).join('')}</select><button class="btn pri" id="open-player" type="button">Open player ↗</button></div></div>
+          const savedSource = ls.get('playerSource', 'vidfast');
+          let activeSource = PLAYERS.some((x) => x.id === savedSource) ? savedSource : 'vidfast';
+          const sourceUrl = () => {
+            const src = PLAYERS.find((x) => x.id === activeSource) || PLAYERS[0];
+            return kind === 'movie' ? src.movie(id) : src.tv(id, season, episode);
+          };
+          document.title = name;
+          $('#app').innerHTML =
+            `<div class="watch"><div class="fl" style="justify-content:space-between"><div><a class="btn" href="#/title/${kind}/${id}">← Back to details</a><h2 style="margin-top:12px">${esc(kind === 'movie' ? name : `${name} · S${season} E${episode}`)}</h2></div><div class="player-actions"><select id="player-source" aria-label="Choose player source">${PLAYERS.map((x) => `<option value="${x.id}" ${x.id === activeSource ? 'selected' : ''}>${x.name}</option>`).join('')}</select><button class="btn pri" id="open-player" type="button">Open player ↗</button></div></div>
   <div class="pl"><iframe id="player-frame" src="${sourceUrl()}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="origin"></iframe></div>
-  ${kind==='tv'?`<div class="fl"><label>Season <select id="ws">${seasons.map(s=>`<option value="${s.season_number}" ${s.season_number===+season?'selected':''}>${esc(s.name||'Season '+s.season_number)}</option>`).join('')}</select></label><label>Episode <select id="we"></select></label><button class="btn" id="pe">Previous</button><button class="btn pri" id="ne">Next episode →</button></div>`:''}<p class="ov">${esc(d.overview||'')}</p></div>`;
-  $('#player-source').onchange=e=>{activeSource=e.target.value;ls.set('playerSource',activeSource);$('#player-frame').src=sourceUrl()};
-  $('#open-player').onclick=()=>{const w=window.open('about:blank','_blank');if(!w){toast('Allow pop-ups to open the player.');return}const frame=w.document.createElement('iframe');frame.src=sourceUrl();frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='origin';Object.assign(frame.style,{position:'fixed',inset:'0',width:'100%',height:'100%',border:'0',background:'#000'});w.document.title=name;w.document.body.style.cssText='margin:0;background:#000;overflow:hidden';w.document.body.appendChild(frame)};
-  if(kind==='tv'){let eps=[];const go=(s,e)=>location.hash=`#/watch/tv/${id}/${s}/${e}`;
-   const loadEps=async(sn,sel)=>{eps=(await tmdb(`tv/${id}/season/${sn}`)).episodes||[];$('#we').innerHTML=eps.map(x=>`<option value="${x.episode_number}" ${x.episode_number===+sel?'selected':''}>${x.episode_number}. ${esc(x.name)}</option>`).join('')};
-   await loadEps(season,episode);
-   $('#ws').onchange=async e=>{await loadEps(+e.target.value,1);go(+e.target.value,+$('#we').value)};
-   $('#we').onchange=e=>go(season,+e.target.value);
-   $('#ne').onclick=()=>{const i=eps.findIndex(x=>x.episode_number===+episode);if(i<eps.length-1)go(+season,eps[i+1].episode_number);else{const n=seasons[seasons.findIndex(x=>x.season_number===+season)+1];n?go(n.season_number,1):toast('That was the final episode.')}};
-   $('#pe').onclick=async()=>{const i=eps.findIndex(x=>x.episode_number===+episode);if(i>0)return go(+season,eps[i-1].episode_number);const p=seasons[seasons.findIndex(x=>x.season_number===+season)-1];if(p){const s=await tmdb(`tv/${id}/season/${p.season_number}`);go(p.season_number,s.episodes?.at(-1)?.episode_number||1)}else toast('This is the first episode.')}}
- }catch(e){$('#app').innerHTML=errView(e)}
-}
-
-// ---------- search box ----------
-const q=$('#q'),sug=$('#sug');let sT=0,sR=0;
-q.oninput=q.onfocus=()=>{const v=q.value.trim(),r=++sR;clearTimeout(sT);
- const hist=ls.get('shist',[]).filter(h=>h.toLowerCase().includes(v.toLowerCase())).slice(0,3);
- const draw=(res=[])=>{if(r!==sR)return;const html=res.map(x=>{const k=x.media_type==='tv'?'tv':'movie';return `<div data-o="${k}/${x.id}"><img src="${IMG}w92${x.poster_path}" alt=""><span><b>${esc(tt(x))}</b><div class="sub">${k==='tv'?'TV show':'Movie'}${yr(x)?' · '+yr(x):''}</div></span></div>`}).join('')+hist.map(h=>`<div data-q="${esc(h)}">${ic('hist')} ${esc(h)}</div>`).join('');sug.innerHTML=html;sug.style.display=html?'block':'none'};
- draw();if(!v)return;
- sT=setTimeout(async()=>{let res=[];try{res=(await tmdb('search/multi',{query:v,include_adult:false})).results.filter(x=>['movie','tv'].includes(x.media_type)&&x.poster_path).slice(0,5)}catch{}draw(res)},180)};
-sug.onmousedown=e=>{const d=e.target.closest('div[data-o],div[data-q]');if(!d)return;e.preventDefault();sug.style.display='none';if(d.dataset.o)location.hash='#/title/'+d.dataset.o;else{q.value=d.dataset.q;$('#sf').requestSubmit()}};
-q.onblur=()=>setTimeout(()=>sug.style.display='none',120);
-$('#sf').onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(!v)return;const h='#/search/'+encodeURIComponent(v);sug.style.display='none';q.blur();location.hash===h?route():location.hash=h};
-addEventListener('keydown',e=>{if(e.key==='/'&&!/input|select|textarea/i.test(e.target.tagName)){e.preventDefault();q.focus();q.select()}});
-
-// ---------- router (hash routes, back button as in the YT app) ----------
-function route(){
- cleanup.forEach(f=>f());cleanup=[];clearInterval(heroT);document.title='Media';scrollTo(0,0);
- const h=location.hash||'#/',[,p,a]=h.match(/^#\/([^/]*)\/?(.*)$/)||[],x=(a||'').split('/');
- const ctx=['title','person'].includes(p)&&names[stack[stack.length-1]];
- const showBack=!['','movies','shows','service','brand'].includes(p)&&!ctx;$('#route-back').style.display=showBack?'inline-flex':'none';document.body.classList.toggle('has-back',showBack);
- mark();
- ({'':home,movies:()=>browse('movie'),shows:()=>browse('tv'),service:()=>servicePage(x[0]),brand:()=>brandPage(a),search:()=>searchPage(a),title:()=>titlePage(x[0],x[1]),person:()=>personPage(x[0]),watch:()=>watchPage(x[0],x[1],x[2],x[3])}[p]||home)();
-}
-let cur=location.hash||'#/',stack=[],skip=false,pop=false;
-addEventListener('popstate',()=>{pop=true});
-$('#route-back').onclick=()=>{while(stack.length&&stack[stack.length-1]===cur)stack.pop();const t=stack.pop();skip=true;location.hash=t||'#/'};
-addEventListener('hashchange',()=>{const n=location.hash||'#/';if(!skip&&!pop&&n!==cur)stack.push(cur);skip=false;pop=false;cur=n;route()});
-loadProviders();route();
-</script></body></html>
+  ${kind === 'tv' ? `<div class="fl"><label>Season <select id="ws">${seasons.map((s) => `<option value="${s.season_number}" ${s.season_number === +season ? 'selected' : ''}>${esc(s.name || 'Season ' + s.season_number)}</option>`).join('')}</select></label><label>Episode <select id="we"></select></label><button class="btn" id="pe">Previous</button><button class="btn pri" id="ne">Next episode →</button></div>` : ''}<p class="ov">${esc(d.overview || '')}</p></div>`;
+          $('#player-source').onchange = (e) => {
+            activeSource = e.target.value;
+            ls.set('playerSource', activeSource);
+            $('#player-frame').src = sourceUrl();
+          };
+          $('#open-player').onclick = () => {
+            const w = window.open('about:blank', '_blank');
+            if (!w) {
+              toast('Pop-up blocked, allow pop-ups and try again.');
+              return;
+            }
+            const frame = w.document.createElement('iframe');
+            frame.src = sourceUrl();
+            frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+            frame.allowFullscreen = true;
+            frame.referrerPolicy = 'origin';
+            Object.assign(frame.style, {
+              position: 'fixed',
+              inset: '0',
+              width: '100%',
+              height: '100%',
+              border: '0',
+              background: '#000',
+            });
+            w.document.title = name;
+            w.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
+            w.document.body.appendChild(frame);
+          };
+          if (kind === 'tv') {
+            let eps = [];
+            const go = (s, e) => (location.hash = `#/watch/tv/${id}/${s}/${e}`);
+            const loadEps = async (sn, sel) => {
+              eps = (await tmdb(`tv/${id}/season/${sn}`)).episodes || [];
+              $('#we').innerHTML = eps
+                .map(
+                  (x) =>
+                    `<option value="${x.episode_number}" ${x.episode_number === +sel ? 'selected' : ''}>${x.episode_number}. ${esc(x.name)}</option>`,
+                )
+                .join('');
+            };
+            await loadEps(season, episode);
+            $('#ws').onchange = async (e) => {
+              await loadEps(+e.target.value, 1);
+              go(+e.target.value, +$('#we').value);
+            };
+            $('#we').onchange = (e) => go(season, +e.target.value);
+            $('#ne').onclick = () => {
+              const i = eps.findIndex((x) => x.episode_number === +episode);
+              if (i < eps.length - 1) go(+season, eps[i + 1].episode_number);
+              else {
+                const n = seasons[seasons.findIndex((x) => x.season_number === +season) + 1];
+                n ? go(n.season_number, 1) : toast('No more episodes.');
+              }
+            };
+            $('#pe').onclick = async () => {
+              const i = eps.findIndex((x) => x.episode_number === +episode);
+              if (i > 0) return go(+season, eps[i - 1].episode_number);
+              const p = seasons[seasons.findIndex((x) => x.season_number === +season) - 1];
+              if (p) {
+                const s = await tmdb(`tv/${id}/season/${p.season_number}`);
+                go(p.season_number, s.episodes?.at(-1)?.episode_number || 1);
+              } else toast('Already on the first episode.');
+            };
+          }
+        } catch (e) {
+          $('#app').innerHTML = errView(e);
+        }
+      }
+      const q = $('#q'),
+        sug = $('#sug');
+      let suggestTimer = 0,
+        suggestSeq = 0;
+      q.oninput = q.onfocus = () => {
+        const v = q.value.trim(),
+          r = ++suggestSeq;
+        clearTimeout(suggestTimer);
+        const hist = ls
+          .get('shist', [])
+          .filter((h) => h.toLowerCase().includes(v.toLowerCase()))
+          .slice(0, 3);
+        const draw = (res = []) => {
+          if (r !== suggestSeq) return;
+          const html =
+            res
+              .map((x) => {
+                const k = x.media_type === 'tv' ? 'tv' : 'movie';
+                return `<div data-o="${k}/${x.id}"><img src="${IMG}w92${x.poster_path}" alt=""><span><b>${esc(titleOf(x))}</b><div class="sub">${k === 'tv' ? 'TV show' : 'Movie'}${yearOf(x) ? ' · ' + yearOf(x) : ''}</div></span></div>`;
+              })
+              .join('') +
+            hist.map((h) => `<div data-q="${esc(h)}">${ic('hist')} ${esc(h)}</div>`).join('');
+          sug.innerHTML = html;
+          sug.style.display = html ? 'block' : 'none';
+        };
+        draw();
+        if (!v) return;
+        suggestTimer = setTimeout(async () => {
+          let res = [];
+          try {
+            res = (
+              await tmdb('search/multi', {
+                query: v,
+                include_adult: false,
+              })
+            ).results
+              .filter((x) => ['movie', 'tv'].includes(x.media_type) && x.poster_path)
+              .slice(0, 5);
+          } catch {}
+          draw(res);
+        }, 180);
+      };
+      sug.onmousedown = (e) => {
+        const d = e.target.closest('div[data-o],div[data-q]');
+        if (!d) return;
+        e.preventDefault();
+        sug.style.display = 'none';
+        if (d.dataset.o) location.hash = '#/title/' + d.dataset.o;
+        else {
+          q.value = d.dataset.q;
+          $('#sf').requestSubmit();
+        }
+      };
+      q.onblur = () => setTimeout(() => (sug.style.display = 'none'), 120);
+      $('#sf').onsubmit = (e) => {
+        e.preventDefault();
+        const v = q.value.trim();
+        if (!v) return;
+        const h = '#/search/' + encodeURIComponent(v);
+        sug.style.display = 'none';
+        q.blur();
+        location.hash === h ? route() : (location.hash = h);
+      };
+      addEventListener('keydown', (e) => {
+        if (e.key === '/' && !/input|select|textarea/i.test(e.target.tagName)) {
+          e.preventDefault();
+          q.focus();
+          q.select();
+        }
+      });
+      function route() {
+        cleanup.forEach((f) => f());
+        cleanup = [];
+        clearInterval(heroTimer);
+        document.title = 'Media';
+        scrollTo(0, 0);
+        const h = location.hash || '#/',
+          [, p, a] = h.match(/^#\/([^/]*)\/?(.*)$/) || [],
+          x = (a || '').split('/');
+        const ctx = ['title', 'person'].includes(p) && names[stack[stack.length - 1]];
+        const showBack = !['', 'movies', 'shows', 'service', 'brand'].includes(p) && !ctx;
+        $('#route-back').style.display = showBack ? 'inline-flex' : 'none';
+        document.body.classList.toggle('has-back', showBack);
+        mark();
+        (
+          ({
+            '': home,
+            movies: () => browse('movie'),
+            shows: () => browse('tv'),
+            service: () => servicePage(x[0]),
+            brand: () => brandPage(a),
+            search: () => searchPage(a),
+            title: () => titlePage(x[0], x[1]),
+            person: () => personPage(x[0]),
+            watch: () => watchPage(x[0], x[1], x[2], x[3]),
+          })[p] || home
+        )();
+      }
+      let cur = location.hash || '#/',
+        stack = [],
+        skip = false,
+        pop = false;
+      addEventListener('popstate', () => {
+        pop = true;
+      });
+      $('#route-back').onclick = () => {
+        while (stack.length && stack[stack.length - 1] === cur) stack.pop();
+        const t = stack.pop();
+        skip = true;
+        location.hash = t || '#/';
+      };
+      addEventListener('hashchange', () => {
+        const n = location.hash || '#/';
+        if (!skip && !pop && n !== cur) stack.push(cur);
+        skip = false;
+        pop = false;
+        cur = n;
+        route();
+      });
+      loadProviders();
+      route();
+    </script>
+  </body>
+</html>
