@@ -1,45 +1,135 @@
-// Extra shared settings. Load AFTER settings.js on the settings page, the media app and the video app.
-// Values live in the same vanta_* JSON localStorage keys as everything else.
-(()=>{
-const P='vanta_';
+(() => {
+  const PREFIX = 'vanta_';
 
-// Fallback for settings.js: if it isn't loaded (404, wrong path), provide the same VS API so pages don't crash.
-if(typeof VS==='undefined'){
-  const ACC=[['#ffb02e','#ff6b4a'],['#ff6b4a','#ff3d81'],['#3ddc97','#2bb5d6'],['#4cc3ff','#7c6bff'],['#a78bfa','#ff6fae'],['#8b95ab','#5b6477']];
-  const gv=(k,d)=>{try{const v=localStorage.getItem(P+k);return v===null?d:(JSON.parse(v)??d)}catch{return d}};
-  const rgb=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
-  const onCol=h=>{const[r,g,b]=rgb(h);return(.299*r+.587*g+.114*b)>150?'#111':'#fff'};
-  const hue2=h=>{const[r,g,b]=rgb(h).map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let hh=0,sa=0;if(mx!==mn){const d=mx-mn;sa=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}return`hsl(${Math.round((hh+35)%360)} ${Math.round(Math.max(sa,.5)*100)}% ${Math.round(l*100)}%)`};
-  window.VS={ACC,
-    applyBasic(){const root=document.documentElement,sv=root.style,ai=gv('accent',0);
-      const a=ai==='custom'?[gv('accentC','#ffb02e'),hue2(gv('accentC','#ffb02e'))]:(ACC[ai]||ACC[0]);
-      sv.setProperty('--ac',a[0]);sv.setProperty('--ac2',a[1]);sv.setProperty('--on',onCol(a[0]));
-      sv.setProperty('--card',{compact:'220px',cozy:'270px',large:'340px'}[gv('density','cozy')]||'270px');
-      let t=gv('theme','dark');if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';root.dataset.theme=t;
-      document.body&&document.body.classList.toggle('noanim',!gv('anim',true))},
-    reset(){['theme','accent','accentC','density','anim','autoplay','speed','vol','shmute','region'].forEach(k=>localStorage.removeItem(P+k))}};
-  addEventListener('DOMContentLoaded',()=>VS.applyBasic());
-  addEventListener('storage',()=>VS.applyBasic());
-}
+  if (typeof VS === 'undefined') {
+    const ACC = [
+      ['#ffb02e', '#ff6b4a'],
+      ['#ff6b4a', '#ff3d81'],
+      ['#3ddc97', '#2bb5d6'],
+      ['#4cc3ff', '#7c6bff'],
+      ['#a78bfa', '#ff6fae'],
+      ['#8b95ab', '#5b6477']
+    ];
 
-// Defaults for the extra settings
-const D={radius:'normal',navmode:'hover',ratings:true,hero:true,homecount:18,spoiler:false,navsvc:true,navstudio:true};
-const R={sharp:'6px',normal:'14px',round:'22px'};
-const get=(k,d=D[k])=>{try{const v=localStorage.getItem(P+k);return v===null?d:(JSON.parse(v)??d)}catch{return d}};
+    const read = (k, d) => {
+      try {
+        const v = localStorage.getItem(PREFIX + k);
+        return v === null ? d : (JSON.parse(v) ?? d);
+      } catch {
+        return d;
+      }
+    };
 
-function apply(){
-  const b=document.body;if(!b)return;
-  document.documentElement.style.setProperty('--r',R[get('radius')]||R.normal);
-  // the always-open sidebar only applies on wider screens; phones keep the rail
-  b.classList.toggle('nav-open',get('navmode')==='open'&&innerWidth>800);
-  [['no-ratings',!get('ratings')],['no-hero',!get('hero')],['spoiler',!!get('spoiler')],['hide-svc',!get('navsvc')],['hide-studio',!get('navstudio')]]
-    .forEach(([c,on])=>b.classList.toggle(c,on));
-}
-window.VX={D,get,apply,reset(){Object.keys(D).forEach(k=>localStorage.removeItem(P+k));apply()}};
+    const rgb = hex => {
+      hex = hex.replace('#', '');
+      return [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16));
+    };
 
-apply();                                   // runs now if <body> already exists
-addEventListener('DOMContentLoaded',apply); // and again once the page is ready
-addEventListener('pageshow',apply);         // back/forward cache
-addEventListener('resize',apply);
-addEventListener('storage',apply);          // another tab changed a setting
+    const onCol = hex => {
+      const [r, g, b] = rgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111' : '#fff';
+    };
+
+    const hue2 = hex => {
+      const [r, g, b] = rgb(hex).map(x => x / 255);
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      let h = 0;
+      let s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === r ? (g - b) / d + (g < b ? 6 : 0)
+          : max === g ? (b - r) / d + 2
+          : (r - g) / d + 4;
+        h *= 60;
+      }
+      return `hsl(${Math.round((h + 35) % 360)} ${Math.round(Math.max(s, 0.5) * 100)}% ${Math.round(l * 100)}%)`;
+    };
+
+    window.VS = {
+      ACC,
+      applyBasic() {
+        const root = document.documentElement;
+        const style = root.style;
+        const accentIndex = read('accent', 0);
+        const colors = accentIndex === 'custom'
+          ? [read('accentC', '#ffb02e'), hue2(read('accentC', '#ffb02e'))]
+          : (ACC[accentIndex] || ACC[0]);
+        style.setProperty('--ac', colors[0]);
+        style.setProperty('--ac2', colors[1]);
+        style.setProperty('--on', onCol(colors[0]));
+        style.setProperty('--card', { compact: '220px', cozy: '270px', large: '340px' }[read('density', 'cozy')] || '270px');
+
+        let theme = read('theme', 'dark');
+        if (theme === 'system') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.dataset.theme = theme;
+
+        document.body && document.body.classList.toggle('noanim', !read('anim', true));
+      },
+      reset() {
+        ['theme', 'accent', 'accentC', 'density', 'anim', 'autoplay', 'speed', 'vol', 'shmute', 'region']
+          .forEach(k => localStorage.removeItem(PREFIX + k));
+      }
+    };
+
+    addEventListener('DOMContentLoaded', () => VS.applyBasic());
+    addEventListener('storage', () => VS.applyBasic());
+  }
+
+  const DEFAULTS = {
+    radius: 'normal',
+    navmode: 'hover',
+    ratings: true,
+    hero: true,
+    homecount: 18,
+    spoiler: false,
+    navsvc: true,
+    navstudio: true
+  };
+  const RADIUS = { sharp: '6px', normal: '14px', round: '22px' };
+
+  const get = (k, d = DEFAULTS[k]) => {
+    try {
+      const v = localStorage.getItem(PREFIX + k);
+      return v === null ? d : (JSON.parse(v) ?? d);
+    } catch {
+      return d;
+    }
+  };
+
+  function apply() {
+    const body = document.body;
+    if (!body) return;
+
+    document.documentElement.style.setProperty('--r', RADIUS[get('radius')] || RADIUS.normal);
+    body.classList.toggle('nav-open', get('navmode') === 'open' && innerWidth > 800);
+
+    [
+      ['no-ratings', !get('ratings')],
+      ['no-hero', !get('hero')],
+      ['spoiler', !!get('spoiler')],
+      ['hide-svc', !get('navsvc')],
+      ['hide-studio', !get('navstudio')]
+    ].forEach(([cls, on]) => body.classList.toggle(cls, on));
+  }
+
+  window.VX = {
+    D: DEFAULTS,
+    get,
+    apply,
+    reset() {
+      Object.keys(DEFAULTS).forEach(k => localStorage.removeItem(PREFIX + k));
+      apply();
+    }
+  };
+
+  apply();
+  addEventListener('DOMContentLoaded', apply);
+  addEventListener('pageshow', apply);
+  addEventListener('resize', apply);
+  addEventListener('storage', apply);
 })();
