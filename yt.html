@@ -4,6 +4,7 @@
 <title>Video</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="settings.js" data-format="json"></script>
+<script src="settings-extra.js"></script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--r:14px;--side:224px;--hdr:rgba(12,15,22,.9);--on:#111;color-scheme:dark}
 html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;--hdr:rgba(244,246,250,.92);color-scheme:light}
@@ -100,6 +101,7 @@ body.noanim *:not(.spin){animation:none!important;transition:none!important}
 .fl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .ch{display:flex;gap:14px;align-items:center;padding:12px 0;cursor:pointer}.ch .av{width:80px;height:80px}
 a.btn{text-decoration:none;color:inherit}a.btn.pri{color:var(--on,#111)}
+body.nav-open{--side:224px}body.nav-open nav{width:224px}body.nav-open nav a{justify-content:flex-start;padding:11px 14px;gap:16px}body.nav-open nav a span{display:inline;max-width:150px;opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body class="sb-closed">
 <header>
@@ -170,7 +172,7 @@ function applyPrefs(){const root=document.documentElement,sv=root.style,ai=ls.ge
   sv.setProperty('--ac',a[0]);sv.setProperty('--ac2',a[1]);sv.setProperty('--on',onCol(a[0]));
   sv.setProperty('--card',{compact:'220px',cozy:'270px',large:'340px'}[ls.get('density','cozy')]||'270px');
   let t=ls.get('theme','dark');if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';root.dataset.theme=t;
-  document.body.classList.toggle('noanim',!ls.get('anim',true))}
+  document.body.classList.toggle('noanim',!ls.get('anim',true));window.VX&&VX.apply()}
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>ls.get('theme','dark')==='system'&&applyPrefs());
 function setSb(m='default'){const b=document.body;b.classList.remove('sb-closed','sb-rail','sb-open','peek');b.classList.add('sb-default')}
 $('#menu').onclick=null;
