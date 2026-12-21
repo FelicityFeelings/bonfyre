@@ -258,7 +258,7 @@ function settings() {
     ['← → (music)', 'Seek 5s in a song']
   ];
 
-  const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Corner style, sidebar and the Media and Music settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
+  const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Tab labels, corner style, sidebar and the Media and Music settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
 
   const regions = ['US', 'GB', 'CA', 'AU', 'IN', 'DE', 'FR', 'JP', 'BR'];
 
@@ -266,6 +266,7 @@ function settings() {
   <section class="sc"><h3>Appearance</h3>
    ${row('Theme', 'Dark, light, or match your device. Applies to video, media and music', seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ls.get('theme', 'dark')))}
    ${row('Accent color', 'Buttons, progress bars and highlights', dots)}
+   ${row('Tab labels', 'What the tabs in the top bar show', seg('navtabs', [['both', 'Icon &amp; text'], ['icons', 'Just icon'], ['text', 'Just text']], ls.get('navtabs', 'both')))}
    ${row('Thumbnail, poster &amp; album art size', 'How large videos, posters and album art appear', seg('density', [['compact', 'Small'], ['cozy', 'Medium'], ['large', 'Large']], ls.get('density', 'cozy')))}
    ${row('Corner style', 'Roundness of cards, posters, album art and panels', seg('radius', [['sharp', 'Sharp'], ['normal', 'Normal'], ['round', 'Round']], ls.get('radius', 'normal')))}
    ${row('Sidebar', 'Expand on hover, or keep it open on wide screens', seg('navmode', [['hover', 'Hover to expand'], ['open', 'Always open']], ls.get('navmode', 'hover')))}
