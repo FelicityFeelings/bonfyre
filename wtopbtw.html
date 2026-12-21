@@ -16,9 +16,9 @@ nav{flex:none;height:40px;display:flex;align-items:center;gap:6px;padding:0 16px
 nav a{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:18px;color:var(--mut);text-decoration:none;font-weight:600;font-size:13px;transition:background .2s,color .2s;white-space:nowrap}
 nav a:hover{background:var(--panel);color:var(--tx)}
 nav a.on{background:var(--ac);color:var(--on)}
-nav a.gear{margin-left:auto;width:30px;height:30px;padding:0;justify-content:center;border-radius:50%;flex:none;font-size:16px}
-body.tabs-icons nav a:not(.gear) span{display:none}
-body.tabs-text nav a:not(.gear) i{display:none}
+nav a.gear{margin-left:auto;flex:none}
+body.tabs-icons nav a span{display:none}
+body.tabs-text nav a i{display:none}
 body.noanim *{transition:none!important;animation:none!important}
 #view{flex:1;width:100%;border:0;background:var(--bg)}
 </style></head>
@@ -28,7 +28,7 @@ body.noanim *{transition:none!important;animation:none!important}
   <a id="media" href="#media" title="Media" aria-label="Media"><i class="fa-solid fa-tv"></i><span>Media</span></a>
   <a id="music" href="#music" title="Music" aria-label="Music"><i class="fa-solid fa-compact-disc"></i><span>Music</span></a>
   <a id="games" href="#games" title="Games" aria-label="Games"><i class="fa-solid fa-meteor"></i><span>Games</span></a>
-  <a id="settings" class="gear" href="#settings" title="Settings" aria-label="Settings"><i class="fa-solid fa-gear"></i></a>
+  <a id="settings" class="gear" href="#settings" title="Settings" aria-label="Settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
 </nav>
 <iframe id="view" title="Content" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
 <script>
