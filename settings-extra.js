@@ -81,6 +81,8 @@
   }
 
   const DEFAULTS = {
+    /* Fun tab */
+    navtabs: 'both',
     /* media + shared layout */
     radius: 'normal',
     navmode: 'hover',
@@ -126,6 +128,8 @@
     body.classList.toggle('nav-open', get('navmode') === 'open' && innerWidth > 800);
 
     [
+      ['tabs-icons', get('navtabs') === 'icons'],
+      ['tabs-text', get('navtabs') === 'text'],
       ['no-ratings', !get('ratings')],
       ['no-hero', !get('hero')],
       ['spoiler', !!get('spoiler')],
