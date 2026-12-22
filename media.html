@@ -808,6 +808,88 @@
       }
     </style>
   </head>
+  <script>
+(() => {
+  const css = document.createElement('style');
+  css.textContent = `
+    .dh { overflow: hidden; container-type: size; }
+    .dh iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: max(100cqw, 177.8cqh);
+      height: calc(max(56.25cqw, 100cqh) + 200px); /* pushes YouTube's title and logo out of view */
+      border: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s;
+    }
+    .dh iframe.playing { opacity: 1; }
+  `;
+  document.head.append(css);
+
+  async function addTrailer(banner) {
+    const m = location.hash.match(/^#\/title\/(movie|tv)\/(\d+)/);
+    if (!m) return;
+    let videos;
+    try {
+      const data = await tmdb(`${m[1]}/${m[2]}/videos`, { language: 'en-US' });
+      videos = (data.results || []).filter((v) => v.site === 'YouTube');
+    } catch {
+      return;
+    }
+    const video =
+      videos.find((v) => v.type === 'Trailer' && v.official) ||
+      videos.find((v) => v.type === 'Trailer') ||
+      videos.find((v) => v.type === 'Teaser');
+    if (!video || !banner.isConnected) return;
+
+    const frame = document.createElement('iframe');
+    frame.allow = 'autoplay; encrypted-media';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.tabIndex = -1;
+    frame.title = 'Trailer';
+    frame.src = `https://www.youtube.com/embed/${video.key}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&loop=1&playlist=${video.key}&enablejsapi=1`;
+
+    // Only show the video once it is really playing
+    let timer;
+    const listen = (e) => {
+      if (!frame.isConnected) return stop();
+      if (e.source !== frame.contentWindow) return;
+      try {
+        const msg = JSON.parse(e.data);
+        const state = msg.event === 'onStateChange' ? msg.info : msg.info?.playerState;
+        if (state === 1) {
+          clearInterval(timer);
+          setTimeout(() => frame.classList.add('playing'), 1000);
+        }
+      } catch {}
+    };
+    const stop = () => {
+      clearInterval(timer);
+      removeEventListener('message', listen);
+    };
+    addEventListener('message', listen);
+    frame.onload = () => {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!frame.isConnected) return stop();
+        frame.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', '*');
+      }, 500);
+    };
+    banner.append(frame);
+  }
+
+  new MutationObserver(() => {
+    const banner = document.querySelector('.dh:not([data-trailer])');
+    if (banner) {
+      banner.dataset.trailer = '1';
+      addTrailer(banner);
+    }
+  }).observe(document.getElementById('app'), { childList: true });
+})();
+</script>
   <body>
     <header>
       <form class="sbox" id="sf" autocomplete="off">
