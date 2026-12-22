@@ -419,6 +419,34 @@
         gap: 6px;
         align-items: center;
       }
+      .continue-card {
+        position: relative;
+        flex: 0 0 calc(var(--card, 270px) * 0.6);
+        min-width: 0;
+        cursor: pointer;
+      }
+      .continue-card .po {
+        position: relative;
+      }
+      .continue-card .resume-tag {
+        position: absolute;
+        left: 9px;
+        bottom: 9px;
+        background: var(--ac);
+        color: var(--on, #111);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .continue-card .resume-info {
+        color: var(--mut);
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .continue-card:hover .po img {
+        transform: scale(1.05);
+      }
       .car {
         display: flex;
         gap: 16px;
@@ -877,6 +905,11 @@
         return `<div class="pc" data-o="${k}/${x.id}"><div class="po">${x.poster_path ? `<img loading="lazy" src="${IMG}w342${x.poster_path}" alt="">` : '<div class="empty">No poster</div>'}${ratingText(x) ? `<span class="rb">${ratingText(x)}</span>` : ''}</div><div class="ti">${esc(titleOf(x))}</div><div class="sub">${yearOf(x) || 'TBA'}</div></div>`;
       }
       document.addEventListener('click', (e) => {
+        const resume = e.target.closest('[data-resume]');
+        if (resume) {
+          location.hash = resume.dataset.resume;
+          return;
+        }
         const c = e.target.closest('[data-o]');
         if (c) {
           location.hash = '#/title/' + c.dataset.o;
@@ -1107,12 +1140,55 @@
         if (p === 'service') openSub('#pt', '#pv', true);
         if (p === 'brand') openSub('#ct', '#cat', true);
       };
+      function getContinueWatching() {
+        const items = ls.get('continue', []);
+        return Array.isArray(items) ? items : [];
+      }
+      function saveContinueWatching(item) {
+        const items = getContinueWatching().filter(
+          (x) => !(String(x.id) === String(item.id) && x.kind === item.kind),
+        );
+        items.unshift({
+          ...item,
+          updatedAt: Date.now(),
+        });
+        ls.set('continue', items.slice(0, 20));
+      }
+      function renderContinueWatching() {
+        const section = $('#continue-section');
+        const row = $('#continue-row');
+        if (!section || !row) return;
+        const items = getContinueWatching();
+        if (!items.length) {
+          section.style.display = 'none';
+          return;
+        }
+        section.style.display = '';
+        row.innerHTML = items.map((x) => {
+          const route = x.kind === 'tv'
+            ? `#/watch/tv/${x.id}/${x.season || 1}/${x.episode || 1}`
+            : `#/watch/movie/${x.id}`;
+          const subtitle = x.kind === 'tv'
+            ? `Season ${x.season || 1} · Episode ${x.episode || 1}`
+            : 'Movie';
+          return `<div class="continue-card" data-resume="${esc(route)}">
+            <div class="po">${x.poster_path
+              ? `<img loading="lazy" src="${IMG}w342${x.poster_path}" alt="">`
+              : '<div class="empty">No poster</div>'}
+              <span class="resume-tag">▶ Continue</span>
+            </div>
+            <div class="ti">${esc(x.name || 'Untitled')}</div>
+            <div class="resume-info">${subtitle}</div>
+          </div>`;
+        }).join('');
+      }
       let heroTimer;
       async function home() {
         const carouselSection = (id, t, h) =>
           `<section><div class="sh"><h2>${t}</h2><span><button class="ib" data-sc="${id}:-1" aria-label="Scroll left">‹</button><button class="ib" data-sc="${id}:1" aria-label="Scroll right">›</button><a class="btn" href="${h}">See all</a></span></div><div class="car" id="${id}"><div class="sk" style="height:260px;flex:1"></div></div></section>`;
         $('#app').innerHTML =
-          `<div class="hero" id="hero"><div class="sk" style="height:100%"></div></div>${carouselSection('cm', 'Popular movies', '#/movies')}${carouselSection('cs', 'Popular TV shows', '#/shows')}`;
+          `<div class="hero" id="hero"><div class="sk" style="height:100%"></div></div><section id="continue-section" style="display:none;margin-bottom:24px"><div class="sh"><h2>Continue watching</h2><span><button class="ib" data-sc="continue-row:-1" aria-label="Scroll left">‹</button><button class="ib" data-sc="continue-row:1" aria-label="Scroll right">›</button></span></div><div class="car" id="continue-row"></div></section>${carouselSection('cm', 'Popular movies', '#/movies')}${carouselSection('cs', 'Popular TV shows', '#/shows')}`;
+        renderContinueWatching();
         try {
           const [t, m, s] = await Promise.all([
             tmdb('trending/all/day'),
@@ -1423,6 +1499,14 @@
               episode = e.episodes?.[0]?.episode_number || 1;
           }
 
+          saveContinueWatching({
+            kind,
+            id: String(id),
+            name,
+            poster_path: d.poster_path || null,
+            season: kind === 'tv' ? +season : null,
+            episode: kind === 'tv' ? +episode : null,
+          });
           const savedSource = ls.get('playerSource', 'vidfast');
           let activeSource = PLAYERS.some((x) => x.id === savedSource) ? savedSource : 'vidfast';
           const sourceUrl = () => {
