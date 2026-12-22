@@ -8,137 +8,46 @@
 <script src="settings.js" data-format="json"></script>
 <script src="settings-extra.js"></script>
 <style>
-:root {
-  --bg: #0c0f16;
-  --panel: #141925;
-  --line: #222a3b;
-  --tx: #eef1f7;
-  --mut: #8a94aa;
-  --ac: #ffb02e;
-  --ac2: #ff6b4a;
-  --r: 14px;
-  --on: #111;
-  color-scheme: dark;
-}
-html[data-theme=light] {
-  --bg: #f4f6fa;
-  --panel: #fff;
-  --line: #dde2ec;
-  --tx: #141824;
-  --mut: #5b6478;
-  color-scheme: light;
-}
-html { background: var(--bg); }
-html[data-theme=light] .sc { border: 1px solid var(--line); }
-html[data-theme=light] .btn:not(.pri):not(.on) { border: 1px solid var(--line); }
-
-* { box-sizing: border-box; margin: 0; }
-
-body {
-  background: var(--bg);
-  color: var(--tx);
-  font: 14px/1.45 Sora, system-ui, sans-serif;
-  overflow-x: hidden;
-  padding: 20px;
-}
-
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-
-input, select {
-  font: inherit;
-  color: inherit;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 12px;
-  outline: none;
-}
-input:focus, select:focus, button:focus-visible { outline: 2px solid var(--ac); }
-
-body.noanim * { animation: none !important; transition: none !important; }
-
-.set { max-width: 760px; margin: auto; display: grid; gap: 18px; }
-
-.sc { background: var(--panel); border-radius: var(--r); padding: 6px 20px 10px; }
-.sc h3 { padding: 14px 0 6px; font-size: 15px; }
-
-.sr {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-.sc h3 + .sr { border-top: 0; }
-
-.sub { color: var(--mut); font-size: 12.5px; }
-
-.warn { background: #5a1f1f; color: #ffd9d9; border-radius: var(--r); padding: 12px 16px; }
-
-.seg { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
-.seg button { padding: 6px 12px; border-radius: 8px; color: var(--mut); transition: .2s; }
-.seg button.on { background: var(--ac); color: var(--on, #111); font-weight: 600; }
-
-.dots { display: flex; gap: 10px; }
-.dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; outline-offset: 2px; }
-.dot.on { border-color: var(--tx); }
-.cust { position: relative; background: conic-gradient(#ff4d4d, #ffb02e, #3ddc97, #4cc3ff, #a78bfa, #ff4d4d); }
-.cust input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  padding: 0;
-  border: 0;
-}
-
-.sw { position: relative; display: block; width: 44px; height: 26px; flex: none; }
-.sw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
-.sw i { display: block; width: 44px; height: 26px; border-radius: 13px; background: var(--line); position: relative; transition: .2s; }
-.sw i::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  transition: .2s;
-}
-.sw input:checked + i { background: var(--ac); }
-.sw input:checked + i::after { transform: translateX(18px); }
-.sw input:focus-visible + i { outline: 2px solid var(--ac); }
-
-.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 24px; padding: 6px 0 14px; }
-.keys kbd { background: var(--bg); border-radius: 6px; padding: 1px 8px; font: inherit; font-size: 12px; margin-right: 8px; }
-
-.btn { padding: 9px 18px; border-radius: 22px; background: var(--panel); transition: .2s; display: inline-flex; gap: 8px; align-items: center; }
-.btn:hover { background: var(--line); }
-.btns { display: flex; gap: 8px; flex-wrap: wrap; }
-
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--ac);
-  color: var(--on, #111);
-  padding: 10px 20px;
-  border-radius: 20px;
-  z-index: 99;
-  font-weight: 600;
-}
-
-@media (max-width: 600px) {
-  .sr { flex-direction: column; align-items: flex-start; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-}
+:root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--r:14px;--on:#111;color-scheme:dark}
+html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;color-scheme:light}
+html{background:var(--bg)}
+html[data-theme=light] .sc,html[data-theme=light] .btn:not(.pri):not(.on){border:1px solid var(--line)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 Sora,system-ui,sans-serif;overflow-x:hidden;padding:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;outline:none}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac)}
+body.noanim *{animation:none!important;transition:none!important}
+.set{max-width:760px;margin:auto;display:grid;gap:18px}
+.sc{background:var(--panel);border-radius:var(--r);padding:6px 20px 10px}
+.sc h3{padding:14px 0 6px;font-size:15px}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0;border-top:1px solid var(--line)}
+.sc h3+.sr{border-top:0}
+.sub{color:var(--mut);font-size:12.5px}
+.warn{background:#5a1f1f;color:#ffd9d9;border-radius:var(--r);padding:12px 16px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{padding:6px 12px;border-radius:8px;color:var(--mut);transition:.2s}
+.seg button.on{background:var(--ac);color:var(--on,#111);font-weight:600}
+.dots{display:flex;gap:10px}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid transparent;outline-offset:2px}
+.dot.on{border-color:var(--tx)}
+.cust{position:relative;background:conic-gradient(#ff4d4d,#ffb02e,#3ddc97,#4cc3ff,#a78bfa,#ff4d4d)}
+.cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.sw{position:relative;display:block;width:44px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.sw i{display:block;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:.2s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--ac)}
+.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:2px solid var(--ac)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 24px;padding:6px 0 14px}
+.keys kbd{background:var(--bg);border-radius:6px;padding:1px 8px;font:inherit;font-size:12px;margin-right:8px}
+.btn{padding:9px 18px;border-radius:22px;background:var(--panel);transition:.2s;display:inline-flex;gap:8px;align-items:center}
+.btn:hover{background:var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--on,#111);padding:10px 20px;border-radius:20px;z-index:99;font-weight:600}
+@media (max-width:600px){.sr{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -146,21 +55,14 @@ body.noanim * { animation: none !important; transition: none !important; }
 <script>
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
-
 const ls = {
-  get(k, d) {
-    try { return JSON.parse(localStorage.getItem('vanta_' + k)) ?? d; } catch { return d; }
-  },
-  set(k, v) {
-    localStorage.setItem('vanta_' + k, JSON.stringify(v));
-  }
+  get(k, d) { try { return JSON.parse(localStorage.getItem('vanta_' + k)) ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem('vanta_' + k, JSON.stringify(v)); }
 };
 
 /* Music library data is saved by music.html under these keys (no vanta_ prefix) */
 const MUSIC_KEYS = ['music-favorites', 'music-artists', 'music-albums'];
-const musicList = k => {
-  try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; }
-};
+const musicList = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
 
 function toast(text) {
   const el = document.createElement('div');
@@ -172,12 +74,7 @@ function toast(text) {
 
 const HAS = typeof VS !== 'undefined';
 const ACC = HAS ? VS.ACC : [];
-
-const st = {
-  subs: ls.get('subs', []),
-  liked: ls.get('liked', []),
-  hist: ls.get('hist', [])
-};
+const st = { subs: ls.get('subs', []), liked: ls.get('liked', []), hist: ls.get('hist', []) };
 const save = k => ls.set(k, st[k]);
 
 function applyPrefs() {
@@ -189,10 +86,7 @@ const isBackupKey = k => (k.startsWith('vanta_') && k !== 'vanta_key') || MUSIC_
 
 function exportAll() {
   const out = {};
-  Object.keys(localStorage)
-    .filter(isBackupKey)
-    .forEach(k => { out[k] = localStorage.getItem(k); });
-
+  Object.keys(localStorage).filter(isBackupKey).forEach(k => { out[k] = localStorage.getItem(k); });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
   a.download = 'settings-backup.json';
@@ -221,18 +115,15 @@ function settings() {
   const seg = (key, options, current) =>
     `<div class="seg" data-k="${key}">${options.map(([v, label]) =>
       `<button data-val="${v}" class="${String(v) === String(current) ? 'on' : ''}">${label}</button>`).join('')}</div>`;
-
   const sw = (key, def) =>
     `<label class="sw"><input type="checkbox" data-k="${key}" ${ls.get(key, def) ? 'checked' : ''}><i></i></label>`;
-
   const row = (title, desc, control = '') =>
     `<div class="sr"><div><b>${title}</b>${desc ? `<div class="sub">${desc}</div>` : ''}</div>${control}</div>`;
 
   const accent = ls.get('accent', 0);
   const customColor = ls.get('accentC', '#ffb02e');
-
   const dots = `<div class="dots">${ACC.map((a, i) =>
-    `<button class="dot ${i === ls.get('accent', 0) ? 'on' : ''}" data-a="${i}" style="background:linear-gradient(135deg,${a[0]},${a[1]})" aria-label="Accent color ${i + 1}"></button>`).join('')}<label class="dot cust ${accent === 'custom' ? 'on' : ''}" title="Pick your own color" style="${accent === 'custom' ? 'background:' + customColor : ''}"><input type="color" id="cc" value="${customColor}" aria-label="Pick your own color"></label></div>`;
+    `<button class="dot ${i === accent ? 'on' : ''}" data-a="${i}" style="background:linear-gradient(135deg,${a[0]},${a[1]})" aria-label="Accent color ${i + 1}"></button>`).join('')}<label class="dot cust ${accent === 'custom' ? 'on' : ''}" title="Pick your own color" style="${accent === 'custom' ? 'background:' + customColor : ''}"><input type="color" id="cc" value="${customColor}" aria-label="Pick your own color"></label></div>`;
 
   const clearables = [
     ['Watch history', st.hist.length + ' videos', () => { st.hist = []; save('hist'); }],
@@ -245,17 +136,9 @@ function settings() {
   ];
 
   const shortcuts = [
-    ['Space / K', 'Play or pause'],
-    ['J / L', 'Back or forward 10s'],
-    ['← →', 'Seek 5s'],
-    ['↑ ↓', 'Volume'],
-    ['M', 'Mute'],
-    ['F', 'Fullscreen'],
-    ['T', 'Theater mode'],
-    ['0–9', 'Jump to 0–90%'],
-    ['/', 'Focus search (video and media)'],
-    ['Space (music)', 'Play or pause a song'],
-    ['← → (music)', 'Seek 5s in a song']
+    ['Space / K', 'Play or pause'], ['J / L', 'Back or forward 10s'], ['← →', 'Seek 5s'], ['↑ ↓', 'Volume'],
+    ['M', 'Mute'], ['F', 'Fullscreen'], ['T', 'Theater mode'], ['0–9', 'Jump to 0–90%'],
+    ['/', 'Focus search (video and media)'], ['Space (music)', 'Play or pause a song'], ['← → (music)', 'Seek 5s in a song']
   ];
 
   const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Tab labels, corner style, sidebar and the Media and Music settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
@@ -274,7 +157,8 @@ function settings() {
   </section>
   <section class="sc"><h3>Media</h3>
    ${row('Poster ratings', 'Show the ★ score on posters', sw('ratings', true))}
-   ${row('Featured banner', 'The large rotating banner on the media home page', sw('hero', true))}
+   ${row('Trailer Banners', 'Play a muted trailer in the banner on the media home page', sw('trailers', true))}
+   ${row('Basic Banner', 'The large rotating picture banner on the media home page', sw('hero', false))}
    ${row('Home row length', 'How many titles each home row shows', seg('homecount', [[10, '10'], [18, '18'], [20, '20']], ls.get('homecount', 18)))}
    ${row('Spoiler protection', 'Blur episode thumbnails and descriptions until you hover them', sw('spoiler', false))}
    ${row('Sidebar: Streaming services', 'Show the streaming services list', sw('navsvc', true))}
@@ -318,10 +202,7 @@ function settings() {
   });
 
   $$('.sw input').forEach(input => {
-    input.onchange = () => {
-      ls.set(input.dataset.k, input.checked);
-      applyPrefs();
-    };
+    input.onchange = () => { ls.set(input.dataset.k, input.checked); applyPrefs(); };
   });
 
   $$('.dot[data-a]').forEach(dot => {
@@ -343,11 +224,7 @@ function settings() {
 
   $('#sv').oninput = e => ls.set('vol', +e.target.value);
   $('#mv').oninput = e => ls.set('musicVol', +e.target.value);
-
-  $('#rg').onchange = e => {
-    ls.set('region', e.target.value);
-    toast('Region updated');
-  };
+  $('#rg').onchange = e => { ls.set('region', e.target.value); toast('Region updated'); };
 
   $$('[data-d]').forEach(btn => {
     btn.onclick = () => {
@@ -363,7 +240,6 @@ function settings() {
   $('#ex').onclick = exportAll;
   $('#im').onclick = () => $('#imf').click();
   $('#imf').onchange = e => e.target.files[0] && importAll(e.target.files[0]);
-
   $('#rs').onclick = () => {
     VS.reset();
     window.VX && VX.reset();
