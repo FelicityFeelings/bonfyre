@@ -103,12 +103,19 @@ h4{margin:14px 8px 4px;color:var(--ac);font-size:15px}
 #lyr p{padding:8px 10px;color:var(--mut);cursor:pointer;border-radius:calc(var(--r)*.6);transition:.25s;font-size:var(--lyr)}
 #lyr p.on{color:var(--ac);font-size:calc(var(--lyr) + 4px);font-weight:700}
 #yt{display:none}
+
+/* Apollo tag */
+#apollo{position:fixed;top:14px;right:14px;z-index:10;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 20px var(--shadow);color:var(--tx);font-size:13px;font-weight:700}
+#apollo i{color:var(--ac)}
+@media(max-width:700px){body{padding-top:64px}}
+
 @media(max-width:500px){main{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
+<div id="apollo"><i class="fa-solid fa-compact-disc"></i> Apollo v2</div>
 <main>
   <nav>
     <button data-tab="player"><i class="fas fa-play-circle"></i> Player</button>
