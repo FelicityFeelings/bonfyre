@@ -105,10 +105,19 @@
     musicLyrSize: 'medium',
     musicScroll: true,
     musicGlow: true,
-    musicMini: true
+    musicMini: true,
+    /* chat */
+    chatName: '',
+    chatSize: 'medium',
+    chatTime: true,
+    chatPics: true,
+    chatJoins: true,
+    chatVoiceSend: true,
+    chatLang: 'en-US'
   };
   const RADIUS = { sharp: '6px', normal: '14px', round: '22px' };
   const LYR_SIZE = { small: '13px', medium: '15px', large: '18px' };
+  const CHAT_SIZE = { small: '13px', medium: '15px', large: '18px' };
 
   const get = (k, d = DEFAULTS[k]) => {
     try {
@@ -126,6 +135,7 @@
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty('--r', RADIUS[get('radius')] || RADIUS.normal);
     rootStyle.setProperty('--lyr', LYR_SIZE[get('musicLyrSize')] || LYR_SIZE.medium);
+    rootStyle.setProperty('--chat', CHAT_SIZE[get('chatSize')] || CHAT_SIZE.medium);
     body.classList.toggle('nav-open', get('navmode') === 'open' && innerWidth > 800);
 
     [
@@ -137,7 +147,9 @@
       ['hide-svc', !get('navsvc')],
       ['hide-studio', !get('navstudio')],
       ['music-noglow', !get('musicGlow')],
-      ['music-nomini', !get('musicMini')]
+      ['music-nomini', !get('musicMini')],
+      ['chat-notime', !get('chatTime')],
+      ['chat-nopics', !get('chatPics')]
     ].forEach(([cls, on]) => body.classList.toggle(cls, on));
   }
 
