@@ -29,12 +29,13 @@ body.noanim *{transition:none!important;animation:none!important}
   <a id="media" href="#media" title="Media" aria-label="Media"><i class="fa-solid fa-tv"></i><span>Media</span></a>
   <a id="music" href="#music" title="Music" aria-label="Music"><i class="fa-solid fa-compact-disc"></i><span>Music</span></a>
   <a id="fun" href="#fun" title="Fun" aria-label="Fun"><i class="fa-solid fa-meteor"></i><span>Fun</span></a>
+  <a id="chat" href="#chat" title="Chat" aria-label="Chat"><i class="fas fa-comment-alt"></i><span>Chat</span></a>
   <a id="settings" class="gear" href="#settings" title="Settings" aria-label="Settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
 </nav>
 <iframe id="view" title="Content" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
 <script>
-var PAGES={yt:'yt.html',media:'media.html',music:'music.html',fun:'bonfyre.html',settings:'settings.html'};
-var TITLES={yt:'Youtube',media:'Media',music:'Music',fun:'fun',settings:'Settings'};
+var PAGES={yt:'yt.html',media:'media.html',music:'music.html',fun:'bonfyre.html',chat:'/chat',settings:'settings.html'};
+var TITLES={yt:'Youtube',media:'Media',music:'Music',fun:'fun',chat:'Chat',settings:'Settings'};
 function show(){
   var k=location.hash.slice(1);if(!PAGES[k])k='yt';
   var f=document.getElementById('view');
