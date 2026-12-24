@@ -498,6 +498,12 @@ aside button.on{color:var(--tx);background:var(--bg)}
 .pbar .ctl{margin:0;gap:8px}.pbar .ctl button{width:36px;height:36px}
 .pbar .seek{margin:6px 0}
 #mini{display:none!important}
+.pbar .ctl .play{display:grid;place-items:center;padding:0;width:42px;height:42px;font-size:15px;line-height:1}
+.play .fa-play{transform:translateX(1px)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.icons button{font-size:28px;padding:8px;border:0;border-radius:8px;background:var(--bg)}
+#plOut .cover{width:140px;cursor:pointer}
+#sleep{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .list,#lyr{max-height:none;overflow:visible}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:8px 0 20px}
 .card{background:var(--bg);border:0;border-radius:var(--r);padding:12px;text-align:left;min-width:0}
@@ -520,7 +526,7 @@ side.append($('#apollo'), $('main nav'), $('.bottom button'));
 side.lastChild.className = 'lib';
 side.insertAdjacentHTML('beforeend', '<div class="side-h"><b>Playlists</b><button class="icon" id="newPl" aria-label="New playlist"><i class="fas fa-plus"></i></button></div><div id="side"></div>');
 $('.bottom').remove();
-side.querySelector('#apollo').innerHTML = '<i class="fa-solid fa-compact-disc"></i> Apollo v3 <i class="fas fa-caret-down"></i><div class="vm"><a href="/v2.html">Apollo v2</a><a href="/v1.html">Apollo v1.html</a></div>';
+side.querySelector('#apollo').innerHTML = '<i class="fa-solid fa-compact-disc"></i> Apollo v3 <i class="fas fa-caret-down"></i><div class="vm"><a href="/v2.html">Apollo v2</a><a href="/v1.html">Apollo v1</a></div>';
 side.querySelector('#apollo').tabIndex = 0;
 const home = side.querySelector('button[data-tab="player"]');
 home.innerHTML = '<i class="fas fa-house"></i> Home';
@@ -540,7 +546,8 @@ const save = () => { store.set('music-playlists', lists); paint(); };
 const reg = fn => fns.push(fn) - 1;
 const btn = (icon, title, fn) => `<button class="add" title="${title}" aria-label="${title}" data-f="${reg(fn)}"><i class="fas fa-${icon}"></i></button>`;
 const count = p => `${p.songs.length} song${p.songs.length === 1 ? '' : 's'}`;
-const cover = s => s ? `<img class="cover" src="${esc(s.artworkUrl100.replace('100x100', '300x300'))}" alt="">` : '<span class="cover"><i class="fas fa-music"></i></span>';
+const pic = p => p.icon || p.songs[0]?.artworkUrl100;
+const cover = src => src ? `<img class="cover" src="${esc(src.replace('100x100', '300x300'))}" alt="">` : '<span class="cover"><i class="fas fa-music"></i></span>';
 const card = (art, t, s, fn) => `<button class="card" data-f="${reg(fn)}">${art}<b>${esc(t)}</b><small>${esc(s)}</small></button>`;
 const open = id => { openId = id; showTab('pl'); };
 
@@ -565,19 +572,50 @@ function pick(song) {
     }).join('') + item('Cancel', () => dlg.close());
   dlg.showModal();
 }
+function playNext(s) {
+  if (!cur) return play([s], 0);
+  queue = [...queue];
+  queue.splice(qi + 1, 0, s);
+  note('Up next: ' + s.trackName);
+}
+function editIcon(p) {
+  const set = v => { v ? p.icon = v : delete p.icon; dlg.close(); save(); };
+  const emo = e => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#222a3b"/><text x="50" y="54" font-size="56" text-anchor="middle" dominant-baseline="middle">${e}</text></svg>`);
+  dlg.onclose = null;
+  dlg.innerHTML = '<h3>Playlist icon</h3><div class="icons">' +
+    ['🎵','🔥','❤️','⭐','🌙','🎮','🚗','💪','🌊','⚡','🎧','😎'].map(e => `<button data-f="${reg(() => set(emo(e)))}">${e}</button>`).join('') +
+    `</div><p class="mute">Or upload your own picture:</p><input type="file" id="up" accept="image/*"><div class="acts" style="margin-top:12px"><button class="btn ghost" data-f="${reg(() => set())}">Use song art</button><button class="btn ghost" data-f="${reg(() => dlg.close())}">Cancel</button></div>`;
+  $('#up').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas'), m = Math.min(img.width, img.height);
+      c.width = c.height = 240;
+      c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240);
+      URL.revokeObjectURL(url);
+      set(c.toDataURL('image/jpeg', .8));
+    };
+    img.src = url;
+  };
+  dlg.showModal();
+}
 function renderList() {
   const p = lists.find(x => x.id === openId);
   if (!p) return showTab('player');
   const songs = [...p.songs];
   const big = (t, fn) => `<button class="btn ghost" data-f="${reg(fn)}">${t}</button>`;
-  $('#plOut').innerHTML = `<h2>${esc(p.name)}</h2><p class="mute">${count(p)}</p><div class="acts">` +
+  $('#plOut').innerHTML = `<div title="Change icon" data-f="${reg(() => editIcon(p))}">${cover(pic(p))}</div><h2>${esc(p.name)}</h2><p class="mute">${count(p)}</p><div class="acts">` +
     big('Play all', () => songs.length && play(songs, 0)) +
+    big('Shuffle play', () => songs.length && play([...songs].sort(() => Math.random() - .5), 0)) +
+    big('Change icon', () => editIcon(p)) +
     big('Rename', () => ask(p.name, n => { p.name = n; save(); })) +
     big('Delete', b => {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Press again to delete'; return; }
       lists = lists.filter(x => x !== p); save();
     }) + '</div>' +
     (songs.map((s, i) => row(s.artworkUrl60, s.trackName, s.artistName, () => play(songs, i)).slice(0, -6) +
+      btn('forward', 'Play next', () => playNext(s)) +
       (i ? btn('arrow-up', 'Move up', () => { [p.songs[i - 1], p.songs[i]] = [p.songs[i], p.songs[i - 1]]; save(); }) : '') +
       btn('trash', 'Remove', () => { p.songs.splice(i, 1); save(); }) + '</div>').join('') ||
       '<p class="msg">This playlist is empty. Search for a song and press + to add it.</p>');
@@ -585,12 +623,12 @@ function renderList() {
 function renderHome() {
   const h = new Date().getHours(), l = [...recent];
   $('#home').innerHTML = `<h2>${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}</h2><h4>Your playlists</h4><div class="grid">` +
-    lists.map(p => card(cover(p.songs[0]), p.name, count(p), () => open(p.id))).join('') +
+    lists.map(p => card(cover(pic(p)), p.name, count(p), () => open(p.id))).join('') +
     card('<span class="cover"><i class="fas fa-plus"></i></span>', 'New playlist', 'Start a mix', () => create()) + '</div>' +
-    (l.length ? '<h4>Recently played</h4><div class="grid">' + l.map((s, i) => card(cover(s), s.trackName, s.artistName, () => play(l, i))).join('') + '</div>' : '');
+    (l.length ? '<h4>Recently played</h4><div class="grid">' + l.map((s, i) => card(cover(s.artworkUrl100), s.trackName, s.artistName, () => play(l, i))).join('') + '</div>' : '');
 }
 function paint() {
-  $('#side').innerHTML = lists.map(p => row(p.songs[0]?.artworkUrl60, p.name, count(p), () => open(p.id))).join('') || '<p class="empty">Press + to make one.</p>';
+  $('#side').innerHTML = lists.map(p => row(pic(p), p.name, count(p), () => open(p.id))).join('') || '<p class="empty">Press + to make one.</p>';
   if (tab === 'player') renderHome();
   if (tab === 'pl') renderList();
 }
@@ -607,7 +645,7 @@ function songOf(r) {
 const addPlus = () => $$('#out .row:not([data-p]), #favOut .row:not([data-p])').forEach(r => {
   r.dataset.p = 1;
   const s = songOf(r);
-  if (s) r.insertAdjacentHTML('beforeend', btn('plus', 'Add to playlist', () => pick(s)));
+  if (s) r.insertAdjacentHTML('beforeend', btn('forward', 'Play next', () => playNext(s)) + btn('plus', 'Add to playlist', () => pick(s)));
 });
 /* rows restored by the Back button have stale + buttons that still work, so they are skipped */
 [$('#out'), $('#favOut')].forEach(n => new MutationObserver(addPlus).observe(n, { childList: true }));
@@ -631,6 +669,20 @@ const paintRep = () => {
 $('#rep').onclick = () => { setPref('musicRepeat', { off: 'all', all: 'one', one: 'off' }[pref('musicRepeat', 'off')] || 'off'); paintRep(); };
 $('#newPl').onclick = () => create();
 $('#addCur').onclick = () => cur && pick(cur);
+side.insertAdjacentHTML('beforeend', '<select id="sleep" aria-label="Sleep timer"><option value="0">Sleep timer off</option><option value="15">Stop in 15 min</option><option value="30">Stop in 30 min</option><option value="60">Stop in 60 min</option></select>');
+let sleeper;
+$('#sleep').onchange = e => {
+  clearTimeout(sleeper);
+  const min = +e.target.value;
+  if (min) sleeper = setTimeout(() => { yt?.pauseVideo?.(); e.target.value = 0; }, min * 60000);
+};
+document.addEventListener('keydown', e => {
+  if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'n') next();
+  if (k === 'p' && cur) prev();
+  if (k === 'm' && yt?.isMuted) yt.isMuted() ? yt.unMute() : yt.mute();
+});
 paintRep(); addPlus(); showTab(tab);
 store.get('music-recent').then(f => { recent = f; paint(); });
 store.get('music-playlists').then(f => { lists = f; paint(); });
