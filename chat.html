@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.scaledrone.com/scaledrone.min.js"></script>
+<script src="settings.js" data-format="json"></script>
+<script src="settings-extra.js"></script>
+<script>try { VS.applyBasic(); } catch (e) {}</script>
+<style>
+:root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--on:#111;--r:14px;--chat:15px;--shadow:#0008;color-scheme:dark}
+html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;--shadow:#1a233a26;color-scheme:light}
+html{background:var(--bg)}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:15px/1.4 'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100dvh;display:grid;place-items:center;padding:20px}
+button,input{font:inherit;color:inherit}
+button,.pick{cursor:pointer}
+:focus-visible,.pick:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+body.noanim *{animation:none!important;transition:none!important}
+#join,#chat{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
+#join{max-width:460px;display:grid;gap:12px;padding:24px}
+h1{font-size:32px}
+input,.pick{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r)*.7);outline:0;min-width:0}
+input:focus{border-color:var(--ac)}
+.pick{text-align:center;color:var(--mut)}
+.pick input{position:absolute;opacity:0;width:1px}
+button{padding:10px 16px;border-radius:calc(var(--r)*.7);border:1px solid var(--ac);background:none;color:var(--ac);font-weight:700}
+button.main,button.on{background:var(--ac);color:var(--on)}
+button:disabled{opacity:.5;cursor:default}
+#chat{max-width:720px;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+header{padding:16px 20px;border-bottom:1px solid var(--line)}
+header h2{font-size:21px;overflow-wrap:anywhere}
+#status,small{color:var(--mut);font-size:13px}
+#messages{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;align-items:flex-end;max-width:82%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.pic{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:var(--bg);color:var(--ac);font-weight:700}
+.bubble{background:var(--bg);padding:10px 14px;border-radius:var(--r);overflow-wrap:anywhere;min-width:0;font-size:var(--chat)}
+.me .bubble{background:var(--ac);color:var(--on)}
+.bubble small{display:block}
+.me small{color:inherit;opacity:.7}
+.bubble a{color:inherit}
+body.chat-notime .time,body.chat-nopics .pic{display:none}
+#send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#text{flex:1}
+#toast{position:fixed;top:14px;left:50%;translate:-50%;width:max-content;max-width:90vw;background:var(--ac);color:var(--on);padding:10px 18px;border-radius:99px;font-weight:700}
+@media(max-width:500px){body{padding:8px}#send{gap:6px}#send button{padding:10px}}
+</style>
+</head>
+<body>
+
+<form id="join">
+  <h1>Nova Chat</h1>
+  <input id="code" placeholder="Room code" aria-label="Room code" required>
+  <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
+  <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
+  <button class="main">Join room</button>
+</form>
+
+<main id="chat" hidden>
+  <header><h2 id="title"></h2><div id="status">Connecting…</div></header>
+  <div id="messages" aria-live="polite"></div>
+  <form id="send">
+    <input id="text" placeholder="Message" aria-label="Message" maxlength="1000" autocomplete="off">
+    <button type="button" id="mic">Speak</button>
+    <button class="main" id="go" disabled>Send</button>
+  </form>
+</main>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+const IDS = ['OHUFaacVGP0geNkq', 'jDPttXGNJn5tW30S3K7U30egGULppuAe'];
+const $ = id => document.getElementById(id);
+let drone, name, room, pic = '', timer;
+
+/* settings.js calls this when settings change in another tab */
+function applyPrefs() {
+  try { VS.applyBasic(); } catch (e) {}
+  window.VX && VX.apply();
+}
+applyPrefs();
+const pref = (k, d) => window.VX ? VX.get(k) : d;
+$('name').value = pref('chatName', '');
+
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').hidden = true, 3000);
+}
+
+function setOnline(on) {
+  $('status').textContent = on ? `Connected as ${name}` : 'Offline. Refresh to reconnect.';
+  $('go').disabled = !on;
+}
+
+// Shrink photos so they fit inside a message
+$('file').onchange = async e => {
+  if (!e.target.files[0]) return;
+  try {
+    const img = await createImageBitmap(e.target.files[0]);
+    const c = document.createElement('canvas');
+    c.width = c.height = 72;
+    const s = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 72, 72);
+    pic = c.toDataURL('image/jpeg', .7);
+    $('picLabel').textContent = 'Photo added';
+  } catch { toast('That image could not be opened. Try a JPG or PNG.'); }
+};
+
+$('join').onsubmit = e => {
+  e.preventDefault();
+  name = $('name').value.trim();
+  const code = $('code').value.trim();
+  if (!name || !code) return toast('Enter a room code and a name.');
+  room = 'observable-' + code;
+  $('title').textContent = code;
+  $('join').hidden = true;
+  $('chat').hidden = false;
+  connect(0);
+};
+
+// Tries the first channel ID, then the backup
+function connect(i) {
+  let opened = false, failed = false;
+  const fail = () => {
+    if (failed) return;
+    failed = true;
+    drone.close();
+    if (!opened && i + 1 < IDS.length) connect(i + 1);
+    else setOnline(false);
+  };
+
+  drone = new ScaleDrone(IDS[i]);
+  drone.on('open', err => {
+    if (err) return fail();
+    const sub = drone.subscribe(room);
+    sub.on('open', err => {
+      if (err) return fail();
+      opened = true;
+      setOnline(true);
+      publish({ type: 'join' });
+    });
+    sub.on('data', (data, member) => {
+      const mine = member?.id === drone.clientId;
+      if (data?.type === 'join' && !mine && pref('chatJoins', true)) toast(`${data.name} joined`);
+      if (data?.text) show(data, mine);
+    });
+  });
+  drone.on('error', fail);
+  drone.on('close', fail);
+}
+
+const publish = extra => drone.publish({ room, message: { name, ...extra } });
+
+$('send').onsubmit = e => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text || $('go').disabled) return;
+  publish({ text, profilePic: pic });
+  $('text').value = '';
+};
+
+function el(tag, cls, text = '') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
+}
+
+// Text is added safely, so nobody can inject code into your chat
+function show({ name: who = '?', text, profilePic }, mine) {
+  const row = el('div', mine ? 'msg me' : 'msg');
+  let face = el('div', 'pic', String(who)[0].toUpperCase());
+  if (String(profilePic).startsWith('data:image/')) {
+    face = el('img', 'pic');
+    face.src = profilePic;
+    face.alt = '';
+  }
+  const bubble = el('div', 'bubble');
+  const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const meta = el('small', '', String(who));
+  meta.append(el('span', 'time', `, ${time}`));
+  const body = el('div', '');
+  String(text).split(/(https?:\/\/\S+)/).forEach((part, i) => {
+    if (i % 2 === 0) return body.append(part);
+    const a = el('a', '', part);
+    a.href = part;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    body.append(a);
+  });
+  bubble.append(meta, body);
+  row.append(face, bubble);
+  $('messages').append(row);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+
+// Voice input
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Speech) $('mic').hidden = true;
+else {
+  const rec = new Speech();
+  let listening = false;
+  const set = on => {
+    listening = on;
+    $('mic').classList.toggle('on', on);
+    $('mic').textContent = on ? 'Stop' : 'Speak';
+  };
+  rec.onstart = () => set(true);
+  rec.onend = () => set(false);
+  rec.onerror = () => toast('Voice input failed. Check microphone access.');
+  rec.onresult = e => {
+    $('text').value = e.results[0][0].transcript;
+    if (pref('chatVoiceSend', true)) $('send').requestSubmit();
+  };
+  $('mic').onclick = () => {
+    if (listening) return rec.stop();
+    rec.lang = pref('chatLang', 'en-US');
+    rec.start();
+  };
+}
+</script>
+</body>
+</html>
