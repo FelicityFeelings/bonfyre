@@ -141,13 +141,14 @@ function settings() {
     ['/', 'Focus search (video and media)'], ['Space (music)', 'Play or pause a song'], ['← → (music)', 'Seek 5s in a song']
   ];
 
-  const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Tab labels, corner style, sidebar and the Media and Music settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
+  const warning = window.VX ? '' : '<div class="warn"><b>settings-extra.js did not load.</b><br>Tab labels, corner style, sidebar and the Media, Music and Chat settings will not work until it does. Make sure <code>settings-extra.js</code> is in the same folder as this page, spelled exactly like that, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
 
   const regions = ['US', 'GB', 'CA', 'AU', 'IN', 'DE', 'FR', 'JP', 'BR'];
+  const langs = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['es-ES', 'Spanish'], ['fr-FR', 'French'], ['de-DE', 'German']];
 
   $('#app').innerHTML = `<div class="set"><h2>Settings</h2>${warning}
   <section class="sc"><h3>Appearance</h3>
-   ${row('Theme', 'Dark, light, or match your device. Applies to video, media and music', seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ls.get('theme', 'dark')))}
+   ${row('Theme', 'Dark, light, or match your device. Applies to video, media, music and chat', seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ls.get('theme', 'dark')))}
    ${row('Accent color', 'Buttons, progress bars and highlights', dots)}
    ${row('Tab labels', 'What the tabs in the top bar show', seg('navtabs', [['both', 'Icon &amp; text'], ['icons', 'Just icon'], ['text', 'Just text']], ls.get('navtabs', 'both')))}
    ${row('Thumbnail, poster &amp; album art size', 'How large videos, posters and album art appear', seg('density', [['compact', 'Small'], ['cozy', 'Medium'], ['large', 'Large']], ls.get('density', 'cozy')))}
@@ -176,6 +177,14 @@ function settings() {
    ${row('Auto-scroll lyrics', 'Follow the current line while a song plays', sw('musicScroll', true))}
    ${row('Album art glow', 'Blurred cover art behind the player', sw('musicGlow', true))}
    ${row('Mini player', 'Show the now-playing bar on the other music tabs', sw('musicMini', true))}</section>
+  <section class="sc"><h3>Chat</h3>
+   ${row('Display name', 'Filled in for you when you join a room', '<input id="cn" maxlength="24" placeholder="Your name" aria-label="Display name">')}
+   ${row('Message size', 'Text size of chat messages', seg('chatSize', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], ls.get('chatSize', 'medium')))}
+   ${row('Timestamps', 'Show the time on each message', sw('chatTime', true))}
+   ${row('Profile pictures', 'Show pictures next to messages', sw('chatPics', true))}
+   ${row('Join notices', 'Say when someone joins the room', sw('chatJoins', true))}
+   ${row('Send voice messages right away', 'Turn off to check the text before sending', sw('chatVoiceSend', true))}
+   ${row('Voice language', 'Language used by the Speak button', `<select id="cl" aria-label="Voice language">${langs.map(([v, t]) => `<option value="${v}" ${v === ls.get('chatLang', 'en-US') ? 'selected' : ''}>${t}</option>`).join('')}</select>`)}</section>
   <section class="sc"><h3>Video playback</h3>
    ${row('Autoplay', 'Start videos as soon as the page opens', sw('autoplay', true))}
    ${row('Default speed', '', seg('speed', [[0.75, '0.75x'], [1, '1x'], [1.25, '1.25x'], [1.5, '1.5x'], [2, '2x']], ls.get('speed', 1)))}
@@ -222,6 +231,9 @@ function settings() {
     applyPrefs();
   };
 
+  $('#cn').value = ls.get('chatName', '');
+  $('#cn').oninput = e => ls.set('chatName', e.target.value);
+  $('#cl').onchange = e => ls.set('chatLang', e.target.value);
   $('#sv').oninput = e => ls.set('vol', +e.target.value);
   $('#mv').oninput = e => ls.set('musicVol', +e.target.value);
   $('#rg').onchange = e => { ls.set('region', e.target.value); toast('Region updated'); };
