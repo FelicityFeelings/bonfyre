@@ -3,7 +3,7 @@
   const KEY = 'vanta_cloak';
   const g = id => `https://img.icons8.com/?size=100&id=${id}&format=png&color=000000`;
   const fav = host => `https://www.google.com/s2/favicons?domain=${host}&sz=64`;
- 
+
   // [button name, tab title, icon, address it matches]
   const PRESETS = [
     ['Classroom', 'Home', g('31057'), 'classroom.google.com'],
@@ -17,10 +17,10 @@
     ['IXL', 'IXL', fav('ixl.com'), 'ixl.com'],
     ['i-Ready', 'Math To Do, i-Ready', 'https://assets.clever.com/resource-icons/apps/5148b6242e35482071000011/icon_964188f.png', 'i-ready.com']
   ];
- 
+
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   let realTitle = null, realIcons = [], link = null;
- 
+
   function apply() {
     const c = get();
     if (!c) {
@@ -51,10 +51,10 @@
     if (link.getAttribute('href') !== c.icon) link.href = c.icon;
     if (!link.isConnected) document.head.append(link);
   }
- 
-  function set(title, icon) { localStorage.setItem(KEY, JSON.stringify({ title, icon })); apply(); }
+
+  function set(title, icon) { title = title.replace(/\s+/g, ' ').trim(); localStorage.setItem(KEY, JSON.stringify({ title, icon })); apply(); }
   function off() { localStorage.removeItem(KEY); apply(); }
- 
+
   async function fromLink(text) {
     const url = new URL(/^https?:\/\//i.test(text) ? text : 'https://' + text);
     if (!url.hostname.includes('.')) throw new Error('bad link');
@@ -68,7 +68,7 @@
     } catch { /* lookup unavailable: keep the site address as the name */ }
     set(title, fav(url.hostname));
   }
- 
+
   // Draws the controls on the Settings page
   function ui(box) {
     box.innerHTML = `<div style="display:grid;gap:10px;padding:0 0 14px">
@@ -94,14 +94,14 @@
       catch { q('#tcs').textContent = 'That link doesn’t look right. Try something like wikipedia.org'; }
     };
     q('#tcgo').onclick = go;
-    q('#tcl').onkeydown = e => e.key === 'Enter' && go();
+    q('#tcl').onkeydown = e => { if (e.key === 'Enter') go(); };
     q('#tcn').onchange = e => { const c = get(); if (c && e.target.value.trim()) set(e.target.value.trim(), c.icon); show(); };
     q('#tcoff').onclick = () => { off(); show(); };
     show();
   }
- 
+
   window.TabCloak = { set, off, fromLink, ui };
- 
+
   const start = () => {
     apply();
     new MutationObserver(apply).observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
@@ -110,4 +110,3 @@
   else start();
   addEventListener('storage', e => { if (e.key === KEY || e.key === null) apply(); });
 })();
- 
