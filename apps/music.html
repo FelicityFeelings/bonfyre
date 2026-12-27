@@ -6,8 +6,8 @@
 <title>Music Player</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="settings.js" data-format="json"></script>
-<script src="settings-extra.js"></script>
+<script src="../settings.js" data-format="json"></script>
+<script src="../settings-extra.js"></script>
 <script>try { VS.applyBasic(); } catch (e) {}</script>
 <style>
 /* Same design tokens as the rest of the site. settings.js / settings-extra.js override these at runtime. */
@@ -155,7 +155,7 @@ h4{margin:14px 8px 4px;color:var(--ac);font-size:15px}
   </div>
 </main>
 <div id="yt"></div>
-<script src="api.js"></script>
+<script src="../api.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -526,7 +526,7 @@ side.append($('#apollo'), $('main nav'), $('.bottom button'));
 side.lastChild.className = 'lib';
 side.insertAdjacentHTML('beforeend', '<div class="side-h"><b>Playlists</b><button class="icon" id="newPl" aria-label="New playlist"><i class="fas fa-plus"></i></button></div><div id="side"></div>');
 $('.bottom').remove();
-side.querySelector('#apollo').innerHTML = '<i class="fa-solid fa-compact-disc"></i> Apollo v3 <i class="fas fa-caret-down"></i><div class="vm"><a href="/v2.html">Apollo v2</a><a href="/v1.html">Apollo v1</a></div>';
+side.querySelector('#apollo').innerHTML = '<i class="fa-solid fa-compact-disc"></i> Apollo v3 <i class="fas fa-caret-down"></i><div class="vm"><a href="/apollo/v2.html">Apollo v2</a><a href="/apollo/v1.html">Apollo v1</a></div>';
 side.querySelector('#apollo').tabIndex = 0;
 const home = side.querySelector('button[data-tab="player"]');
 home.innerHTML = '<i class="fas fa-house"></i> Home';

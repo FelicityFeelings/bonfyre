@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="settings.js" data-format="json"></script>
-<script src="settings-extra.js"></script>
+<script src="../settings.js" data-format="json"></script>
+<script src="../settings-extra.js"></script>
 <style>
 :root {
   --bg:#0c0f16;
@@ -983,7 +983,7 @@ body.nav-open nav a span {
 <nav id="nav"></nav><div class="scrim" id="scrim"></div>
 <button class="btn" id="route-back" type="button">← Back</button><main id="app"></main>
 <div class="drawer" id="drawer"></div>
-<script src="api.js"></script>
+<script src="../api.js"></script>
 <script>
 const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
 (()=>{try{if(!localStorage.getItem('vanta_migrated')){Object.keys(localStorage).filter(k=>k.startsWith('reel_')).forEach(k=>{const n='vanta_'+k.slice(5);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k))});localStorage.setItem('vanta_migrated','1')}}catch{}})();
