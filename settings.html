@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="settings.js" data-format="json"></script>
 <script src="settings-extra.js"></script>
+<script src="tab-cloak.js"></script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--r:14px;--on:#111;color-scheme:dark}
 html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;color-scheme:light}
@@ -147,7 +148,7 @@ function settings() {
   const langs = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['es-ES', 'Spanish'], ['fr-FR', 'French'], ['de-DE', 'German']];
 
   $('#app').innerHTML = `<div class="set"><h2>Settings</h2>${warning}
-  <section class="sc"><h3>Appearance</h3>
+  <section class="sc"><h3>General</h3>
    ${row('Theme', 'Dark, light, or match your device. Applies to video, media, music and chat', seg('theme', [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']], ls.get('theme', 'dark')))}
    ${row('Accent color', 'Buttons, progress bars and highlights', dots)}
    ${row('Tab labels', 'What the tabs in the top bar show', seg('navtabs', [['both', 'Icon &amp; text'], ['icons', 'Just icon'], ['text', 'Just text']], ls.get('navtabs', 'both')))}
@@ -155,6 +156,8 @@ function settings() {
    ${row('Corner style', 'Roundness of cards, posters, album art and panels', seg('radius', [['sharp', 'Sharp'], ['normal', 'Normal'], ['round', 'Round']], ls.get('radius', 'normal')))}
    ${row('Sidebar', 'Expand on hover, or keep it open on wide screens', seg('navmode', [['hover', 'Hover to expand'], ['open', 'Always open']], ls.get('navmode', 'hover')))}
    ${row('Animations', 'Turn off for a calmer, faster feel', sw('anim', true))}
+   ${row('Tab Cloaking', 'Change this browser tab’s name and icon. Pick a preset or paste a link')}
+   <div id="cloak"></div>
   </section>
   <section class="sc"><h3>Media</h3>
    ${row('Poster ratings', 'Show the ★ score on posters', sw('ratings', true))}
@@ -198,6 +201,10 @@ function settings() {
    ${row('Backup', 'Save or restore your settings, history, likes, subscriptions and music library (the API key is not included)', `<div class="btns"><button class="btn" id="ex">Export</button><button class="btn" id="im">Import</button><input type="file" id="imf" accept="application/json,.json" hidden></div>`)}
    ${row('Reset settings', 'Puts every setting above back to its default', '<button class="btn" id="rs">Reset</button>')}</section>
   <section class="sc"><h3>Keyboard shortcuts</h3><div class="keys">${shortcuts.map(k => `<div><kbd>${k[0]}</kbd>${k[1]}</div>`).join('')}</div></section></div>`;
+
+  window.TabCloak
+    ? TabCloak.ui($('#cloak'))
+    : $('#cloak').innerHTML = '<div class="warn">tab-cloak.js did not load. Put it in the same folder as this page.</div>';
 
   $$('.seg').forEach(group => {
     group.onclick = e => {
@@ -255,6 +262,7 @@ function settings() {
   $('#rs').onclick = () => {
     VS.reset();
     window.VX && VX.reset();
+    window.TabCloak && TabCloak.off();
     applyPrefs();
     toast('Settings reset');
     settings();
