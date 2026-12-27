@@ -690,11 +690,9 @@
       document.getElementById('artistName').textContent = song.artistName;
       updateFavoriteButton();
 
-      // Set body background ambient
       bodyAmbient.style.backgroundImage = `url(${imgUrl})`;
       bodyAmbient.classList.add('active');
 
-      // Show loading
       container.innerHTML = '<p class="loading" style="color: #8a5cf6; font-size: 16px;">Loading...</p>';
       
       const videoId = await searchYouTube(song.trackName, song.artistName);
@@ -703,7 +701,6 @@
         player.playVideo();
       }
 
-      // Create ambient glow and display album art
       const glowDiv = document.createElement('div');
       glowDiv.className = 'ambient-glow';
       
