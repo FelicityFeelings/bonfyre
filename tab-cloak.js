@@ -94,7 +94,8 @@
       catch { q('#tcs').textContent = 'That link doesn’t look right. Try something like wikipedia.org'; }
     };
     q('#tcgo').onclick = go;
-    q('#tcl').onkeydown = e => { if (e.key === 'Enter') go(); };
+    q('#tcl').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); };
+    q('#tcn').onkeydown = e => e.stopPropagation();
     q('#tcn').onchange = e => { const c = get(); if (c && e.target.value.trim()) set(e.target.value.trim(), c.icon); show(); };
     q('#tcoff').onclick = () => { off(); show(); };
     show();
