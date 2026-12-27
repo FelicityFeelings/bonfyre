@@ -10,7 +10,6 @@
 <script src="../settings-extra.js"></script>
 <script>try { VS.applyBasic(); } catch (e) {}</script>
 <style>
-/* Same design tokens as the rest of the site. settings.js / settings-extra.js override these at runtime. */
 :root{
   --bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;
   --ac:#ffb02e;--ac2:#ff6b4a;--on:#111;
@@ -46,7 +45,6 @@ nav button.on{color:var(--ac);border-color:var(--ac)}
 .bottom button:hover{background:var(--bg)}
 .bottom button.on{background:var(--ac);color:var(--on);border-color:transparent}
 
-/* player */
 #art{width:min(calc(var(--card)*.85),100%);aspect-ratio:1;margin:0 auto 20px;border-radius:var(--r);background:var(--bg);display:grid;place-items:center;font-size:70px;color:var(--ac);overflow:hidden;box-shadow:0 12px 40px var(--shadow)}
 #art img{width:100%;height:100%;object-fit:cover}
 .info{text-align:center;margin-bottom:18px}
@@ -104,7 +102,6 @@ h4{margin:14px 8px 4px;color:var(--ac);font-size:15px}
 #lyr p.on{color:var(--ac);font-size:calc(var(--lyr) + 4px);font-weight:700}
 #yt{display:none}
 
-/* Apollo tag */
 #apollo{position:fixed;top:14px;right:14px;z-index:10;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 20px var(--shadow);color:var(--tx);font-size:13px;font-weight:700}
 #apollo i{color:var(--ac)}
 @media(max-width:700px){body{padding-top:64px}}
@@ -180,12 +177,10 @@ const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,
 const yr = a => (a.releaseDate || '').slice(0, 4);
 const label = x => x.trackName || x.collectionName || x.artistName;
 
-/* ---- shared settings (written by settings.html) ---- */
 const pref = (k, d) => {
   try { const v = localStorage.getItem('vanta_' + k); return v === null ? d : (JSON.parse(v) ?? d); } catch { return d; }
 };
 const setPref = (k, v) => { try { localStorage.setItem('vanta_' + k, JSON.stringify(v)); } catch {} };
-/* settings.js calls this when settings change in another tab */
 function applyPrefs() {
   try { typeof VS !== 'undefined' && VS.applyBasic(); } catch (e) { console.warn('settings.js not applied', e); }
   window.VX && VX.apply();
@@ -225,7 +220,6 @@ const row = (img, t, s, fn, round) => `<div class="row" data-f="${fns.push(fn) -
 const songRows = l => l.map((s, i) => row(s.artworkUrl60, s.trackName, s.artistName, () => play(l, i))).join('');
 const albumRows = l => l.map(a => row(a.artworkUrl100, a.collectionName, `${a.artistName} (${yr(a)})`, () => { showTab('search'); nav(() => albumPage(a)); })).join('');
 const artistRows = l => l.map(a => row(null, a.artistName, a.primaryGenreName || 'Artist', () => { showTab('search'); nav(() => artistPage(a.artistId)); }, 1)).join('');
-/* follow artists / save albums */
 const LIB = {
   artist: { list: () => follows, key: 'artistId', store: 'music-artists', on: '<i class="fas fa-check"></i> Following', off: '<i class="fas fa-plus"></i> Follow' },
   album: { list: () => savedAlbums, key: 'collectionId', store: 'music-albums', on: '<i class="fas fa-heart"></i> Saved', off: '<i class="far fa-heart"></i> Save' }
@@ -355,7 +349,6 @@ const next = () => {
   if (n >= queue.length && pref('musicRepeat', 'off') === 'all') n = 0;
   if (n < queue.length) play(queue, n);
 };
-/* a song finished: honour the Repeat and Autoplay settings */
 function ended() {
   if (pref('musicRepeat', 'off') === 'one') { yt.seekTo(0, true); yt.playVideo(); return; }
   if (pref('musicNext', true)) next();
@@ -500,7 +493,6 @@ document.onkeydown = e => {
   e.preventDefault();
 };
 
-/* ---- start-up values from the settings page ---- */
 $('#vol').value = pref('musicVol', 70);
 $('#sort').value = pref('musicSort', 'popular');
 $$('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === kind));
