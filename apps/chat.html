@@ -10,7 +10,7 @@
 <script src="../jscarryover/supabase.js"></script>
 <script src="../settings.js" data-format="json"></script>
 <script src="../settings-extra.js"></script>
-<script src="../badges.js"></script>
+<script src="badges.js"></script>
 <script>try { VS.applyBasic(); } catch (e) {}</script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--on:#111;--r:14px;--chat:15px;--shadow:#0008;color-scheme:dark}
@@ -116,7 +116,7 @@ dialog::backdrop{background:#000a}
 </form>
   <section id="friends">
     <h2>Friends</h2>
-    <input id="friendSearch" type="search" name="bf-friend-username-search" placeholder="Search username…" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24">
+    <input id="friendSearch" type="search" name="friend-search" placeholder="Search username…" autocomplete="off" maxlength="24">
     <div id="friendResults"></div>
     <h3>Requests</h3>
     <div id="friendRequests"></div>
@@ -709,7 +709,7 @@ document.head.append(el('style', '', `
 .me .who::after,.me .tag::after{left:auto;right:0}
 .tag.owner{background:#ffd54a}.tag.og{background:#ffe600}.tag.tuff{background:#e53935;color:#fff}
 .unread{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;padding:0 5px;border-radius:99px;background:#e53935;color:#fff;font-size:11px;font-weight:700}
-#profile{max-height:90vh;overflow-y:auto}
+#profile{max-height:90vh;overflow-y:auto}#pForm{display:grid;gap:10px}
 #profile{width:min(360px,92vw)}#profile>*{display:block;width:100%;margin-top:10px}
 #profile .danger{border-color:#ff7777;color:#ff7777}`));
 
@@ -724,9 +724,10 @@ box.innerHTML = `<h2>Your profile</h2>
 <label for="pName">Display name</label><input id="pName" maxlength="32">
 <button type="button" class="main" id="pSave">Save name</button>
 <h3>Change password</h3>
+<form id="pForm" onsubmit="return false"><input type="email" id="pEmail" autocomplete="username" hidden readonly>
 <input id="pOld" type="password" placeholder="Current password" autocomplete="current-password" aria-label="Current password">
 <input id="pNew" type="password" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password">
-<button type="button" id="pPass">Change password</button>
+<button type="button" id="pPass">Change password</button></form>
 <small>To delete your account, type your username. This can't be undone.</small>
 <input id="pConfirm" autocomplete="off" aria-label="Type your username to delete">
 <button type="button" class="danger" id="pDelete" disabled>Delete account</button>
@@ -745,6 +746,7 @@ async function refreshMe() {
 
 button.onclick = () => {
   $('pUser').textContent = '@' + me.username;
+  $('pEmail').value = currentUser.email;
   $('pName').value = me.display_name;
   $('pConfirm').value = $('pOld').value = $('pNew').value = ''; $('pDelete').disabled = true;
   box.showModal();
