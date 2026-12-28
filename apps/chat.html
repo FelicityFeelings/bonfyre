@@ -23,7 +23,7 @@ button,.pick{cursor:pointer}
 :focus-visible,.pick:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 body.noanim *{animation:none!important;transition:none!important}
 #join,#chat{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
-#join{max-width:460px;display:grid;gap:12px;padding:24px}
+#join,#auth{max-width:460px;display:grid;gap:12px;padding:24px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
 h1{font-size:32px}
 input,.pick{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r)*.7);outline:0;min-width:0}
 input:focus{border-color:var(--ac)}
@@ -54,7 +54,20 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 </head>
 <body>
 
-<form id="join">
+<form id="auth">
+  <h1>Bonfyre Chat</h1>
+  <p id="authHint">Sign in or create an account to use Bonfyre chat.</p>
+  <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+  <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" minlength="8" required>
+  <input id="authUsername" placeholder="Username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" hidden>
+  <div id="authActions">
+    <button class="main" id="authSubmit">Sign in</button>
+    <button type="button" id="authToggle">Create account</button>
+  </div>
+  <p id="authMessage" role="status"></p>
+</form>
+
+<form id="join" hidden>
   <h1>Chat</h1>
   <input id="code" placeholder="Room code" aria-label="Room code" required>
   <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
@@ -64,7 +77,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 </form>
 
 <main id="chat" hidden>
-  <header><h2 id="title"></h2><div id="status">Connecting…</div></header>
+  <header><div id="accountBar"><h2 id="title"></h2><button type="button" id="signOut">Sign out</button></div><div id="status">Connecting…</div></header>
   <div id="messages" aria-live="polite"></div>
   <form id="send">
     <input id="text" placeholder="Message" aria-label="Message" maxlength="1000" autocomplete="off">
@@ -78,7 +91,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 <script>
 const IDS = ['OHUFaacVGP0geNkq', 'jDPttXGNJn5tW30S3K7U30egGULppuAe'];
 const $ = id => document.getElementById(id);
-let drone, name, room, pic = '', timer;
+let drone, name, room, pic = '', timer, authMode = 'signin', currentUser = null;
 
 /* settings.js calls this when settings change in another tab */
 function applyPrefs() {
@@ -88,6 +101,88 @@ function applyPrefs() {
 applyPrefs();
 const pref = (k, d) => window.VX ? VX.get(k) : d;
 $('name').value = pref('chatName', '');
+
+function authMessage(message, isError = false) {
+  $('authMessage').textContent = message;
+  $('authMessage').style.color = isError ? '#ff7777' : 'var(--mut)';
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === 'signup';
+  $('authUsername').hidden = !signup;
+  $('authUsername').required = signup;
+  $('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+  $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
+  $('authToggle').textContent = signup ? 'I already have an account' : 'Create account';
+  $('authHint').textContent = signup ? 'Create your Bonfyre account.' : 'Sign in to your Bonfyre account.';
+  authMessage('');
+}
+async function enterWithSession(session) {
+  currentUser = session?.user || null;
+  if (!currentUser) {
+    $('auth').hidden = false;
+    $('join').hidden = true;
+    $('chat').hidden = true;
+    return;
+  }
+  const { data, error } = await window.BonfyreSupabase.getProfile(currentUser.id);
+  if (error) {
+    authMessage('Could not load your profile: ' + error.message, true);
+    return;
+  }
+  name = data?.username || currentUser.user_metadata?.username || 'BonfyreUser';
+  $('name').value = name;
+  $('auth').hidden = true;
+  $('join').hidden = false;
+  $('chat').hidden = true;
+  $('status').textContent = 'Signed in as @' + name;
+}
+$('authToggle').onclick = () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+$('auth').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  $('authSubmit').disabled = true;
+  authMessage(authMode === 'signup' ? 'Creating your account…' : 'Signing in…');
+  try {
+    let result;
+    if (authMode === 'signup') {
+      const username = $('authUsername').value.trim();
+      result = await window.BonfyreSupabase.signUp({ email, password, username, displayName: username });
+      if (!result.error && !result.data.session) {
+        authMessage('Account created! Check your email to confirm your address, then sign in.');
+        setAuthMode('signin');
+        $('authEmail').value = email;
+      } else if (!result.error) {
+        await enterWithSession(result.data.session);
+      }
+    } else {
+      result = await window.BonfyreSupabase.signIn({ email, password });
+      if (result.error) authMessage(result.error.message, true);
+      else await enterWithSession(result.data.session);
+    }
+    if (result?.error) authMessage(result.error.message, true);
+  } catch (err) {
+    authMessage(err.message || 'Authentication failed.', true);
+  } finally {
+    $('authSubmit').disabled = false;
+  }
+};
+$('signOut').onclick = async () => {
+  await window.BonfyreSupabase.signOut();
+  if (drone) drone.close();
+  $('messages').replaceChildren();
+  enterWithSession(null);
+};
+(async () => {
+  if (!window.BonfyreSupabase) return authMessage('Supabase did not load. Refresh the page.', true);
+  const { data, error } = await window.BonfyreSupabase.client.auth.getSession();
+  if (error) authMessage(error.message, true);
+  else await enterWithSession(data.session);
+  window.BonfyreSupabase.onAuthStateChange((_event, session) => {
+    if (!session) enterWithSession(null);
+  });
+})();
 
 function toast(msg) {
   $('toast').textContent = msg;
