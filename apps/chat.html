@@ -22,8 +22,8 @@ button,input{font:inherit;color:inherit}
 button,.pick{cursor:pointer}
 :focus-visible,.pick:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 body.noanim *{animation:none!important;transition:none!important}
-#join,#chat{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
-#join,#auth{max-width:460px;display:grid;gap:14px;padding:24px}#authFields{display:grid;gap:12px}#authConfirm{display:grid;gap:12px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}#authConfirm h2{font-size:21px;color:var(--ac)}#authConfirm ol{padding-left:20px;color:var(--mut);font-size:13px;display:grid;gap:6px}#authDivider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px}#authDivider:before,#authDivider:after{content:"";height:1px;background:var(--line);flex:1}#guestButton{width:100%;border-color:var(--line);color:var(--tx)}#guestHint{font-size:12px;color:var(--mut);text-align:center}#friends{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
+#join,#chat,#roomJoin,#friends{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
+#join{max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);align-items:start;gap:16px}#roomJoin,#auth{max-width:460px;display:grid;gap:14px;padding:24px}#friends{padding:24px;display:grid;gap:10px;align-content:start;min-width:0}#authFields{display:grid;gap:12px}#authConfirm{display:grid;gap:12px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}#authConfirm h2{font-size:21px;color:var(--ac)}#authConfirm ol{padding-left:20px;color:var(--mut);font-size:13px;display:grid;gap:6px}#authDivider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px}#authDivider:before,#authDivider:after{content:"";height:1px;background:var(--line);flex:1}#guestButton{width:100%;border-color:var(--line);color:var(--tx)}#guestHint{font-size:12px;color:var(--mut);text-align:center}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
 h1{font-size:32px}
 input,.pick{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r)*.7);outline:0;min-width:0}
 input:focus{border-color:var(--ac)}
@@ -49,7 +49,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 #send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 #text{flex:1}
 #toast{position:fixed;top:14px;left:50%;translate:-50%;width:max-content;max-width:90vw;background:var(--ac);color:var(--on);padding:10px 18px;border-radius:99px;font-weight:700}
-@media(max-width:500px){body{padding:8px}#send{gap:6px}#send button{padding:10px}}
+@media(max-width:700px){#join{grid-template-columns:1fr;max-width:460px}#roomJoin,#friends{max-width:none}}@media(max-width:500px){body{padding:8px}#send{gap:6px}#send button{padding:10px}}
 </style>
 </head>
 <body>
@@ -83,7 +83,8 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <p id="guestHint">Guest chat uses Scaledrone. Friends and friend requests require an account.</p>
 </form>
 
-<form id="join" hidden>
+<div id="join" hidden>
+<form id="roomJoin">
   <h1 id="joinHeading">Join a chat</h1>
   <p id="joinHint">Choose a room and the name people will see.</p>
   <input id="code" placeholder="Room code" aria-label="Room code" required>
@@ -91,6 +92,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
+</form>
   <section id="friends">
     <h2>Friends</h2>
     <input id="friendSearch" placeholder="Search username…" autocomplete="off" maxlength="24">
@@ -102,7 +104,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
     <p id="friendNote">Search for someone's Bonfyre username to add them.</p>
     <button type="button" id="refreshFriends">Refresh friends</button>
   </section>
-</form>
+</div>
 
 <main id="chat" hidden>
   <header><div id="accountBar"><h2 id="title"></h2><button type="button" id="signOut">Sign out</button></div><div id="status">Connecting…</div></header>
@@ -356,7 +358,7 @@ $('file').onchange = async e => {
   } catch { toast('That image could not be opened. Try a JPG or PNG.'); }
 };
 
-$('join').onsubmit = e => {
+$('roomJoin').onsubmit = e => {
   e.preventDefault();
   name = $('name').value.trim();
   const code = $('code').value.trim();
@@ -373,7 +375,7 @@ $('join').onsubmit = e => {
 // Fills in the Public code, then joins as usual.
 $('public').onclick = () => {
   $('code').value = 'Public';
-  $('join').requestSubmit();
+  $('roomJoin').requestSubmit();
 };
 
 // Tries the first channel ID, then the backup
