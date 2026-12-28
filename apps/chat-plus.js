@@ -177,6 +177,7 @@
     $p('auth').hidden = true;
     $p('chat').hidden = false;
     $p('title').textContent = next.title;
+    $p('go').disabled = false;
     $p('status').textContent = next.type === 'group' ? 'Group chat · saved messages' : 'Direct message · saved messages';
     $p('signOut').textContent = 'Back';
     await loadConversationMessages();
@@ -240,6 +241,7 @@
     if (drone) { try { drone.close(); } catch (_) {} drone = null; }
     $p('messages').replaceChildren();
     $p('chat').hidden = true;
+    $p('go').disabled = true;
     $p('join').hidden = false;
     $p('signOut').textContent = 'Leave chat';
     if (guestMode) {
@@ -286,6 +288,7 @@
     };
     reader.readAsDataURL(file);
   }
+  $p('file').onchange = null;
   $p('file').addEventListener('change', e => {
     const file = e.target.files?.[0];
     if (file) openCrop(file);
