@@ -184,6 +184,8 @@ async function enterWithSession(session) {
   $('auth').hidden = true;
   $('join').hidden = false;
   $('chat').hidden = true;
+  $('join').classList.remove('guest-layout');
+  $('friends').hidden = false;
   guestMode = false;
   $('joinHeading').textContent = 'Join a chat';
   $('joinHint').textContent = 'Choose a room and the name people will see.';
@@ -421,7 +423,7 @@ function connect(i) {
   drone.on('close', fail);
 }
 
-const publish = extra => drone.publish({ room, message: { name, ...extra } });
+const publish = extra => drone.publish({ room, message: { name, userId: currentUser?.id || null, profilePic: pic, ...extra } });
 
 $('send').onsubmit = e => {
   e.preventDefault();
@@ -439,10 +441,10 @@ function el(tag, cls, text = '') {
 }
 
 // Text is added safely, so nobody can inject code into your chat
-function show({ name: who = '?', text, profilePic }, mine) {
+function show({ name: who = '?', text, profilePic, userId }, mine) {
   const row = el('div', mine ? 'msg me' : 'msg');
   let face = el('div', 'pic', String(who)[0].toUpperCase());
-  if (String(profilePic).startsWith('data:image/')) {
+  if (String(profilePic).startsWith('data:image/') || /^https?:\/\//i.test(String(profilePic))) {
     face = el('img', 'pic');
     face.src = profilePic;
     face.alt = '';
@@ -450,6 +452,7 @@ function show({ name: who = '?', text, profilePic }, mine) {
   const bubble = el('div', 'bubble');
   const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const meta = el('small', '', String(who));
+  if (userId && window.bonfyreFriendIds?.has(userId)) meta.append(el('span', 'friendTag', 'Friend'));
   meta.append(el('span', 'time', `, ${time}`));
   const body = el('div', '');
   String(text).split(/(https?:\/\/\S+)/).forEach((part, i) => {
