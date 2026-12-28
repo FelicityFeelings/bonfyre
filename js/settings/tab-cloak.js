@@ -1,4 +1,4 @@
-/* Tab cloak: add <script src="tab-cloak.js"></script> inside <head> on any page. */
+/* Tab cloak: load with <script src="js/settings/tab-cloak.js"></script> inside <head>. */
 (() => {
   const KEY = 'vanta_cloak';
   const g = id => `https://img.icons8.com/?size=100&id=${id}&format=png&color=000000`;
