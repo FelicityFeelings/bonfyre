@@ -50,6 +50,19 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 #text{flex:1}
 #toast{position:fixed;top:14px;left:50%;translate:-50%;width:max-content;max-width:90vw;background:var(--ac);color:var(--on);padding:10px 18px;border-radius:99px;font-weight:700}
 @media(max-width:700px){#join{grid-template-columns:1fr;max-width:460px}#roomJoin,#friends{max-width:none}}@media(max-width:500px){body{padding:8px}#send{gap:6px}#send button{padding:10px}}
+#join{max-width:980px;background:none;border:0;box-shadow:none;gap:28px}
+#join.solo{grid-template-columns:minmax(0,460px);justify-content:center}
+#roomJoin{justify-self:center}
+body.inchat{padding:0}body.inchat #chat{max-width:none;height:100dvh;border:0;border-radius:0}
+#messages,#send{padding-inline:max(16px,calc((100% - 900px)/2))}
+#accountBar h2{flex:1;min-width:0}
+.tag{margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ac2);color:#111;font-size:11px;font-weight:700}
+.row{display:flex;gap:10px;align-items:center}.row .pic{width:64px;height:64px}
+#groupForm{display:grid;gap:8px}#groupPick{display:flex;flex-wrap:wrap;gap:8px}
+dialog{margin:auto;padding:20px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:var(--r)}
+dialog::backdrop{background:#000a}
+#crop{display:block;width:min(280px,70vw);border-radius:50%;touch-action:none;cursor:grab;margin-bottom:12px}
+#zoom{width:100%;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -89,7 +102,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <p id="joinHint">Choose a room and the name people will see.</p>
   <input id="code" placeholder="Room code" aria-label="Room code" required>
   <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
-  <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
+  <div class="row"><img class="pic" id="preview" alt="" hidden><label class="pick"><span id="picLabel">Choose a photo</span><input type="file" id="file" accept="image/*"></label><button type="button" id="adjust" hidden>Adjust</button></div>
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
 </form>
@@ -103,11 +116,13 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
     <div id="friendList"></div>
     <p id="friendNote">Search for someone's Bonfyre username to add them.</p>
     <button type="button" id="refreshFriends">Refresh friends</button>
+    <h3>Group chats</h3><div id="groupList"></div>
+    <form id="groupForm"><input id="groupName" placeholder="New group name" maxlength="60" required><div id="groupPick"></div><button>Create group</button></form>
   </section>
 </div>
 
 <main id="chat" hidden>
-  <header><div id="accountBar"><h2 id="title"></h2><button type="button" id="signOut">Sign out</button></div><div id="status">Connecting…</div></header>
+  <header><div id="accountBar"><button type="button" id="back">Back</button><h2 id="title"></h2><button type="button" id="signOut">Sign out</button></div><div id="status">Connecting…</div></header>
   <div id="messages" aria-live="polite"></div>
   <form id="send">
     <input id="text" placeholder="Message" aria-label="Message" maxlength="1000" autocomplete="off">
@@ -116,12 +131,16 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   </form>
 </main>
 
+<dialog id="cropper"><canvas id="crop" width="288" height="288"></canvas><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="Zoom"><div class="row"><button type="button" class="main" id="saveCrop">Save photo</button><button type="button" id="cancelCrop">Cancel</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
 const IDS = ['OHUFaacVGP0geNkq', 'jDPttXGNJn5tW30S3K7U30egGULppuAe'];
 const $ = id => document.getElementById(id);
 let drone, name, room, pic = '', timer, authMode = 'signin', currentUser = null, guestMode = false;
+let session = 0, dm = null, channel = null, friends = new Map(), seen = new Set();
+const db = () => window.BonfyreSupabase.client;
+const taken = async u => (await db().rpc('bf_name_taken', { u })).data === true;
 
 /* settings.js calls this when settings change in another tab */
 function applyPrefs() {
@@ -169,6 +188,9 @@ async function enterWithSession(session) {
   }
   name = data?.username || currentUser.user_metadata?.username || 'BonfyreUser';
   $('name').value = name;
+  $('name').readOnly = true;
+  setPic(data?.avatar_url || '');
+  $('join').classList.remove('solo');
   $('auth').hidden = true;
   $('join').hidden = false;
   $('chat').hidden = true;
@@ -179,6 +201,7 @@ async function enterWithSession(session) {
   $('signOut').textContent = 'Sign out';
   $('status').textContent = 'Signed in as @' + name;
   loadFriends();
+  loadGroups();
 }
 
 async function loadFriends() {
@@ -196,12 +219,14 @@ async function loadFriends() {
     $('friendNote').textContent = req.error?.message || links.error?.message || 'Could not load friends.';
     return;
   }
-  const incoming = (req.data || []).filter(x => x.recipient_id === currentUser.id && x.status === 'pending');
-  const outgoing = (req.data || []).filter(x => x.sender_id === currentUser.id && x.status === 'pending');
+  friends = new Map();
+  const mineIds = new Set((links.data || []).map(x=>x.friend_id));
+  const incoming = (req.data || []).filter(x => x.recipient_id === currentUser.id && x.status === 'pending' && !mineIds.has(x.sender_id));
+  const outgoing = (req.data || []).filter(x => x.sender_id === currentUser.id && x.status === 'pending' && !mineIds.has(x.recipient_id));
   const ids = [...new Set([...(links.data || []).map(x=>x.friend_id), ...incoming.map(x=>x.sender_id), ...outgoing.map(x=>x.recipient_id)])];
   let profiles = [];
   if (ids.length) {
-    const p = await client.from('profiles').select('id,username,display_name').in('id',ids);
+    const p = await client.from('profiles').select('id,username,avatar_url').in('id',ids);
     if (!p.error) profiles = p.data || [];
   }
   const profile = id => profiles.find(x=>x.id===id);
@@ -228,7 +253,13 @@ async function loadFriends() {
   }
   const friendProfiles=(links.data||[]).map(x=>profile(x.friend_id)).filter(Boolean);
   if (!friendProfiles.length) friendsBox.textContent='No friends yet. Search for a username above.';
-  for (const p of friendProfiles) friendsBox.append(row('@'+p.username,{label:'Added'},true));
+  $('groupPick').replaceChildren();
+  for (const p of friendProfiles) {
+    friends.set(p.id, p);
+    friendsBox.append(row('@'+p.username,{label:'Message',run:()=>openDirect('recipient_id',p.id,'@'+p.username)}));
+    const pick=document.createElement('label'), box=document.createElement('input');
+    box.type='checkbox'; box.value=p.id; pick.append(box,' @'+p.username); $('groupPick').append(pick);
+  }
   $('friendNote').textContent='Share your username so friends can find you.';
 }
 let searchDelay;
@@ -269,6 +300,9 @@ $('guestButton').onclick = () => {
   $('join').hidden = false;
   $('chat').hidden = true;
   $('friends').hidden = true;
+  $('join').classList.add('solo');
+  $('name').readOnly = false;
+  setPic(localStorage.getItem('bfPic') || '');
   $('joinHeading').textContent = 'Continue as a guest';
   $('joinHint').textContent = 'No account needed. Choose a display name and join a Scaledrone room.';
   $('name').value = '';
@@ -285,6 +319,7 @@ $('auth').onsubmit = async e => {
     let result;
     if (authMode === 'signup') {
       const username = $('authUsername').value.trim();
+      if (await taken(username)) return authMessage('That username is taken.', true);
       result = await window.BonfyreSupabase.signUp({ email, password, username, displayName: username });
       if (!result.error && !result.data.session) {
         $('authFields').hidden = true;
@@ -311,9 +346,8 @@ $('auth').onsubmit = async e => {
 };
 $('signOut').onclick = async () => {
   if (!guestMode) await window.BonfyreSupabase.signOut();
-  if (drone) drone.close();
-  drone = null;
-  $('messages').replaceChildren();
+  leave();
+  setPic('');
   $('chat').hidden = true;
   $('join').hidden = true;
   $('auth').hidden = false;
@@ -344,31 +378,153 @@ function setOnline(on) {
   $('go').disabled = !on;
 }
 
-// Shrink photos so they fit inside a message
-$('file').onchange = async e => {
-  if (!e.target.files[0]) return;
-  try {
-    const img = await createImageBitmap(e.target.files[0]);
-    const c = document.createElement('canvas');
-    c.width = c.height = 72;
-    const s = Math.min(img.width, img.height);
-    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 72, 72);
-    pic = c.toDataURL('image/jpeg', .7);
-    $('picLabel').textContent = 'Photo added';
-  } catch { toast('That image could not be opened. Try a JPG or PNG.'); }
+// Photo cropper: drag to move, slider to zoom
+let img = null, zoom = 1, x = 0, y = 0, last = null;
+const cv = $('crop');
+function setPic(url) {
+  pic = url;
+  $('preview').hidden = $('adjust').hidden = !url;
+  if (url) $('preview').src = url;
+  $('picLabel').textContent = url ? 'Change photo' : 'Choose a photo';
+}
+function draw() {
+  const k = Math.max(cv.width / img.width, cv.height / img.height) * zoom;
+  const w = img.width * k, h = img.height * k;
+  x = Math.min(0, Math.max(cv.width - w, x));
+  y = Math.min(0, Math.max(cv.height - h, y));
+  cv.getContext('2d').drawImage(img, x, y, w, h);
+}
+function openCrop(src) {
+  const i = new Image();
+  i.crossOrigin = 'anonymous';
+  i.onload = () => {
+    img = i; zoom = $('zoom').value = 1;
+    const k = Math.max(cv.width / i.width, cv.height / i.height);
+    x = (cv.width - i.width * k) / 2; y = (cv.height - i.height * k) / 2;
+    draw(); $('cropper').showModal();
+  };
+  i.onerror = () => toast('That image could not be opened. Try a JPG or PNG.');
+  i.src = src;
+}
+$('file').onchange = e => { const f = e.target.files[0]; if (f) openCrop(URL.createObjectURL(f)); e.target.value = ''; };
+// Adjust reopens the full original if it was picked on this device
+$('adjust').onclick = () => openCrop(localStorage.getItem('bfOrig' + (currentUser?.id || '')) || pic);
+$('zoom').oninput = e => {
+  const n = +e.target.value, r = n / zoom, c = cv.width / 2;
+  x = c - (c - x) * r; y = c - (c - y) * r; zoom = n; draw();
+};
+cv.onpointerdown = e => { last = e; cv.setPointerCapture(e.pointerId); };
+cv.onpointerup = cv.onpointercancel = () => last = null;
+cv.onpointermove = e => {
+  if (!last) return;
+  const k = cv.width / cv.clientWidth;
+  x += (e.clientX - last.clientX) * k; y += (e.clientY - last.clientY) * k; last = e; draw();
+};
+$('cancelCrop').onclick = () => $('cropper').close();
+$('saveCrop').onclick = async () => {
+  const out = document.createElement('canvas'); out.width = out.height = 96;
+  out.getContext('2d').drawImage(cv, 0, 0, 96, 96);
+  const data = out.toDataURL('image/jpeg', .75);
+  const o = document.createElement('canvas'), k = Math.min(1, 800 / Math.max(img.width, img.height));
+  o.width = img.width * k; o.height = img.height * k;
+  o.getContext('2d').drawImage(img, 0, 0, o.width, o.height);
+  try { localStorage.setItem('bfOrig' + (currentUser?.id || ''), o.toDataURL('image/jpeg', .8)); } catch {}
+  $('cropper').close();
+  if (!currentUser) { setPic(data); try { localStorage.setItem('bfPic', data); } catch {} return; }
+  const path = currentUser.id + '/avatar.jpg';
+  const store = db().storage.from('bonfyre-avatars');
+  const up = await store.upload(path, await (await fetch(data)).blob(), { upsert: true, contentType: 'image/jpeg' });
+  if (up.error) return toast(up.error.message);
+  const url = store.getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+  const { error } = await db().from('profiles').update({ avatar_url: url }).eq('id', currentUser.id);
+  if (error) return toast(error.message);
+  setPic(url); toast('Photo saved');
 };
 
-$('roomJoin').onsubmit = e => {
+function enterChat(title) {
+  leave();
+  $('title').textContent = title;
+  $('join').hidden = true;
+  $('chat').hidden = false;
+  document.body.classList.add('inchat');
+}
+function leave() {
+  session++;
+  if (drone) drone.close();
+  if (channel) db().removeChannel(channel);
+  drone = channel = dm = null;
+  seen = new Set();
+  $('messages').replaceChildren();
+  $('go').disabled = true;
+  $('status').textContent = 'Connecting…';
+  $('chat').hidden = true;
+  document.body.classList.remove('inchat');
+}
+$('back').onclick = () => { leave(); $('join').hidden = false; if (currentUser) { loadFriends(); loadGroups(); } };
+
+// Private and group messages (saved in Supabase)
+async function openDirect(key, id, title) {
+  enterChat(title);
+  dm = { key, id };
+  const s = session, me = currentUser.id, people = new Map(friends);
+  const add = async m => {
+    const match = key === 'group_id' ? m.group_id === id
+      : !m.group_id && [m.sender_id, m.recipient_id].includes(id);
+    if (!match || s !== session || seen.has(m.id)) return;
+    seen.add(m.id);
+    if (m.sender_id !== me && !people.has(m.sender_id)) {
+      const p = await db().from('profiles').select('id,username,avatar_url').eq('id', m.sender_id).single();
+      people.set(m.sender_id, p.data);
+    }
+    if (s !== session) return;
+    const p = people.get(m.sender_id);
+    show({ name: m.sender_id === me ? name : p?.username, text: m.body, profilePic: m.sender_id === me ? pic : p?.avatar_url, time: m.created_at }, m.sender_id === me);
+  };
+  dm.add = add;
+  const early = [];
+  let ready = false;
+  channel = db().channel('bf' + s).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' },
+    e => ready ? add(e.new) : early.push(e.new)).subscribe();
+  let q = db().from('messages').select('*').order('created_at', { ascending: false }).limit(100);
+  q = key === 'group_id' ? q.eq('group_id', id)
+    : q.is('group_id', null).or(`and(sender_id.eq.${me},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${me})`);
+  const { data, error } = await q;
+  if (s !== session) return;
+  if (error) return toast(error.message);
+  for (const m of [...data.reverse(), ...early]) await add(m);
+  if (s !== session) return;
+  ready = true;
+  setOnline(true);
+}
+async function loadGroups() {
+  const { data, error } = await db().from('groups').select('id,name').order('created_at', { ascending: false });
+  if (error) return toast(error.message);
+  $('groupList').textContent = data.length ? '' : 'No groups yet.';
+  for (const g of data) {
+    const b = el('button', 'friendRow', g.name); b.type = 'button';
+    b.onclick = () => openDirect('group_id', g.id, g.name);
+    $('groupList').append(b);
+  }
+}
+$('groupForm').onsubmit = async e => {
+  e.preventDefault();
+  const ids = [...$('groupPick').querySelectorAll(':checked')].map(c => c.value);
+  if (!ids.length) return toast('Pick at least one friend.');
+  const { error } = await db().rpc('bf_make_group', { gname: $('groupName').value, ids });
+  if (error) return toast(error.message);
+  e.target.reset(); loadGroups();
+};
+
+$('roomJoin').onsubmit = async e => {
   e.preventDefault();
   name = $('name').value.trim();
   const code = $('code').value.trim();
   if (guestMode && !name) return toast('Choose a name before joining.');
   if (guestMode && name.length > 24) return toast('Keep your name under 24 characters.');
   if (!name || !code) return toast('Enter a room code and a name.');
+  if (guestMode && await taken(name)) return toast('That name belongs to an account. Pick another.');
+  enterChat(code);
   room = 'observable-' + code;
-  $('title').textContent = code;
-  $('join').hidden = true;
-  $('chat').hidden = false;
   connect(0);
 };
 
@@ -381,15 +537,16 @@ $('public').onclick = () => {
 // Tries the first channel ID, then the backup
 function connect(i) {
   let opened = false, failed = false;
+  const s = session;
   const fail = () => {
-    if (failed) return;
+    if (failed || s !== session) return;
     failed = true;
     drone.close();
     if (!opened && i + 1 < IDS.length) connect(i + 1);
     else setOnline(false);
   };
 
-  drone = new ScaleDrone(IDS[i]);
+  drone = new ScaleDrone(IDS[i], { data: { name } });
   drone.on('open', err => {
     if (err) return fail();
     const sub = drone.subscribe(room);
@@ -399,7 +556,13 @@ function connect(i) {
       setOnline(true);
       publish({ type: 'join' });
     });
+    sub.on('members', list => {
+      if (guestMode && list.some(m => m.id !== drone.clientId && m.clientData?.name?.toLowerCase() === name.toLowerCase())) {
+        $('back').click(); toast('Someone in this room already has that name.');
+      }
+    });
     sub.on('data', (data, member) => {
+      if (s !== session) return;
       const mine = member?.id === drone.clientId;
       if (data?.type === 'join' && !mine && pref('chatJoins', true)) toast(`${data.name} joined`);
       if (data?.text) show(data, mine);
@@ -411,12 +574,16 @@ function connect(i) {
 
 const publish = extra => drone.publish({ room, message: { name, ...extra } });
 
-$('send').onsubmit = e => {
+$('send').onsubmit = async e => {
   e.preventDefault();
   const text = $('text').value.trim();
   if (!text || $('go').disabled) return;
-  publish({ text, profilePic: pic });
   $('text').value = '';
+  if (!dm) return publish({ text, profilePic: pic });
+  const chat = dm;
+  const { data, error } = await db().from('messages').insert({ sender_id: currentUser.id, [chat.key]: chat.id, body: text }).select().single();
+  if (error) { $('text').value = text; return toast(error.message); }
+  chat.add(data);
 };
 
 function el(tag, cls, text = '') {
@@ -427,17 +594,18 @@ function el(tag, cls, text = '') {
 }
 
 // Text is added safely, so nobody can inject code into your chat
-function show({ name: who = '?', text, profilePic }, mine) {
+function show({ name: who = '?', text, profilePic, time: at }, mine) {
   const row = el('div', mine ? 'msg me' : 'msg');
   let face = el('div', 'pic', String(who)[0].toUpperCase());
-  if (String(profilePic).startsWith('data:image/')) {
+  if (/^(data:image\/|https:\/\/vnhktwuoazzucfctjgup\.supabase\.co\/storage\/)/.test(profilePic)) {
     face = el('img', 'pic');
     face.src = profilePic;
     face.alt = '';
   }
   const bubble = el('div', 'bubble');
-  const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const time = new Date(at || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const meta = el('small', '', String(who));
+  if (!dm && !mine && [...friends.values()].some(f => f.username.toLowerCase() === String(who).toLowerCase())) meta.append(el('span', 'tag', 'Friend'));
   meta.append(el('span', 'time', `, ${time}`));
   const body = el('div', '');
   String(text).split(/(https?:\/\/\S+)/).forEach((part, i) => {
