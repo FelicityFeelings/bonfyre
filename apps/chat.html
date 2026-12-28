@@ -56,7 +56,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 body.inchat{padding:0}body.inchat #chat{max-width:none;height:100dvh;border:0;border-radius:0}
 #messages,#send{padding-inline:max(16px,calc((100% - 900px)/2))}
 #accountBar h2{flex:1;min-width:0}
-.tag{margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ac2);color:#111;font-size:11px;position:relative;display:inline-block;cursor:help}
+.tag{margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbf71;color:#111;font-size:11px;position:relative;display:inline-block;cursor:help}
 .tag.guest{background:#8b919c}
 .tag:hover::after,.tag:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:130%;width:max-content;max-width:60vw;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 9px;z-index:5}
 .row{display:flex;gap:10px;align-items:center}.row .pic{width:64px;height:64px}
@@ -65,6 +65,8 @@ dialog{margin:auto;padding:20px;background:var(--panel);color:var(--tx);border:1
 dialog::backdrop{background:#000a}
 #crop{display:block;width:min(280px,70vw);border-radius:50%;touch-action:none;cursor:grab;margin-bottom:12px}
 #zoom{width:100%;margin-bottom:12px}
+#back::before,#signOut::before,#go::before,#mic::before,#public::before,#notify::before,#refreshFriends::before,#adjust::before,#saveCrop::before,#cancelCrop::before,#guestButton::before,#authSubmit::before,#backToSignIn::before{font:900 1em "Font Awesome 6 Free";margin-right:6px}
+#back::before{content:"\f060"}#signOut::before{content:"\f2f5"}#go::before{content:"\f1d8"}#mic::before{content:"\f130"}#public::before{content:"\f0ac"}#notify::before{content:"\f0f3"}#refreshFriends::before{content:"\f021"}#adjust::before{content:"\f125"}#saveCrop::before{content:"\f00c"}#cancelCrop::before{content:"\f00d"}#guestButton::before{content:"\f007"}#authSubmit::before{content:"\f2f6"}#backToSignIn::before{content:"\f060"}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -144,10 +146,11 @@ const $ = id => document.getElementById(id);
 let drone, name, room, pic = '', timer, authMode = 'signin', currentUser = null, guestMode = false;
 let session = 0, dm = null, channel = null, friends = new Map(), seen = new Set();
 const db = () => window.BonfyreSupabase.client;
-const BAD = new RegExp('#(?:(?:a+[^n-m]*v+[^n-m]*t+[^n-m]*t+[^n-m]*r+[^n-m]*e+|a+[^n-m]*v+[^n-m]*t+[^n-m]*t+[^n-m]*n+|s+[^n-m]*n+[^n-m]*t+[^n-m]*t+[^n-m]*b+[^n-m]*g+)|(?:s+[^n-m]*n+[^n-m]*t+|e+[^n-m]*r+[^n-m]*g+[^n-m]*n+[^n-m]*e+[^n-m]*q+|g+[^n-m]*e+[^n-m]*n+[^n-m]*a+[^n-m]*a+[^n-m]*l+|x+[^n-m]*v+[^n-m]*x+[^n-m]*r+|f+[^n-m]*c+[^n-m]*v+[^n-m]*p+|p+[^n-m]*u+[^n-m]*v+[^n-m]*a+[^n-m]*x+|t+[^n-m]*b+[^n-m]*b+[^n-m]*x+|j+[^n-m]*r+[^n-m]*g+[^n-m]*o+[^n-m]*n+[^n-m]*p+[^n-m]*x+|p+[^n-m]*b+[^n-m]*b+[^n-m]*a+|q+[^n-m]*l+[^n-m]*x+[^n-m]*r+|c+[^n-m]*n+[^n-m]*x+[^n-m]*v+|o+[^n-m]*r+[^n-m]*n+[^n-m]*a+[^n-m]*r+[^n-m]*e+)(?:f|m)?#)'.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26)).replace(/#/g, '\\b').replace(/\?:/g, '?:'), 'g');
+const BAD = new RegExp('#(?:(?:a+[^n-m]*v+[^n-m]*t+[^n-m]*t+[^n-m]*r+[^n-m]*e+|a+[^n-m]*v+[^n-m]*t+[^n-m]*t+[^n-m]*n+|s+[^n-m]*n+[^n-m]*t+[^n-m]*t+[^n-m]*b+[^n-m]*g+)|(?:s+[^n-m]*n+[^n-m]*t+|e+[^n-m]*r+[^n-m]*g+[^n-m]*n+[^n-m]*e+[^n-m]*q+|g+[^n-m]*e+[^n-m]*n+[^n-m]*a+[^n-m]*a+[^n-m]*l+|x+[^n-m]*v+[^n-m]*x+[^n-m]*r+|f+[^n-m]*c+[^n-m]*v+[^n-m]*p+|p+[^n-m]*u+[^n-m]*v+[^n-m]*a+[^n-m]*x+|t+[^n-m]*b+[^n-m]*b+[^n-m]*x+|j+[^n-m]*r+[^n-m]*g+[^n-m]*o+[^n-m]*n+[^n-m]*p+[^n-m]*x+|p+[^n-m]*b+[^n-m]*b+[^n-m]*a+|q+[^n-m]*l+[^n-m]*x+[^n-m]*r+|c+[^n-m]*n+[^n-m]*x+[^n-m]*v+|o+[^n-m]*r+[^n-m]*n+[^n-m]*a+[^n-m]*r+[^n-m]*e+)(?:f|m)?#)'.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26)).replace(/#/g, '\\b'), 'g');
 const clean = t => String(t).toLowerCase().replace(/_/g, ' ').replace(/[013457@$]/g, c => 'oieastas'['013457@$'.indexOf(c)]);
 const slur = t => clean(t).search(BAD) >= 0;
 const NOPE = 'Slurs are not allowed.';
+const blocked = t => slur(t) && (toast(NOPE), true);
 const accounts = new Map();
 let inbox = null;
 function notify(who, text) {
@@ -192,14 +195,15 @@ function authMessage(message, isError = false) {
   $('authMessage').textContent = message;
   $('authMessage').style.color = isError ? '#ff7777' : 'var(--mut)';
 }
+function confirming(on) {
+  $('authConfirm').hidden = !on;
+  for (const id of ['authFields', 'authDivider', 'guestButton', 'guestHint']) $(id).hidden = on;
+}
+function screen(id) { for (const v of ['auth', 'join', 'chat']) $(v).hidden = v !== id; }
 function setAuthMode(mode) {
   authMode = mode;
   const signup = mode === 'signup';
-  $('authFields').hidden = false;
-  $('authConfirm').hidden = true;
-  $('authDivider').hidden = false;
-  $('guestButton').hidden = false;
-  $('guestHint').hidden = false;
+  confirming(false);
   $('authEmail').required = true;
   $('authPassword').required = true;
   $('authUsername').hidden = !signup;
@@ -213,9 +217,7 @@ function setAuthMode(mode) {
 async function enterWithSession(session) {
   currentUser = session?.user || null;
   if (!currentUser) {
-    $('auth').hidden = false;
-    $('join').hidden = true;
-    $('chat').hidden = true;
+    screen('auth');
     return;
   }
   const { data, error } = await window.BonfyreSupabase.getProfile(currentUser.id);
@@ -230,9 +232,7 @@ async function enterWithSession(session) {
   $('photoRow').hidden = false;
   listen();
   $('join').classList.remove('solo');
-  $('auth').hidden = true;
-  $('join').hidden = false;
-  $('chat').hidden = true;
+  screen('join');
   guestMode = false;
   $('joinHeading').textContent = 'Join a chat';
   $('joinHint').textContent = 'Choose a room and the name people will see.';
@@ -335,9 +335,7 @@ $('guestButton').onclick = () => {
   guestMode = true;
   currentUser = null;
   name = '';
-  $('auth').hidden = true;
-  $('join').hidden = false;
-  $('chat').hidden = true;
+  screen('join');
   $('friends').hidden = true;
   $('join').classList.add('solo');
   $('name').readOnly = false;
@@ -363,11 +361,7 @@ $('auth').onsubmit = async e => {
       if (await taken(username)) return authMessage('That username is taken.', true);
       result = await window.BonfyreSupabase.signUp({ email, password, username, displayName: username });
       if (!result.error && !result.data.session) {
-        $('authFields').hidden = true;
-        $('authConfirm').hidden = false;
-        $('authDivider').hidden = true;
-        $('guestButton').hidden = true;
-        $('guestHint').hidden = true;
+        confirming(true);
         $('authHint').textContent = 'One last step before you can sign in.';
         $('authEmail').value = email;
       } else if (!result.error) {
@@ -440,7 +434,6 @@ function draw() {
 }
 function openCrop(src) {
   const i = new Image();
-  i.crossOrigin = 'anonymous';
   i.onload = () => {
     img = i; zoom = $('zoom').value = 1;
     const k = Math.max(cv.width / i.width, cv.height / i.height);
@@ -551,7 +544,7 @@ async function loadGroups() {
 }
 $('groupForm').onsubmit = async e => {
   e.preventDefault();
-  if (slur($('groupName').value)) return toast(NOPE);
+  if (blocked($('groupName').value)) return;
   const ids = [...$('groupPick').querySelectorAll(':checked')].map(c => c.value);
   if (!ids.length) return toast('Pick at least one friend.');
   const { error } = await db().rpc('bf_make_group', { gname: $('groupName').value, ids });
@@ -566,7 +559,7 @@ $('roomJoin').onsubmit = async e => {
   if (guestMode && !name) return toast('Choose a name before joining.');
   if (guestMode && name.length > 24) return toast('Keep your name under 24 characters.');
   if (!name || !code) return toast('Enter a room code and a name.');
-  if (slur(name) || slur(code)) return toast(NOPE);
+  if (blocked(name + ' . ' + code)) return;
   if (guestMode && await taken(name)) return toast('That name belongs to an account. Pick another.');
   enterChat(code);
   room = 'observable-' + code;
@@ -626,7 +619,7 @@ $('send').onsubmit = async e => {
   e.preventDefault();
   const text = $('text').value.trim();
   if (!text || $('go').disabled) return;
-  if (slur(text)) return toast(NOPE);
+  if (blocked(text)) return;
   $('text').value = '';
   if (!dm) return publish({ text, profilePic: pic });
   const chat = dm;
@@ -646,7 +639,7 @@ function el(tag, cls, text = '') {
 function show({ name: who = '?', text, profilePic, time: at }, mine) {
   const row = el('div', mine ? 'msg me' : 'msg');
   let face = el('div', 'pic', String(who)[0].toUpperCase());
-  if (/^(data:image\/|https:\/\/vnhktwuoazzucfctjgup\.supabase\.co\/storage\/)/.test(profilePic)) {
+  if (String(profilePic).startsWith('data:image/')) {
     face = el('img', 'pic');
     face.src = profilePic;
     face.alt = '';
