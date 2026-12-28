@@ -147,6 +147,8 @@
     }
   }
 
+  window.searchFriends = searchFriendsPlus;
+
   async function loadGroups() {
     if (!currentUser) return;
     const box = $p('groupList');
@@ -310,8 +312,8 @@
     if (!cropState.dragging) return;
     const rect = cropCanvas.getBoundingClientRect();
     const scale = 512 / rect.width;
-    cropState.x += (e.clientX - cropState.px) * scale;
-    cropState.y += (e.clientY - cropState.py) * scale;
+    cropState.x = Math.min(0, Math.max(512 - cropState.w, cropState.x + (e.clientX - cropState.px) * scale));
+    cropState.y = Math.min(0, Math.max(512 - cropState.h, cropState.y + (e.clientY - cropState.py) * scale));
     cropState.px = e.clientX;
     cropState.py = e.clientY;
     drawCrop();
@@ -335,7 +337,8 @@
     } else {
       pic = canvas.toDataURL('image/jpeg', .9);
     }
-    $p('picLabel').textContent = 'Photo saved';
+    $p('picLabel').textContent = 'Change profile photo';
+    $p('avatarCurrent').src = pic;
     $p('cropModal').hidden = true;
     cropImage = null;
     say('Profile photo saved!');
