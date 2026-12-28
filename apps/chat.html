@@ -23,7 +23,7 @@ button,.pick{cursor:pointer}
 :focus-visible,.pick:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 body.noanim *{animation:none!important;transition:none!important}
 #join,#chat{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
-#join,#auth{max-width:460px;display:grid;gap:12px;padding:24px}#friends{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
+#join,#auth{max-width:460px;display:grid;gap:14px;padding:24px}#authFields{display:grid;gap:12px}#authConfirm{display:grid;gap:12px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}#authConfirm h2{font-size:21px;color:var(--ac)}#authConfirm ol{padding-left:20px;color:var(--mut);font-size:13px;display:grid;gap:6px}#authDivider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px}#authDivider:before,#authDivider:after{content:"";height:1px;background:var(--line);flex:1}#guestButton{width:100%;border-color:var(--line);color:var(--tx)}#guestHint{font-size:12px;color:var(--mut);text-align:center}#friends{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
 h1{font-size:32px}
 input,.pick{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r)*.7);outline:0;min-width:0}
 input:focus{border-color:var(--ac)}
@@ -56,19 +56,36 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 
 <form id="auth">
   <h1>Bonfyre Chat</h1>
-  <p id="authHint">Sign in or create an account to use Bonfyre chat.</p>
-  <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
-  <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" minlength="8" required>
-  <input id="authUsername" placeholder="Username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" hidden>
-  <div id="authActions">
-    <button class="main" id="authSubmit">Sign in</button>
-    <button type="button" id="authToggle">Create account</button>
+  <p id="authHint">Choose how you'd like to use Bonfyre Chat.</p>
+  <div id="authFields">
+    <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+    <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" minlength="8" required>
+    <input id="authUsername" placeholder="Username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" hidden>
+    <div id="authActions">
+      <button class="main" id="authSubmit">Sign in</button>
+      <button type="button" id="authToggle">Create account</button>
+    </div>
+    <p id="authMessage" role="status"></p>
   </div>
-  <p id="authMessage" role="status"></p>
+  <section id="authConfirm" hidden aria-live="polite">
+    <h2>Check Email From Supabase</h2>
+    <p>We sent a confirmation link to the email address you entered.</p>
+    <ol>
+      <li>Open your inbox for that email address.</li>
+      <li>Find the message from Supabase. Check spam or junk if it isn't there.</li>
+      <li>Open the message and click its confirmation link.</li>
+      <li>Return to Bonfyre Chat and sign in with your email and password.</li>
+    </ol>
+    <button type="button" class="main" id="backToSignIn">Back to sign in</button>
+  </section>
+  <div id="authDivider">OR</div>
+  <button type="button" id="guestButton">Continue without an account</button>
+  <p id="guestHint">Guest chat uses Scaledrone. Friends and friend requests require an account.</p>
 </form>
 
 <form id="join" hidden>
-  <h1>Chat</h1>
+  <h1 id="joinHeading">Join a chat</h1>
+  <p id="joinHint">Choose a room and the name people will see.</p>
   <input id="code" placeholder="Room code" aria-label="Room code" required>
   <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
   <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
@@ -102,7 +119,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 <script>
 const IDS = ['OHUFaacVGP0geNkq', 'jDPttXGNJn5tW30S3K7U30egGULppuAe'];
 const $ = id => document.getElementById(id);
-let drone, name, room, pic = '', timer, authMode = 'signin', currentUser = null;
+let drone, name, room, pic = '', timer, authMode = 'signin', currentUser = null, guestMode = false;
 
 /* settings.js calls this when settings change in another tab */
 function applyPrefs() {
@@ -120,12 +137,19 @@ function authMessage(message, isError = false) {
 function setAuthMode(mode) {
   authMode = mode;
   const signup = mode === 'signup';
+  $('authFields').hidden = false;
+  $('authConfirm').hidden = true;
+  $('authDivider').hidden = false;
+  $('guestButton').hidden = false;
+  $('guestHint').hidden = false;
+  $('authEmail').required = true;
+  $('authPassword').required = true;
   $('authUsername').hidden = !signup;
   $('authUsername').required = signup;
   $('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
   $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
   $('authToggle').textContent = signup ? 'I already have an account' : 'Create account';
-  $('authHint').textContent = signup ? 'Create your Bonfyre account.' : 'Sign in to your Bonfyre account.';
+  $('authHint').textContent = signup ? 'Create an account to add friends and keep your Bonfyre identity.' : 'Sign in to access your friends and account.';
   authMessage('');
 }
 async function enterWithSession(session) {
@@ -146,6 +170,11 @@ async function enterWithSession(session) {
   $('auth').hidden = true;
   $('join').hidden = false;
   $('chat').hidden = true;
+  guestMode = false;
+  $('joinHeading').textContent = 'Join a chat';
+  $('joinHint').textContent = 'Choose a room and the name people will see.';
+  $('friends').hidden = false;
+  $('signOut').textContent = 'Sign out';
   $('status').textContent = 'Signed in as @' + name;
   loadFriends();
 }
@@ -229,6 +258,21 @@ async function searchFriends() {
 $('refreshFriends').onclick=loadFriends;
 
 $('authToggle').onclick = () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+$('backToSignIn').onclick = () => setAuthMode('signin');
+$('guestButton').onclick = () => {
+  guestMode = true;
+  currentUser = null;
+  name = '';
+  $('auth').hidden = true;
+  $('join').hidden = false;
+  $('chat').hidden = true;
+  $('friends').hidden = true;
+  $('joinHeading').textContent = 'Continue as a guest';
+  $('joinHint').textContent = 'No account needed. Choose a display name and join a Scaledrone room.';
+  $('name').value = '';
+  $('name').placeholder = 'Choose a chat name';
+  $('signOut').textContent = 'Leave chat';
+};
 $('auth').onsubmit = async e => {
   e.preventDefault();
   const email = $('authEmail').value.trim();
@@ -241,8 +285,12 @@ $('auth').onsubmit = async e => {
       const username = $('authUsername').value.trim();
       result = await window.BonfyreSupabase.signUp({ email, password, username, displayName: username });
       if (!result.error && !result.data.session) {
-        authMessage('Account created! Check your email to confirm your address, then sign in.');
-        setAuthMode('signin');
+        $('authFields').hidden = true;
+        $('authConfirm').hidden = false;
+        $('authDivider').hidden = true;
+        $('guestButton').hidden = true;
+        $('guestHint').hidden = true;
+        $('authHint').textContent = 'One last step before you can sign in.';
         $('authEmail').value = email;
       } else if (!result.error) {
         await enterWithSession(result.data.session);
@@ -260,10 +308,17 @@ $('auth').onsubmit = async e => {
   }
 };
 $('signOut').onclick = async () => {
-  await window.BonfyreSupabase.signOut();
+  if (!guestMode) await window.BonfyreSupabase.signOut();
   if (drone) drone.close();
+  drone = null;
   $('messages').replaceChildren();
-  enterWithSession(null);
+  $('chat').hidden = true;
+  $('join').hidden = true;
+  $('auth').hidden = false;
+  guestMode = false;
+  currentUser = null;
+  $('name').value = '';
+  setAuthMode('signin');
 };
 (async () => {
   if (!window.BonfyreSupabase) return authMessage('Supabase did not load. Refresh the page.', true);
@@ -305,6 +360,8 @@ $('join').onsubmit = e => {
   e.preventDefault();
   name = $('name').value.trim();
   const code = $('code').value.trim();
+  if (guestMode && !name) return toast('Choose a name before joining.');
+  if (guestMode && name.length > 24) return toast('Keep your name under 24 characters.');
   if (!name || !code) return toast('Enter a room code and a name.');
   room = 'observable-' + code;
   $('title').textContent = code;
@@ -313,7 +370,7 @@ $('join').onsubmit = e => {
   connect(0);
 };
 
-// Fills in the Public code, then joins as usual (a name is still needed)
+// Fills in the Public code, then joins as usual.
 $('public').onclick = () => {
   $('code').value = 'Public';
   $('join').requestSubmit();
