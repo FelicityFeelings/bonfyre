@@ -10,6 +10,7 @@
 <script src="../jscarryover/supabase.js"></script>
 <script src="../settings.js" data-format="json"></script>
 <script src="../settings-extra.js"></script>
+<script src="badges.js"></script>
 <script>try { VS.applyBasic(); } catch (e) {}</script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--on:#111;--r:14px;--chat:15px;--shadow:#0008;color-scheme:dark}
@@ -358,7 +359,7 @@ $('auth').onsubmit = async e => {
   try {
     let result;
     if (authMode === 'signup') {
-      const username = $('authUsername').value.trim();
+      const username = $('authUsername').value.trim().toLowerCase();
       if (slur(username)) return authMessage(NOPE, true);
       if (await taken(username)) return authMessage('That username is taken.', true);
       result = await window.BonfyreSupabase.signUp({ email, password, username, displayName: username });
@@ -706,7 +707,9 @@ document.head.append(el('style', '', `
 .who:hover::after,.who:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:130%;width:max-content;max-width:60vw;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 9px;z-index:5}
 .me small{opacity:1}.me .time{opacity:.7}
 .me .who::after,.me .tag::after{left:auto;right:0}
-.tag.owner{background:#ffd54a}
+.tag.owner{background:#ffd54a}.tag.og{background:#ffe600}.tag.tuff{background:#e53935;color:#fff}
+.unread{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;padding:0 5px;border-radius:99px;background:#e53935;color:#fff;font-size:11px;font-weight:700}
+#profile{max-height:90vh;overflow-y:auto}
 #profile{width:min(360px,92vw)}#profile>*{display:block;width:100%;margin-top:10px}
 #profile .danger{border-color:#ff7777;color:#ff7777}`));
 
@@ -720,6 +723,10 @@ box.innerHTML = `<h2>Your profile</h2>
 <p id="pUser"></p><small>Friends add you by this username. It can't be changed.</small>
 <label for="pName">Display name</label><input id="pName" maxlength="32">
 <button type="button" class="main" id="pSave">Save name</button>
+<h3>Change password</h3>
+<input id="pOld" type="password" placeholder="Current password" autocomplete="current-password" aria-label="Current password">
+<input id="pNew" type="password" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password">
+<button type="button" id="pPass">Change password</button>
 <small>To delete your account, type your username. This can't be undone.</small>
 <input id="pConfirm" autocomplete="off" aria-label="Type your username to delete">
 <button type="button" class="danger" id="pDelete" disabled>Delete account</button>
@@ -733,12 +740,13 @@ async function refreshMe() {
   me.display_name ||= me.username;
   $('name').value = me.display_name;
   button.hidden = false;
+  watchUnread();
 }
 
 button.onclick = () => {
   $('pUser').textContent = '@' + me.username;
   $('pName').value = me.display_name;
-  $('pConfirm').value = ''; $('pDelete').disabled = true;
+  $('pConfirm').value = $('pOld').value = $('pNew').value = ''; $('pDelete').disabled = true;
   box.showModal();
 };
 $('pClose').onclick = () => box.close();
@@ -813,7 +821,9 @@ function decorate(row, user, fallback) {
   meta.firstChild.replaceWith(label);
   if (!user) return badge(meta, 'guest', 'fa-user', fallback + ' is a Guest');
   const shown = label.textContent;
-  if (user.is_owner) badge(meta, 'owner', 'fa-crown', shown + ' is the owner');
+  const lists = window.BF_BADGES || {};
+  for (const [kind, icon, words] of [['owner', 'fa-crown', 'is the owner'], ['og', 'fa-star', 'is OG'], ['tuff', 'fa-medal', 'is tuff']])
+    if ((lists[kind] || []).some(u => u.toLowerCase() === user.username.toLowerCase())) badge(meta, kind, icon, shown + ' ' + words);
   if (friends.has(user.id)) badge(meta, '', 'fa-user-group', shown + ' is your Friend');
   const face = row.querySelector('.pic');
   if (String(user.avatar_url).startsWith('data:image/')) {
@@ -841,7 +851,54 @@ show = async (msg, mine) => {
     user = data?.[0] || null;
   }
   decorate(row, user, String(msg.name));
+  markRead();
 };
+
+$('authUsername').addEventListener('input', e => e.target.value = e.target.value.toLowerCase());
+
+$('pPass').onclick = async () => {
+  const old = $('pOld').value, password = $('pNew').value;
+  if (password.length < 8) return toast('Use at least 8 characters.');
+  $('pPass').disabled = true;
+  let { error } = await db().auth.signInWithPassword({ email: currentUser.email, password: old });
+  if (error) toast('Current password is wrong.');
+  else {
+    ({ error } = await db().auth.updateUser({ password }));
+    toast(error ? error.message : 'Password changed');
+    if (!error) $('pOld').value = $('pNew').value = '';
+  }
+  $('pPass').disabled = false;
+};
+
+/* Unread direct message counts */
+let counts = [], watching = false, readTimer;
+function paintUnread() {
+  for (const span of $('friendList').querySelectorAll('.friendRow span:first-child')) {
+    span.querySelector('.unread')?.remove();
+    const found = counts.find(c => '@' + friends.get(c.friend_id)?.username === span.firstChild.textContent);
+    if (found) span.append(el('b', 'unread', found.n > 99 ? '99+' : found.n));
+  }
+}
+async function refreshUnread() {
+  if (!currentUser) return;
+  const { data, error } = await db().rpc('bf_unread');
+  if (!error) { counts = data; paintUnread(); }
+}
+function markRead() {
+  clearTimeout(readTimer);
+  if (!currentUser || dm?.key !== 'recipient_id' || document.hidden) return;
+  const id = dm.id;
+  readTimer = setTimeout(async () => { await db().rpc('bf_mark_read', { f: id }); refreshUnread(); }, 300);
+}
+function watchUnread() {
+  refreshUnread();
+  if (watching) return;
+  watching = true;
+  new MutationObserver(paintUnread).observe($('friendList'), { childList: true });
+  db().channel('bf-unread').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => setTimeout(refreshUnread, 500)).subscribe();
+  setInterval(refreshUnread, 30000);
+  document.addEventListener('visibilitychange', markRead);
+}
 
 const baseDirect = openDirect;
 openDirect = (...args) => { cache.clear(); return baseDirect(...args); };
