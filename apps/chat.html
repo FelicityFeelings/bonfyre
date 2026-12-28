@@ -56,7 +56,9 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 body.inchat{padding:0}body.inchat #chat{max-width:none;height:100dvh;border:0;border-radius:0}
 #messages,#send{padding-inline:max(16px,calc((100% - 900px)/2))}
 #accountBar h2{flex:1;min-width:0}
-.tag{margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ac2);color:#111;font-size:11px;font-weight:700}
+.tag{margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ac2);color:#111;font-size:11px;position:relative;display:inline-block;cursor:help}
+.tag.guest{background:#8b919c}
+.tag:hover::after,.tag:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:130%;width:max-content;max-width:60vw;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 9px;z-index:5}
 .row{display:flex;gap:10px;align-items:center}.row .pic{width:64px;height:64px}
 #groupForm{display:grid;gap:8px}#groupPick{display:flex;flex-wrap:wrap;gap:8px}
 dialog{margin:auto;padding:20px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:var(--r)}
@@ -64,6 +66,7 @@ dialog::backdrop{background:#000a}
 #crop{display:block;width:min(280px,70vw);border-radius:50%;touch-action:none;cursor:grab;margin-bottom:12px}
 #zoom{width:100%;margin-bottom:12px}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
 
@@ -102,9 +105,10 @@ dialog::backdrop{background:#000a}
   <p id="joinHint">Choose a room and the name people will see.</p>
   <input id="code" placeholder="Room code" aria-label="Room code" required>
   <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
-  <div class="row"><img class="pic" id="preview" alt="" hidden><label class="pick"><span id="picLabel">Choose a photo</span><input type="file" id="file" accept="image/*"></label><button type="button" id="adjust" hidden>Adjust</button></div>
+  <div class="row" id="photoRow"><img class="pic" id="preview" alt="" hidden><label class="pick"><span id="picLabel">Choose a photo</span><input type="file" id="file" accept="image/*"></label><button type="button" id="adjust" hidden>Adjust</button></div>
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
+  <button type="button" id="notify">Turn on notifications</button>
 </form>
   <section id="friends">
     <h2>Friends</h2>
@@ -140,6 +144,39 @@ const $ = id => document.getElementById(id);
 let drone, name, room, pic = '', timer, authMode = 'signin', currentUser = null, guestMode = false;
 let session = 0, dm = null, channel = null, friends = new Map(), seen = new Set();
 const db = () => window.BonfyreSupabase.client;
+const BAD = new RegExp('#(?:(?:a+[^n-m]*v+[^n-m]*t+[^n-m]*t+[^n-m]*r+[^n-m]*e+|a+[^n-m]*v+[^n-m]*t+[^n-m]*t+[^n-m]*n+|s+[^n-m]*n+[^n-m]*t+[^n-m]*t+[^n-m]*b+[^n-m]*g+)|(?:s+[^n-m]*n+[^n-m]*t+|e+[^n-m]*r+[^n-m]*g+[^n-m]*n+[^n-m]*e+[^n-m]*q+|g+[^n-m]*e+[^n-m]*n+[^n-m]*a+[^n-m]*a+[^n-m]*l+|x+[^n-m]*v+[^n-m]*x+[^n-m]*r+|f+[^n-m]*c+[^n-m]*v+[^n-m]*p+|p+[^n-m]*u+[^n-m]*v+[^n-m]*a+[^n-m]*x+|t+[^n-m]*b+[^n-m]*b+[^n-m]*x+|j+[^n-m]*r+[^n-m]*g+[^n-m]*o+[^n-m]*n+[^n-m]*p+[^n-m]*x+|p+[^n-m]*b+[^n-m]*b+[^n-m]*a+|q+[^n-m]*l+[^n-m]*x+[^n-m]*r+|c+[^n-m]*n+[^n-m]*x+[^n-m]*v+|o+[^n-m]*r+[^n-m]*n+[^n-m]*a+[^n-m]*r+[^n-m]*e+)(?:f|m)?#)'.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26)).replace(/#/g, '\\b').replace(/\?:/g, '?:'), 'g');
+const clean = t => String(t).toLowerCase().replace(/_/g, ' ').replace(/[013457@$]/g, c => 'oieastas'['013457@$'.indexOf(c)]);
+const slur = t => clean(t).search(BAD) >= 0;
+const NOPE = 'Slurs are not allowed.';
+const accounts = new Map();
+let inbox = null;
+function notify(who, text) {
+  if (slur(who + ' ' + text)) return;
+  toast(who + ': ' + text.slice(0, 80));
+  if (document.hidden && window.Notification?.permission === 'granted') try { new Notification(who, { body: text.slice(0, 120) }); } catch {}
+}
+function listen() {
+  if (inbox) return;
+  inbox = db().channel('inbox').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async ({ new: m }) => {
+    if (!currentUser || m.sender_id === currentUser.id) return;
+    const open = dm && (dm.key === 'group_id' ? m.group_id === dm.id : !m.group_id && m.sender_id === dm.id);
+    if (open && !document.hidden) return;
+    const { data } = await db().from('profiles').select('username').eq('id', m.sender_id).single();
+    notify(data?.username || 'New message', m.body);
+  }).subscribe();
+}
+async function tag(meta, who, mine) {
+  const key = who.toLowerCase();
+  if (!dm && !accounts.has(key)) accounts.set(key, db().rpc('bf_name_taken', { u: who }).then(r => r.data));
+  const guest = !dm && await accounts.get(key) === false;
+  const friend = !mine && !guest && [...friends.values()].some(f => f.username.toLowerCase() === key);
+  if (!guest && !friend) return;
+  const t = el('span', guest ? 'tag guest' : 'tag');
+  t.tabIndex = 0;
+  t.dataset.tip = who + (guest ? ' is a Guest' : ' is your Friend');
+  t.append(el('i', guest ? 'fa-solid fa-user' : 'fa-solid fa-user-group'));
+  meta.append(t);
+}
 const taken = async u => (await db().rpc('bf_name_taken', { u })).data === true;
 
 /* settings.js calls this when settings change in another tab */
@@ -190,6 +227,8 @@ async function enterWithSession(session) {
   $('name').value = name;
   $('name').readOnly = true;
   setPic(data?.avatar_url || '');
+  $('photoRow').hidden = false;
+  listen();
   $('join').classList.remove('solo');
   $('auth').hidden = true;
   $('join').hidden = false;
@@ -302,7 +341,8 @@ $('guestButton').onclick = () => {
   $('friends').hidden = true;
   $('join').classList.add('solo');
   $('name').readOnly = false;
-  setPic(localStorage.getItem('bfPic') || '');
+  setPic('');
+  $('photoRow').hidden = true;
   $('joinHeading').textContent = 'Continue as a guest';
   $('joinHint').textContent = 'No account needed. Choose a display name and join a Scaledrone room.';
   $('name').value = '';
@@ -319,6 +359,7 @@ $('auth').onsubmit = async e => {
     let result;
     if (authMode === 'signup') {
       const username = $('authUsername').value.trim();
+      if (slur(username)) return authMessage(NOPE, true);
       if (await taken(username)) return authMessage('That username is taken.', true);
       result = await window.BonfyreSupabase.signUp({ email, password, username, displayName: username });
       if (!result.error && !result.data.session) {
@@ -347,6 +388,9 @@ $('auth').onsubmit = async e => {
 $('signOut').onclick = async () => {
   if (!guestMode) await window.BonfyreSupabase.signOut();
   leave();
+  if (inbox) db().removeChannel(inbox);
+  inbox = null;
+  accounts.clear();
   setPic('');
   $('chat').hidden = true;
   $('join').hidden = true;
@@ -430,15 +474,10 @@ $('saveCrop').onclick = async () => {
   o.getContext('2d').drawImage(img, 0, 0, o.width, o.height);
   try { localStorage.setItem('bfOrig' + (currentUser?.id || ''), o.toDataURL('image/jpeg', .8)); } catch {}
   $('cropper').close();
-  if (!currentUser) { setPic(data); try { localStorage.setItem('bfPic', data); } catch {} return; }
-  const path = currentUser.id + '/avatar.jpg';
-  const store = db().storage.from('bonfyre-avatars');
-  const up = await store.upload(path, await (await fetch(data)).blob(), { upsert: true, contentType: 'image/jpeg' });
-  if (up.error) return toast(up.error.message);
-  const url = store.getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
-  const { error } = await db().from('profiles').update({ avatar_url: url }).eq('id', currentUser.id);
-  if (error) return toast(error.message);
-  setPic(url); toast('Photo saved');
+  if (!currentUser) return;
+  const { error } = await db().from('profiles').update({ avatar_url: data }).eq('id', currentUser.id);
+  if (error) return toast('Could not save photo: ' + error.message);
+  setPic(data); toast('Photo saved');
 };
 
 function enterChat(title) {
@@ -460,6 +499,10 @@ function leave() {
   $('chat').hidden = true;
   document.body.classList.remove('inchat');
 }
+$('notify').onclick = async () => {
+  if (!window.Notification) return toast('This browser does not support notifications here.');
+  toast(await Notification.requestPermission() === 'granted' ? 'Notifications are on.' : 'Notifications are blocked in your browser.');
+};
 $('back').onclick = () => { leave(); $('join').hidden = false; if (currentUser) { loadFriends(); loadGroups(); } };
 
 // Private and group messages (saved in Supabase)
@@ -508,6 +551,7 @@ async function loadGroups() {
 }
 $('groupForm').onsubmit = async e => {
   e.preventDefault();
+  if (slur($('groupName').value)) return toast(NOPE);
   const ids = [...$('groupPick').querySelectorAll(':checked')].map(c => c.value);
   if (!ids.length) return toast('Pick at least one friend.');
   const { error } = await db().rpc('bf_make_group', { gname: $('groupName').value, ids });
@@ -522,6 +566,7 @@ $('roomJoin').onsubmit = async e => {
   if (guestMode && !name) return toast('Choose a name before joining.');
   if (guestMode && name.length > 24) return toast('Keep your name under 24 characters.');
   if (!name || !code) return toast('Enter a room code and a name.');
+  if (slur(name) || slur(code)) return toast(NOPE);
   if (guestMode && await taken(name)) return toast('That name belongs to an account. Pick another.');
   enterChat(code);
   room = 'observable-' + code;
@@ -565,7 +610,10 @@ function connect(i) {
       if (s !== session) return;
       const mine = member?.id === drone.clientId;
       if (data?.type === 'join' && !mine && pref('chatJoins', true)) toast(`${data.name} joined`);
-      if (data?.text) show(data, mine);
+      if (data?.text && !slur(data.name + ' ' + data.text)) {
+        show(data, mine);
+        if (!mine && document.hidden) notify(data.name, data.text);
+      }
     });
   });
   drone.on('error', fail);
@@ -578,6 +626,7 @@ $('send').onsubmit = async e => {
   e.preventDefault();
   const text = $('text').value.trim();
   if (!text || $('go').disabled) return;
+  if (slur(text)) return toast(NOPE);
   $('text').value = '';
   if (!dm) return publish({ text, profilePic: pic });
   const chat = dm;
@@ -605,8 +654,7 @@ function show({ name: who = '?', text, profilePic, time: at }, mine) {
   const bubble = el('div', 'bubble');
   const time = new Date(at || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const meta = el('small', '', String(who));
-  if (!dm && !mine && [...friends.values()].some(f => f.username.toLowerCase() === String(who).toLowerCase())) meta.append(el('span', 'tag', 'Friend'));
-  meta.append(el('span', 'time', `, ${time}`));
+    meta.append(el('span', 'time', `, ${time}`));
   const body = el('div', '');
   String(text).split(/(https?:\/\/\S+)/).forEach((part, i) => {
     if (i % 2 === 0) return body.append(part);
@@ -617,6 +665,7 @@ function show({ name: who = '?', text, profilePic, time: at }, mine) {
     body.append(a);
   });
   bubble.append(meta, body);
+  tag(meta, String(who), mine);
   row.append(face, bubble);
   $('messages').append(row);
   $('messages').scrollTop = $('messages').scrollHeight;
