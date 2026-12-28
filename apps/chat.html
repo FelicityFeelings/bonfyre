@@ -65,8 +65,8 @@ dialog{margin:auto;padding:20px;background:var(--panel);color:var(--tx);border:1
 dialog::backdrop{background:#000a}
 #crop{display:block;width:min(280px,70vw);border-radius:50%;touch-action:none;cursor:grab;margin-bottom:12px}
 #zoom{width:100%;margin-bottom:12px}
-#back::before,#signOut::before,#go::before,#mic::before,#public::before,#notify::before,#refreshFriends::before,#adjust::before,#saveCrop::before,#cancelCrop::before,#guestButton::before,#authSubmit::before,#backToSignIn::before{font:900 1em "Font Awesome 6 Free";margin-right:6px}
-#back::before{content:"\f060"}#signOut::before{content:"\f2f5"}#go::before{content:"\f1d8"}#mic::before{content:"\f130"}#public::before{content:"\f0ac"}#notify::before{content:"\f0f3"}#refreshFriends::before{content:"\f021"}#adjust::before{content:"\f125"}#saveCrop::before{content:"\f00c"}#cancelCrop::before{content:"\f00d"}#guestButton::before{content:"\f007"}#authSubmit::before{content:"\f2f6"}#backToSignIn::before{content:"\f060"}
+#back::before,#signOut::before,#menuOut::before,#go::before,#mic::before,#public::before,#notify::before,#refreshFriends::before,#adjust::before,#saveCrop::before,#cancelCrop::before,#guestButton::before,#authSubmit::before,#backToSignIn::before{font:900 1em "Font Awesome 6 Free";margin-right:6px}
+#back::before{content:"\f060"}#menuOut::before,#signOut::before{content:"\f2f5"}#go::before{content:"\f1d8"}#mic::before{content:"\f130"}#public::before{content:"\f0ac"}#notify::before{content:"\f0f3"}#refreshFriends::before{content:"\f021"}#adjust::before{content:"\f125"}#saveCrop::before{content:"\f00c"}#cancelCrop::before{content:"\f00d"}#guestButton::before{content:"\f007"}#authSubmit::before{content:"\f2f6"}#backToSignIn::before{content:"\f060"}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -111,6 +111,7 @@ dialog::backdrop{background:#000a}
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
   <button type="button" id="notify">Turn on notifications</button>
+  <button type="button" id="menuOut">Sign out</button>
 </form>
   <section id="friends">
     <h2>Friends</h2>
@@ -237,7 +238,7 @@ async function enterWithSession(session) {
   $('joinHeading').textContent = 'Join a chat';
   $('joinHint').textContent = 'Choose a room and the name people will see.';
   $('friends').hidden = false;
-  $('signOut').textContent = 'Sign out';
+  $('signOut').textContent = $('menuOut').textContent = 'Sign out';
   $('status').textContent = 'Signed in as @' + name;
   loadFriends();
   loadGroups();
@@ -346,6 +347,7 @@ $('guestButton').onclick = () => {
   $('name').value = '';
   $('name').placeholder = 'Choose a chat name';
   $('signOut').textContent = 'Leave chat';
+  $('menuOut').textContent = 'Back to sign in';
 };
 $('auth').onsubmit = async e => {
   e.preventDefault();
@@ -379,6 +381,7 @@ $('auth').onsubmit = async e => {
     $('authSubmit').disabled = false;
   }
 };
+$('menuOut').onclick = () => $('signOut').click();
 $('signOut').onclick = async () => {
   if (!guestMode) await window.BonfyreSupabase.signOut();
   leave();
