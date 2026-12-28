@@ -23,7 +23,7 @@ button,.pick{cursor:pointer}
 :focus-visible,.pick:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 body.noanim *{animation:none!important;transition:none!important}
 #join,#chat{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
-#join,#auth{max-width:460px;display:grid;gap:12px;padding:24px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
+#join,#auth{max-width:460px;display:grid;gap:12px;padding:24px}#friends{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
 h1{font-size:32px}
 input,.pick{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r)*.7);outline:0;min-width:0}
 input:focus{border-color:var(--ac)}
@@ -74,6 +74,17 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
+  <section id="friends">
+    <h2>Friends</h2>
+    <input id="friendSearch" placeholder="Search username…" autocomplete="off" maxlength="24">
+    <div id="friendResults"></div>
+    <h3>Requests</h3>
+    <div id="friendRequests"></div>
+    <h3>Your friends</h3>
+    <div id="friendList"></div>
+    <p id="friendNote">Search for someone's Bonfyre username to add them.</p>
+    <button type="button" id="refreshFriends">Refresh friends</button>
+  </section>
 </form>
 
 <main id="chat" hidden>
@@ -136,7 +147,87 @@ async function enterWithSession(session) {
   $('join').hidden = false;
   $('chat').hidden = true;
   $('status').textContent = 'Signed in as @' + name;
+  loadFriends();
 }
+
+async function loadFriends() {
+  if (!currentUser) return;
+  const client = window.BonfyreSupabase.client;
+  const requestsBox = $('friendRequests');
+  const friendsBox = $('friendList');
+  requestsBox.replaceChildren();
+  friendsBox.replaceChildren();
+  const [req, links] = await Promise.all([
+    client.from('friend_requests').select('id,sender_id,recipient_id,status,created_at').or('sender_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false}),
+    client.from('friendships').select('friend_id').eq('user_id',currentUser.id)
+  ]);
+  if (req.error || links.error) {
+    $('friendNote').textContent = req.error?.message || links.error?.message || 'Could not load friends.';
+    return;
+  }
+  const incoming = (req.data || []).filter(x => x.recipient_id === currentUser.id && x.status === 'pending');
+  const outgoing = (req.data || []).filter(x => x.sender_id === currentUser.id && x.status === 'pending');
+  const ids = [...new Set([...(links.data || []).map(x=>x.friend_id), ...incoming.map(x=>x.sender_id), ...outgoing.map(x=>x.recipient_id)])];
+  let profiles = [];
+  if (ids.length) {
+    const p = await client.from('profiles').select('id,username,display_name').in('id',ids);
+    if (!p.error) profiles = p.data || [];
+  }
+  const profile = id => profiles.find(x=>x.id===id);
+  const row = (label, action, disabled=false) => {
+    const wrap=document.createElement('div'); wrap.className='friendRow';
+    const span=document.createElement('span'); span.textContent=label;
+    const btn=document.createElement('button'); btn.type='button'; btn.textContent=action.label; btn.disabled=disabled;
+    if (action.run) btn.onclick=action.run;
+    wrap.append(span,btn); return wrap;
+  };
+  if (!incoming.length && !outgoing.length) requestsBox.textContent='No pending requests.';
+  for (const item of incoming) {
+    const p=profile(item.sender_id);
+    requestsBox.append(row('@'+(p?.username||'Unknown user')+' wants to be your friend',{
+      label:'Accept',run:async()=>{const {error}=await client.from('friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',item.id);if(error)toast(error.message);else{toast('Friend request accepted!');loadFriends();}}
+    }));
+    const decline=document.createElement('button'); decline.type='button'; decline.textContent='Decline';
+    decline.onclick=async()=>{const {error}=await client.from('friend_requests').update({status:'declined',updated_at:new Date().toISOString()}).eq('id',item.id);if(error)toast(error.message);else loadFriends();};
+    requestsBox.lastChild.append(decline);
+  }
+  for (const item of outgoing) {
+    const p=profile(item.recipient_id);
+    requestsBox.append(row('Sent to @'+(p?.username||'Unknown user'),{label:'Pending'},true));
+  }
+  const friendProfiles=(links.data||[]).map(x=>profile(x.friend_id)).filter(Boolean);
+  if (!friendProfiles.length) friendsBox.textContent='No friends yet. Search for a username above.';
+  for (const p of friendProfiles) friendsBox.append(row('@'+p.username,{label:'Added'},true));
+  $('friendNote').textContent='Share your username so friends can find you.';
+}
+let searchDelay;
+$('friendSearch').addEventListener('input',()=>{
+  clearTimeout(searchDelay);
+  searchDelay=setTimeout(searchFriends,250);
+});
+async function searchFriends() {
+  const term=$('friendSearch').value.trim().replace(/[%_]/g,'');
+  const box=$('friendResults'); box.replaceChildren();
+  if (!term || !currentUser) return;
+  const {data,error}=await window.BonfyreSupabase.client.from('profiles')
+    .select('id,username,display_name').ilike('username',term+'%').neq('id',currentUser.id).limit(8);
+  if (error) { $('friendNote').textContent=error.message; return; }
+  if (!data?.length) { box.textContent='No users found.'; return; }
+  for (const p of data) {
+    const wrap=document.createElement('div'); wrap.className='friendRow';
+    const label=document.createElement('span'); label.textContent='@'+p.username;
+    const btn=document.createElement('button'); btn.type='button'; btn.textContent='Add friend';
+    btn.onclick=async()=>{
+      btn.disabled=true;
+      const {error}=await window.BonfyreSupabase.client.from('friend_requests').insert({sender_id:currentUser.id,recipient_id:p.id});
+      if (error) { toast(error.code==='23505'?'A request already exists.':error.message); btn.disabled=false; }
+      else { toast('Friend request sent!'); btn.textContent='Request sent'; loadFriends(); }
+    };
+    wrap.append(label,btn); box.append(wrap);
+  }
+}
+$('refreshFriends').onclick=loadFriends;
+
 $('authToggle').onclick = () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
 $('auth').onsubmit = async e => {
   e.preventDefault();
