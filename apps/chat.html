@@ -10,7 +10,7 @@
 <script src="../jscarryover/supabase.js"></script>
 <script src="../settings.js" data-format="json"></script>
 <script src="../settings-extra.js"></script>
-<script src="badges.js"></script>
+<script src="../badges.js"></script>
 <script>try { VS.applyBasic(); } catch (e) {}</script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--on:#111;--r:14px;--chat:15px;--shadow:#0008;color-scheme:dark}
@@ -116,7 +116,7 @@ dialog::backdrop{background:#000a}
 </form>
   <section id="friends">
     <h2>Friends</h2>
-    <input id="friendSearch" placeholder="Search username…" autocomplete="off" maxlength="24">
+    <input id="friendSearch" type="search" name="bf-friend-username-search" placeholder="Search username…" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24">
     <div id="friendResults"></div>
     <h3>Requests</h3>
     <div id="friendRequests"></div>
