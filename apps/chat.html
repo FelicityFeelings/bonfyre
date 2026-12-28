@@ -89,7 +89,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <p id="joinHint">Choose a room and the name people will see.</p>
   <input id="code" placeholder="Room code" aria-label="Room code" required>
   <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
-  <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
+  <div style="display:flex;align-items:center;gap:12px"><img id="avatarCurrent" class="avatarPreview" alt="Your profile photo"><label class="pick" style="flex:1"><span id="picLabel">Choose and crop profile photo</span><input type="file" id="file" accept="image/*"></label></div>
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
   <button type="button" id="logout">Sign out</button>
@@ -180,6 +180,8 @@ async function enterWithSession(session) {
     return;
   }
   name = data?.username || currentUser.user_metadata?.username || 'BonfyreUser';
+  pic = data?.avatar_url || '';
+  $('avatarCurrent').src = pic || '';
   $('name').value = name;
   $('auth').hidden = true;
   $('join').hidden = false;
