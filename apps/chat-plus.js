@@ -359,14 +359,16 @@
     clearTimeout(window.bonfyreFriendSearchTimer);
     window.bonfyreFriendSearchTimer = setTimeout(searchFriendsPlus, 250);
   });
-  $p('refreshFriends').addEventListener('click', loadFriendsPlus);
-  $p('send').addEventListener('submit', event => {
+  $p('refreshFriends').onclick = loadFriendsPlus;
+  const previousSendHandler = $p('send').onsubmit;
+  $p('send').onsubmit = event => {
     if (plusMode) sendConversationMessage(event);
-  });
-  $p('signOut').addEventListener('click', event => {
+    else if (previousSendHandler) previousSendHandler.call($p('send'), event);
+  };
+  $p('signOut').onclick = event => {
     event.preventDefault();
-    if (plusMode || !$p('chat').hidden) backToLobby();
-  });
+    backToLobby();
+  };
   $p('logout').addEventListener('click', signOutToAuth);
 
   // Guests get a centered, single-column room picker. Account users get the separate friends panel.
