@@ -58,6 +58,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <input id="name" placeholder="Your name" aria-label="Your name" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers and spaces only" maxlength="24" required>
   <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
   <button class="main">Join room</button>
+  <button type="button" id="public">Join Public Chat</button>
 </form>
 
 <main id="chat" hidden>
@@ -122,6 +123,12 @@ $('join').onsubmit = e => {
   $('join').hidden = true;
   $('chat').hidden = false;
   connect(0);
+};
+
+// Fills in the Public code, then joins as usual (a name is still needed)
+$('public').onclick = () => {
+  $('code').value = 'Public';
+  $('join').requestSubmit();
 };
 
 // Tries the first channel ID, then the backup
