@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Settings</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="js/settings/settings-extra.js"></script>
-<script src="js/settings/tab-cloak.js"></script>
+<script src="jscarryover/settings-extra.js"></script>
+<script src="jscarryover/tab-cloak.js"></script>
 <style>
 :root{--bg:#0c0f16;--panel:#141925;--line:#222a3b;--tx:#eef1f7;--mut:#8a94aa;--ac:#ffb02e;--ac2:#ff6b4a;--r:14px;--on:#111;color-scheme:dark}
 html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--mut:#5b6478;color-scheme:light}
@@ -141,7 +141,7 @@ function settings() {
     ['/', 'Focus search (video and media)'], ['Space (music)', 'Play or pause a song'], ['← → (music)', 'Seek 5s in a song']
   ];
 
-  const warning = window.VX ? '' : '<div class="warn"><b>js/settings/settings-extra.js did not load.</b><br>Tab labels, corner style, sidebar and the Media, Music and Chat settings will not work until it does. Make sure <code>js/settings/settings-extra.js</code> exists, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
+  const warning = window.VX ? '' : '<div class="warn"><b>jscarryover/settings-extra.js did not load.</b><br>Tab labels, corner style, sidebar and the Media, Music and Chat settings will not work until it does. Make sure <code>jscarryover/settings-extra.js</code> exists, then hard-refresh (Ctrl/Cmd+Shift+R).</div>';
 
   const regions = ['US', 'GB', 'CA', 'AU', 'IN', 'DE', 'FR', 'JP', 'BR'];
   const langs = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['es-ES', 'Spanish'], ['fr-FR', 'French'], ['de-DE', 'German']];
@@ -203,7 +203,7 @@ function settings() {
 
   window.TabCloak
     ? TabCloak.ui($('#cloak'))
-    : $('#cloak').innerHTML = '<div class="warn">js/settings/tab-cloak.js did not load. Check that the file exists, then reload.</div>';
+    : $('#cloak').innerHTML = '<div class="warn">jscarryover/tab-cloak.js did not load. Check that the file exists, then reload.</div>';
 
   $$('.seg').forEach(group => {
     group.onclick = e => {
