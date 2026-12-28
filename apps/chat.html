@@ -17,13 +17,13 @@ html[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--line:#dde2ec;--tx:#141824;--m
 html{background:var(--bg)}
 *{margin:0;padding:0;box-sizing:border-box}
 [hidden]{display:none!important}
-body{font:15px/1.4 'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100dvh;display:grid;place-items:center;padding:20px}
+body{font:15px/1.4 'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px}
 button,input{font:inherit;color:inherit}
 button,.pick{cursor:pointer}
 :focus-visible,.pick:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 body.noanim *{animation:none!important;transition:none!important}
 #join,#chat,#roomJoin,#friends{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}
-#join{max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);align-items:start;gap:16px}#roomJoin,#auth{max-width:460px;display:grid;gap:14px;padding:24px}#friends{padding:24px;display:grid;gap:10px;align-content:start;min-width:0}#authFields{display:grid;gap:12px}#authConfirm{display:grid;gap:12px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}#authConfirm h2{font-size:21px;color:var(--ac)}#authConfirm ol{padding-left:20px;color:var(--mut);font-size:13px;display:grid;gap:6px}#authDivider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px}#authDivider:before,#authDivider:after{content:"";height:1px;background:var(--line);flex:1}#guestButton{width:100%;border-color:var(--line);color:var(--tx)}#guestHint{font-size:12px;color:var(--mut);text-align:center}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
+#join{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);align-items:start;gap:16px}#join.guest-layout{max-width:460px;grid-template-columns:1fr}#roomJoin{width:100%}#roomJoin,#auth{max-width:460px;display:grid;gap:14px;padding:24px}#friends{padding:24px;display:grid;gap:10px;align-content:start;min-width:0}#authFields{display:grid;gap:12px}#authConfirm{display:grid;gap:12px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}#authConfirm h2{font-size:21px;color:var(--ac)}#authConfirm ol{padding-left:20px;color:var(--mut);font-size:13px;display:grid;gap:6px}#authDivider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px}#authDivider:before,#authDivider:after{content:"";height:1px;background:var(--line);flex:1}#guestButton{width:100%;border-color:var(--line);color:var(--tx)}#guestHint{font-size:12px;color:var(--mut);text-align:center}#friends h2{font-size:19px}#friendResults,#friendRequests,#friendList{display:grid;gap:7px} .friendRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.friendRow span{overflow-wrap:anywhere}.friendRow button{padding:6px 10px;font-size:12px;white-space:nowrap}#friendNote{color:var(--mut);font-size:12px}#auth{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:0 24px 60px var(--shadow)}#auth p{color:var(--mut);font-size:13px}#authActions{display:flex;gap:8px;flex-wrap:wrap}#authActions button{flex:1}#accountBar{display:flex;justify-content:space-between;align-items:center;gap:12px}#accountBar small{overflow-wrap:anywhere}
 h1{font-size:32px}
 input,.pick{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r)*.7);outline:0;min-width:0}
 input:focus{border-color:var(--ac)}
@@ -32,11 +32,11 @@ input:focus{border-color:var(--ac)}
 button{padding:10px 16px;border-radius:calc(var(--r)*.7);border:1px solid var(--ac);background:none;color:var(--ac);font-weight:700}
 button.main,button.on{background:var(--ac);color:var(--on)}
 button:disabled{opacity:.5;cursor:default}
-#chat{max-width:720px;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-header{padding:16px 20px;border-bottom:1px solid var(--line)}
+#chat{width:100vw;max-width:none;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:0;box-shadow:none;border:0;margin:0;position:fixed;inset:0}
+header{padding:16px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
 header h2{font-size:21px;overflow-wrap:anywhere}
 #status,small{color:var(--mut);font-size:13px}
-#messages{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+#messages{flex:1;min-height:0;overflow-y:auto;padding:24px clamp(16px,5vw,72px);display:flex;flex-direction:column;gap:14px;width:100%;max-width:1180px;margin:0 auto}
 .msg{display:flex;gap:10px;align-items:flex-end;max-width:82%}
 .msg.me{align-self:flex-end;flex-direction:row-reverse}
 .pic{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:var(--bg);color:var(--ac);font-weight:700}
@@ -46,10 +46,10 @@ header h2{font-size:21px;overflow-wrap:anywhere}
 .me small{color:inherit;opacity:.7}
 .bubble a{color:inherit}
 body.chat-notime .time,body.chat-nopics .pic{display:none}
-#send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#send{display:flex;gap:8px;padding:14px clamp(12px,4vw,48px);border-top:1px solid var(--line);background:var(--panel);width:100%;margin:0 auto}#send #text{max-width:1180px}#roomJoin h1{font-size:30px}#messagingTools{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}#messagingTools select{min-height:92px}#dmList,#groupList{display:grid;gap:7px}.miniRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.miniRow button{padding:6px 10px;font-size:12px}.friendTag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:99px;background:#ffb02e22;color:var(--ac);font-size:10px;font-weight:700;vertical-align:middle}.avatarPreview{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--bg)}#cropModal{position:fixed;inset:0;z-index:50;background:#000b;display:grid;place-items:center;padding:18px}#cropCard{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px;box-shadow:0 20px 70px #0008}#cropCanvas{width:256px;height:256px;max-width:100%;aspect-ratio:1;border-radius:50%;justify-self:center;touch-action:none;background:var(--bg);cursor:grab}#cropActions{display:flex;gap:8px}#cropActions button{flex:1}#chatBack{border-color:var(--line);color:var(--tx)}#logout{width:100%;border-color:var(--line);color:var(--tx)}
 #text{flex:1}
 #toast{position:fixed;top:14px;left:50%;translate:-50%;width:max-content;max-width:90vw;background:var(--ac);color:var(--on);padding:10px 18px;border-radius:99px;font-weight:700}
-@media(max-width:700px){#join{grid-template-columns:1fr;max-width:460px}#roomJoin,#friends{max-width:none}}@media(max-width:500px){body{padding:8px}#send{gap:6px}#send button{padding:10px}}
+@media(max-width:700px){body{padding:12px}#join{grid-template-columns:1fr;max-width:480px}#roomJoin,#friends{max-width:none}}@media(max-width:500px){body{padding:8px}#send{gap:6px}#send button{padding:10px}header{padding:12px}#messages{padding:16px 12px}}
 </style>
 </head>
 <body>
@@ -92,6 +92,7 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
   <label class="pick"><span id="picLabel">Add a photo (optional)</span><input type="file" id="file" accept="image/*"></label>
   <button class="main">Join room</button>
   <button type="button" id="public">Join Public Chat</button>
+  <button type="button" id="logout">Sign out</button>
 </form>
   <section id="friends">
     <h2>Friends</h2>
@@ -103,11 +104,19 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
     <div id="friendList"></div>
     <p id="friendNote">Search for someone's Bonfyre username to add them.</p>
     <button type="button" id="refreshFriends">Refresh friends</button>
+    <section id="messagingTools">
+      <h3>Direct messages</h3><div id="dmList"><p id="dmEmpty">Your friends will appear here.</p></div>
+      <h3>Group chats</h3><div id="groupList"><p>No group chats yet.</p></div>
+      <input id="groupName" maxlength="60" placeholder="New group name">
+      <select id="groupMembers" multiple aria-label="Choose friends for group chat"></select>
+      <button type="button" id="createGroup">Create group chat</button>
+      <p id="groupNote">Select one or more friends to start a group.</p>
+    </section>
   </section>
 </div>
 
 <main id="chat" hidden>
-  <header><div id="accountBar"><h2 id="title"></h2><button type="button" id="signOut">Sign out</button></div><div id="status">Connecting…</div></header>
+  <header><div id="accountBar"><h2 id="title"></h2><button type="button" id="signOut">Leave chat</button></div><div id="status">Connecting…</div></header>
   <div id="messages" aria-live="polite"></div>
   <form id="send">
     <input id="text" placeholder="Message" aria-label="Message" maxlength="1000" autocomplete="off">
@@ -117,6 +126,9 @@ body.chat-notime .time,body.chat-nopics .pic{display:none}
 </main>
 
 <div id="toast" role="status" hidden></div>
+<div id="cropModal" hidden>
+  <div id="cropCard"><h2>Adjust profile photo</h2><p>Drag the image to position it. Use zoom to frame it.</p><canvas id="cropCanvas" width="512" height="512"></canvas><label>Zoom <input id="cropZoom" type="range" min="1" max="3" step=".01" value="1"></label><div id="cropActions"><button type="button" id="cropCancel">Cancel</button><button type="button" class="main" id="cropSave">Save photo</button></div></div>
+</div>
 
 <script>
 const IDS = ['OHUFaacVGP0geNkq', 'jDPttXGNJn5tW30S3K7U30egGULppuAe'];
