@@ -11,14 +11,17 @@
 :root{--bg:#15171b;--t:#ece9e1;--m:#9a9ca3;--a:#f2b84b;--on:#15171b;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f4f3ee;--t:#1d1f24;--m:#666a73;--a:#b7791f;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow-x:hidden;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
-main{width:100%;max-width:620px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;overflow-x:hidden;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+
+/* 404 above the fire */
 .code{margin:0;letter-spacing:.03em;font:400 clamp(96px,26vw,210px)/1 "Bagel Fat One","Arial Rounded MT Bold",Impact,sans-serif}
 h2{font:italic 700 clamp(24px,5vw,34px) Georgia,"Iowan Old Style",serif;margin:0 0 6px}
 p{color:var(--m);margin:0 0 22px}
-a{display:inline-block;background:var(--a);color:var(--on);font-weight:600;text-decoration:none;border-radius:8px;padding:10px 18px;transition:filter .18s ease,transform .18s ease}
-a:hover{filter:brightness(1.08);transform:translateY(-1px)}
+a{display:inline-block;background:var(--a);color:var(--on);font-weight:600;text-decoration:none;border-radius:8px;padding:10px 18px}
+a:hover{filter:brightness(1.08)}
 a:focus-visible{outline:2px solid var(--t);outline-offset:3px}
+
+/* ---------- classic Bonfyre fire ---------- */
 .bonfyre-fire{width:min(340px,78vw);aspect-ratio:34/37;position:relative;display:grid;place-items:center;margin:0 auto;filter:drop-shadow(0 0 28px #ff6b1833)}
 .bonfyre-glow{position:absolute;width:76%;height:45%;bottom:9%;border-radius:50%;background:radial-gradient(ellipse,#ff6a18aa 0%,#f33b1533 42%,transparent 72%);filter:blur(15px);animation:bonfyre-glow 2.2s ease-in-out infinite alternate}
 .bonfyre-flames{position:absolute;inset:3% 5% 12%}
@@ -38,46 +41,66 @@ a:focus-visible{outline:2px solid var(--t);outline-offset:3px}
 @keyframes bonfyre-flicker{0%{filter:brightness(.94);scale:1 .96;rotate:-2deg}40%{scale:.97 1.04;rotate:1deg}100%{filter:brightness(1.12);scale:1.03 1;rotate:2deg}}
 @keyframes bonfyre-glow{from{opacity:.65;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
 @keyframes bonfyre-spark{0%{opacity:0;transform:translate(0,15px) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(12px,-145px) scale(0)}}
-@media(prefers-reduced-motion:reduce){.bonfyre-flame,.bonfyre-glow,.bonfyre-spark{animation:none!important}a{transition:none}}
+@media(prefers-reduced-motion:reduce){.bonfyre-flame,.bonfyre-glow,.bonfyre-spark{animation:none!important}}
+/* rare glitch */
+.code{position:relative;width:max-content;margin-inline:auto}
+.code::before,.code::after{content:attr(data-text);content:attr(data-text) / "";position:absolute;inset:0;opacity:0;pointer-events:none}
+.code::before{color:#ff3d6e}
+.code::after{color:#3de8ff}
+.code.glitch{animation:shake .22s steps(2,end)}
+.code.glitch::before{opacity:.85;animation:slice-a .22s steps(3,end)}
+.code.glitch::after{opacity:.85;animation:slice-b .22s steps(4,end)}
+@keyframes shake{20%{transform:translate(-5px,2px) skewX(8deg)}50%{transform:translate(6px,-2px)}80%{transform:translate(-3px,0) skewX(-10deg)}}
+@keyframes slice-a{0%{transform:translateX(-10px);clip-path:inset(10% 0 60% 0)}50%{transform:translateX(8px);clip-path:inset(55% 0 15% 0)}100%{transform:translateX(-5px);clip-path:inset(30% 0 40% 0)}}
+@keyframes slice-b{0%{transform:translateX(10px);clip-path:inset(65% 0 5% 0)}50%{transform:translateX(-9px);clip-path:inset(20% 0 55% 0)}100%{transform:translateX(6px);clip-path:inset(75% 0 8% 0)}}
 </style>
 </head>
 <body>
 <main>
-  <h1 class="code">404</h1>
-  <div class="bonfyre-fire" aria-hidden="true">
-    <div class="bonfyre-glow"></div>
-    <div class="bonfyre-flames">
-      <div class="bonfyre-flame outer"></div>
-      <div class="bonfyre-flame left"></div>
-      <div class="bonfyre-flame right"></div>
-      <div class="bonfyre-flame core"></div>
-      <span class="bonfyre-spark"></span>
-      <span class="bonfyre-spark s2"></span>
-      <span class="bonfyre-spark s3"></span>
-      <span class="bonfyre-spark s4"></span>
+  <h1 class="code" data-text="404">404</h1>
+    <div class="bonfyre-fire" aria-hidden="true">
+      <div class="bonfyre-glow"></div>
+      <div class="bonfyre-flames">
+        <div class="bonfyre-flame outer"></div>
+        <div class="bonfyre-flame left"></div>
+        <div class="bonfyre-flame right"></div>
+        <div class="bonfyre-flame core"></div>
+        <span class="bonfyre-spark"></span>
+        <span class="bonfyre-spark s2"></span>
+        <span class="bonfyre-spark s3"></span>
+        <span class="bonfyre-spark s4"></span>
+      </div>
+      <div class="bonfyre-logs">
+        <div class="bonfyre-log one"></div>
+        <div class="bonfyre-log two"></div>
+      </div>
     </div>
-    <div class="bonfyre-logs">
-      <div class="bonfyre-log one"></div>
-      <div class="bonfyre-log two"></div>
-    </div>
-  </div>
   <h2>Page not found</h2>
   <p>This page doesn’t exist or has moved. Head back to the fire.</p>
   <a href="/">Back to Bonfyre</a>
 </main>
 <script>
-// Match the theme and accent saved by the main Bonfyre app.
-try {
-  const get = key => JSON.parse(localStorage.getItem(key));
-  const root = document.documentElement;
-  if (get('mode') === 'light') root.dataset.theme = 'light';
-  const accent = get('accent');
-  if (typeof accent === 'string' && /^#[0-9a-f]{6}$/i.test(accent)) {
-    root.style.setProperty('--a', accent);
-    const [r,g,b] = [1,3,5].map(i => parseInt(accent.slice(i,i+2),16));
-    root.style.setProperty('--on', r*.299 + g*.587 + b*.114 > 140 ? '#15171b' : '#ffffff');
+// Use the same saved light/dark mode and theme color as the main app
+try{
+  const get=k=>JSON.parse(localStorage.getItem(k));
+  const r=document.documentElement;
+  if(get('mode')==='light')r.dataset.theme='light';
+  const c=get('accent');
+  if(/^#[0-9a-f]{6}$/i.test(c)){
+    r.style.setProperty('--a',c);
+    const [R,G,B]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+    r.style.setProperty('--on',R*.299+G*.587+B*.114>140?'#15171b':'#ffffff');
   }
-} catch (error) {}
+}catch(e){}
+// glitch the 404 once every 6 to 15 seconds
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const code=document.querySelector('.code');
+  const later=()=>setTimeout(()=>{
+    code.classList.add('glitch');
+    setTimeout(()=>{code.classList.remove('glitch');later()},220);
+  },6000+Math.random()*9000);
+  later();
+}
 </script>
 </body>
 </html>
