@@ -245,22 +245,22 @@ async function enterWithSession(session) {
   loadGroups();
 }
 
+let friendLoad = 0;
 async function loadFriends() {
   if (!currentUser) return;
+  const run = ++friendLoad;
   const client = window.BonfyreSupabase.client;
   const requestsBox = $('friendRequests');
   const friendsBox = $('friendList');
-  requestsBox.replaceChildren();
-  friendsBox.replaceChildren();
   const [req, links] = await Promise.all([
     client.from('friend_requests').select('id,sender_id,recipient_id,status,created_at').or('sender_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false}),
     client.from('friendships').select('friend_id').eq('user_id',currentUser.id)
   ]);
+  if (run !== friendLoad || !currentUser) return;
   if (req.error || links.error) {
     $('friendNote').textContent = req.error?.message || links.error?.message || 'Could not load friends.';
     return;
   }
-  friends = new Map();
   const mineIds = new Set((links.data || []).map(x=>x.friend_id));
   const incoming = (req.data || []).filter(x => x.recipient_id === currentUser.id && x.status === 'pending' && !mineIds.has(x.sender_id));
   const outgoing = (req.data || []).filter(x => x.sender_id === currentUser.id && x.status === 'pending' && !mineIds.has(x.recipient_id));
@@ -270,6 +270,11 @@ async function loadFriends() {
     const p = await client.from('profiles').select('id,username,avatar_url').in('id',ids);
     if (!p.error) profiles = p.data || [];
   }
+  // Only the newest load gets to draw
+  if (run !== friendLoad || !currentUser) return;
+  friends = new Map();
+  requestsBox.replaceChildren();
+  friendsBox.replaceChildren();
   const profile = id => profiles.find(x=>x.id===id);
   const row = (label, action, disabled=false) => {
     const wrap=document.createElement('div'); wrap.className='friendRow';
@@ -314,6 +319,9 @@ async function searchFriends() {
   if (!term || !currentUser) return;
   const {data,error}=await window.BonfyreSupabase.client.from('profiles')
     .select('id,username,display_name').ilike('username',term+'%').neq('id',currentUser.id).limit(8);
+  // Ignore results for an old search
+  if (term !== $('friendSearch').value.trim().replace(/[%_]/g,'')) return;
+  box.replaceChildren();
   if (error) { $('friendNote').textContent=error.message; return; }
   if (!data?.length) { box.textContent='No users found.'; return; }
   for (const p of data) {
