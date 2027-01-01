@@ -66,7 +66,6 @@ renderFilters();renderOriginals();renderExternal([]);
 $("#filters").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;activeCategory=b.dataset.cat;renderFilters();renderOriginals();if(activeCategory==="Research"){$("#externalSection").classList.remove("hidden");$("#externalGrid").innerHTML='<div class="empty">Search for a subject above to discover academic research.</div>'}};
 $("#articlesGrid").onclick=e=>{const c=e.target.closest("[data-id]");if(c)openOriginal(c.dataset.id)};
 $("#externalGrid").onclick=e=>{const c=e.target.closest("[data-id]");if(!c)return;const id=c.dataset.id;if(id.startsWith("wiki:"))openExternal(id);else{const item=(window.externalItems||[]).find(x=>x.id===id);if(item?.url)window.open(item.url,"_blank","noopener")}};
-$("#searchForm").addEventListener("submit",e=>{e.preventDefault();runSearch($("#searchInput").value)});
 $("#backBtn").onclick=showLibrary;
 $("#themeToggle").onclick=()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==="light"?"dark":"light";try{localStorage.setItem("bonfyre-articles-theme",root.dataset.theme)}catch(e){}};
 try{const saved=localStorage.getItem("bonfyre-articles-theme");if(saved)document.documentElement.dataset.theme=saved}catch(e){}
