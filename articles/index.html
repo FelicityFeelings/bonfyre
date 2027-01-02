@@ -83,12 +83,22 @@ $("#search").onsubmit=async e=>{
 };
 
 let opened=0;
+const homeTitle=document.title;
+function showLibrary(){opened++;$("#reader").hidden=true;$("#library").hidden=false;document.title=homeTitle}
 function show(html){$("#library").hidden=true;$("#reader").hidden=false;$("#article").innerHTML=html;scrollTo(0,0)}
-$("#back").onclick=()=>{opened++;$("#reader").hidden=true;$("#library").hidden=false};
+$("#back").onclick=()=>{if(location.hash)history.pushState(null,"",location.pathname+location.search);showLibrary()};
 
-$("#results").onclick=async e=>{
+$("#results").onclick=e=>{
   const b=e.target.closest("[data-i]");if(!b)return;
-  const x=found[+b.dataset.i],run=++opened;
+  const x=found[+b.dataset.i];
+  if(x.type==="Reference")location.hash="wiki/"+encodeURIComponent(x.key);
+  else if(x.type==="Research")location.hash="work/"+x.work.id.split("/").pop();
+  else openItem(x);
+};
+
+async function openItem(x){
+  const run=++opened;
+  document.title=(x.title||"Research")+" | Bonfyre";
   show("<p>Loading…</p>");
   try{
     if(x.type==="Reference"){
@@ -105,6 +115,14 @@ $("#results").onclick=async e=>{
       });
       show('<div class="tag">WIKIPEDIA · REFERENCE</div><h1>'+esc(x.title)+'</h1>'+d.body.innerHTML+'<p class="muted">Source: <a href="'+page+'" target="_blank" rel="noopener">Wikipedia and article history</a>. Text is available under CC BY-SA 4.0.</p>');
     }else if(x.type==="Research"){
+      if(!x.work){
+        const r=await fetch("https://api.openalex.org/works/"+x.id);
+        if(!r.ok)throw Error("Could not load this research record");
+        x.work=await r.json();
+        if(run!==opened)return;
+        x.title=plain(x.work.title)||"Untitled research";
+        document.title=x.title+" | Bonfyre";
+      }
       const w=x.work,words=[];
       Object.entries(w.abstract_inverted_index||{}).forEach(([word,pos])=>pos.forEach(i=>words[i]=word));
       const url=safe(w.open_access?.oa_url||w.primary_location?.landing_page_url||w.id);
@@ -112,6 +130,15 @@ $("#results").onclick=async e=>{
     }else{
       show('<div class="tag">NEWS · '+esc(x.source)+'</div><h1>'+esc(x.title)+'</h1><p class="muted">'+esc(x.date?new Date(x.date).toLocaleString():"")+'</p>'+(x.image?'<img style="width:100%;max-height:380px;object-fit:cover;border-radius:10px" src="'+esc(safe(x.image))+'" alt="">':"")+'<p>'+esc(x.description||"No preview was supplied by the publisher.")+'</p><p class="muted">NewsAPI provides headline and preview details, not the publisher’s complete article. <a href="'+esc(safe(x.url))+'" target="_blank" rel="noopener">Open original publisher page</a>.</p>');
     }
-  }catch(err){if(run===opened)show("<h1>"+esc(x.title)+"</h1><p>"+esc(err.message)+"</p>")}
+  }catch(err){if(run===opened)show("<h1>"+esc(x.title||"Article unavailable")+"</h1><p>"+esc(err.message)+"</p>")}
 };
+
+function route(){
+  if(!location.hash)return showLibrary();
+  const m=location.hash.match(/^#(wiki|work)\/(.+)$/);if(!m)return;
+  if(m[1]==="work"){if(/^W\d+$/.test(m[2]))openItem({type:"Research",id:m[2]});return}
+  try{const key=decodeURIComponent(m[2]);openItem({type:"Reference",key,title:key.replace(/_/g," ")})}catch(e){showLibrary()}
+}
+addEventListener("hashchange",route);
+route();
 </script></body></html>
