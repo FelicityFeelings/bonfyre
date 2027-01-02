@@ -1,5 +1,101 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Read reporting, reference material and research inside Bonfyre."><title>Articles | Bonfyre</title><link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/svgs/solid/fire-flame-curved.svg"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>:root{color-scheme:dark;--bg:#15171b;--panel:#1e2127;--panel2:#292d35;--text:#ece9e1;--muted:#9a9ca3;--accent:#f2b84b;--teal:#56c7b0;--line:#343944}:root[data-theme=light]{color-scheme:light;--bg:#f4f3ee;--panel:#fff;--panel2:#eceae2;--text:#1d1f24;--muted:#666a73;--accent:#b7791f;--teal:#16836d;--line:#d8d5ca}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}button{cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:0 25px}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:15px}.brand{font:italic 700 25px Georgia,serif}.brand i{color:var(--accent);margin-right:8px}.links{display:flex;gap:22px;color:var(--muted);font-size:14px}.links a:hover,.links .active{color:var(--text)}.theme{background:var(--panel)}.hero{padding:48px 0 24px}.eyebrow,.tag{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{font:700 clamp(35px,5vw,52px)/1.08 Georgia,serif;margin:8px 0}.hero p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;min-width:0}.panel h2{font:700 22px Georgia,serif;margin:0 0 8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:100px}.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:750}.result{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px;margin-top:12px;min-height:44px;font-family:ui-monospace,monospace}.lesson{border-left:3px solid var(--teal);padding-left:14px;margin:16px 0}.lesson h3{font:700 18px Georgia,serif;margin:0 0 5px}.lesson p{margin:0;color:var(--muted)}.wide{grid-column:1/-1}.foot{border-top:1px solid var(--line);margin-top:45px;padding:18px 0 35px;color:var(--muted);font-size:12px}@media(max-width:650px){.wrap{padding:0 16px}.nav{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 0}.links{order:3;width:100%;gap:17px;overflow:auto;padding-bottom:5px}.grid{grid-template-columns:1fr}.hero{padding-top:35px}}</style></head><body><div class="wrap"><header class="nav"><a class="brand" href="/"><i class="fa-solid fa-fire-flame-curved"></i>Bonfyre</a><nav class="links"><a href="/math">Math</a><a href="/english">English</a><a href="/code">Code</a><a href="/articles">Articles</a></nav><button class="theme" id="theme" aria-label="Toggle theme">◐</button></header><main id="library"><section class="hero"><div class="eyebrow">Bonfyre reading room</div><h1>Read beyond the assignment.</h1><p>Search a subject and explore reporting, reference material and academic research. Results open in Bonfyre's reader, with the original source clearly credited.</p></section><form id="search" class="row"><input id="q" required minlength="2" placeholder="Search a question or topic…" style="flex:1"><button class="primary">Search</button></form><p class="muted" id="status">Search to bring together news, Wikipedia reference pages and research indexed by OpenAlex.</p><div class="grid" id="results"><div class="panel">Try renewable energy, space exploration or the history of voting.</div></div></main><main id="reader" hidden><button id="back">← Back to results</button><article id="article" class="panel" style="max-width:850px;margin:25px auto;font:17px/1.8 Georgia,serif"></article></main><footer class="foot">Bonfyre · A practical learning space.</footer></div><script>const root=document.documentElement;try{const t=localStorage.getItem("bonfyre-theme");if(t)root.dataset.theme=t}catch(e){}document.querySelector("#theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="light"?"dark":"light";try{localStorage.setItem("bonfyre-theme",root.dataset.theme)}catch(e){}};</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/jscarryover/supabase.js"></script><script>const root=document.documentElement;try{const t=localStorage.getItem("bonfyre-theme");if(t)root.dataset.theme=t}catch(e){}document.querySelector("#theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="light"?"dark":"light";try{localStorage.setItem("bonfyre-theme",root.dataset.theme)}catch(e){}};
-const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),items=[];let found=[];async function wiki(q){let r=await fetch("https://en.wikipedia.org/w/rest.php/v1/search/page?q="+encodeURIComponent(q)+"&limit=8");if(!r.ok)throw Error("Wikipedia unavailable");let d=await r.json();return(d.pages||[]).map(p=>({type:"Reference",source:"Wikipedia",title:p.title,description:p.description||p.excerpt,key:p.key}))}async function openalex(q){let r=await fetch("https://api.openalex.org/works?search="+encodeURIComponent(q)+"&per-page=8&select=id,title,publication_year,authorships,abstract_inverted_index,open_access,primary_location");if(!r.ok)throw Error("OpenAlex unavailable");let d=await r.json();return(d.results||[]).map(w=>({type:"Research",source:"OpenAlex",title:w.title||"Untitled research",description:"Academic work"+(w.publication_year?" · "+w.publication_year:""),work:w}))}async function news(q){if(!window.BonfyreSupabase?.client)throw Error("Sign-in unavailable");let {data:{session}}=await window.BonfyreSupabase.client.auth.getSession();if(!session)throw Error("Sign in to Bonfyre to search news");let {data,error}=await window.BonfyreSupabase.client.functions.invoke("news-search",{body:{q}});if(error)throw error;return(data.articles||[]).map(a=>({type:"News",source:a.source||"Publisher",title:a.title,description:a.description,image:a.image,url:a.url,date:a.publishedAt}))}
-$("#search").onsubmit=async e=>{e.preventDefault();let q=$("#q").value.trim();$("#status").textContent="Searching the reading sources…";$("#results").innerHTML='<div class="panel">Gathering available results…</div>';let all=await Promise.allSettled([wiki(q),openalex(q),news(q)]);found=all.flatMap(x=>x.status==="fulfilled"?x.value:[]);$("#status").textContent=all.map((x,i)=>["Wikipedia","OpenAlex","NewsAPI"][i]+(x.status==="fulfilled"?" ready":" unavailable")).join(" · ");$("#results").innerHTML=found.length?found.map((x,i)=>'<button data-i="'+i+'" class="panel" style="text-align:left"><span class="tag">'+esc(x.type)+' · '+esc(x.source)+'</span><h2>'+esc(x.title)+'</h2><p class="muted">'+esc(x.description||"Open for details")+'</p></button>').join(""):'<div class="panel">No results returned. Try a broader search.</div>'};
-function show(html){$("#library").hidden=true;$("#reader").hidden=false;$("#article").innerHTML=html;scrollTo(0,0)}$("#back").onclick=()=>{$("#reader").hidden=true;$("#library").hidden=false};$("#results").onclick=async e=>{let b=e.target.closest("[data-i]");if(!b)return;let x=found[+b.dataset.i];show("<p>Loading…</p>");try{if(x.type==="Reference"){let r=await fetch("https://en.wikipedia.org/w/rest.php/v1/page/"+encodeURIComponent(x.key)+"/html");if(!r.ok)throw Error("Could not load article");let d=new DOMParser().parseFromString(await r.text(),"text/html");d.querySelectorAll("script,style,iframe,form,button,.mw-editsection,.reference,.noprint").forEach(n=>n.remove());d.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener noreferrer"});show('<div class="tag">WIKIPEDIA · REFERENCE</div><h1>'+esc(x.title)+'</h1>'+(d.querySelector(".mw-parser-output")||d.body).innerHTML+'<p class="muted">Source: <a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(x.key)+'" target="_blank" rel="noopener">Wikipedia and article history</a>. Text is available under CC BY-SA 4.0.</p>')}else if(x.type==="Research"){let w=x.work,words=[];if(w.abstract_inverted_index)Object.entries(w.abstract_inverted_index).forEach(([word,positions])=>positions.forEach(i=>words[i]=word));let url=w.open_access?.oa_url||w.primary_location?.landing_page_url||w.id;show('<div class="tag">OPENALEX · RESEARCH</div><h1>'+esc(w.title)+'</h1><p class="muted">'+esc((w.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(", "))+'</p><h2>Abstract</h2><p>'+esc(words.join(" ")||"No abstract is available in this record.")+'</p><p class="muted">Indexed by OpenAlex. <a href="'+esc(url)+'" target="_blank" rel="noopener">View publication or open-access copy</a>.</p>')}else{show('<div class="tag">NEWS · '+esc(x.source)+'</div><h1>'+esc(x.title)+'</h1><p class="muted">'+esc(x.date?new Date(x.date).toLocaleString():"")+'</p>'+(x.image?'<img style="width:100%;max-height:380px;object-fit:cover;border-radius:10px" src="'+esc(x.image)+'" alt="">':"")+'<p>'+esc(x.description||"No preview was supplied by the publisher.")+'</p><p class="muted">NewsAPI provides headline and preview details, not the publisher’s complete article. <a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open original publisher page</a>.</p>')}}catch(err){show("<h1>"+esc(x.title)+"</h1><p>"+esc(err.message)+"</p>")}};
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Read reporting, reference material and research inside Bonfyre."><title>Articles | Bonfyre</title><link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/svgs/solid/fire-flame-curved.svg"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{color-scheme:dark;--bg:#15171b;--panel:#1e2127;--panel2:#292d35;--text:#ece9e1;--muted:#9a9ca3;--accent:#f2b84b;--teal:#56c7b0;--line:#343944}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f3ee;--panel:#fff;--panel2:#eceae2;--text:#1d1f24;--muted:#666a73;--accent:#b7791f;--teal:#16836d;--line:#d8d5ca}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}button{cursor:pointer}
+.wrap{max-width:1120px;margin:auto;padding:0 25px}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:15px}
+.brand{font:italic 700 25px Georgia,serif}.brand i{color:var(--accent);margin-right:8px}.links{display:flex;gap:22px;color:var(--muted);font-size:14px}.links a:hover,.links .active{color:var(--text)}.theme{background:var(--panel)}
+.hero{padding:48px 0 24px}.eyebrow,.tag{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h1{font:700 clamp(35px,5vw,52px)/1.08 Georgia,serif;margin:8px 0}.hero p,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;min-width:0}.panel h2{font:700 22px Georgia,serif;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:100px}.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:750}
+#article{overflow-wrap:break-word;overflow-x:auto}#article img{max-width:100%;height:auto}#article a{text-decoration:underline}
+.foot{border-top:1px solid var(--line);margin-top:45px;padding:18px 0 35px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.wrap{padding:0 16px}.nav{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 0}.links{order:3;width:100%;gap:17px;overflow:auto;padding-bottom:5px}.grid{grid-template-columns:1fr}.hero{padding-top:35px}}
+</style></head><body><div class="wrap">
+<header class="nav"><a class="brand" href="/"><i class="fa-solid fa-fire-flame-curved"></i>Bonfyre</a><nav class="links"><a href="/math">Math</a><a href="/english">English</a><a href="/code">Code</a><a href="/articles" class="active">Articles</a></nav><button class="theme" id="theme" aria-label="Toggle theme">◐</button></header>
+<main id="library"><section class="hero"><div class="eyebrow">Bonfyre reading room</div><h1>Read beyond the assignment.</h1><p>Search a subject and explore reporting, reference material and academic research. Results open in Bonfyre's reader, with the original source clearly credited.</p></section>
+<form id="search" class="row"><input id="q" required minlength="2" placeholder="Search a question or topic…" aria-label="Search topic"><button class="primary">Search</button></form>
+<p class="muted" id="status">Search to bring together news, Wikipedia reference pages and research indexed by OpenAlex.</p>
+<div class="grid" id="results"><div class="panel">Try renewable energy, space exploration or the history of voting.</div></div></main>
+<main id="reader" hidden><button id="back">← Back to results</button><article id="article" class="panel" style="max-width:850px;margin:25px auto;font:17px/1.8 Georgia,serif"></article></main>
+<footer class="foot">Bonfyre · A practical learning space.</footer></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/jscarryover/supabase.js"></script>
+<script>
+const root=document.documentElement;
+try{const t=localStorage.getItem("bonfyre-theme");if(t)root.dataset.theme=t}catch(e){}
+const $=s=>document.querySelector(s);
+$("#theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="light"?"dark":"light";try{localStorage.setItem("bonfyre-theme",root.dataset.theme)}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:"#"}catch(e){return "#"}};
+const plain=s=>new DOMParser().parseFromString(s||"","text/html").body.textContent;
+let found=[],latest=0;
+
+async function wiki(q){
+  const r=await fetch("https://en.wikipedia.org/w/rest.php/v1/search/page?q="+encodeURIComponent(q)+"&limit=8");
+  if(!r.ok)throw Error("Wikipedia unavailable");
+  const d=await r.json();
+  return(d.pages||[]).map(p=>({type:"Reference",source:"Wikipedia",title:p.title,description:p.description||plain(p.excerpt),key:p.key}));
+}
+async function openalex(q){
+  const r=await fetch("https://api.openalex.org/works?search="+encodeURIComponent(q)+"&per-page=8&select=id,title,publication_year,authorships,abstract_inverted_index,open_access,primary_location");
+  if(!r.ok)throw Error("OpenAlex unavailable");
+  const d=await r.json();
+  return(d.results||[]).map(w=>({type:"Research",source:"OpenAlex",title:plain(w.title)||"Untitled research",description:"Academic work"+(w.publication_year?" · "+w.publication_year:""),work:w}));
+}
+async function news(q){
+  const client=window.BonfyreSupabase?.client;
+  if(!client)throw Error("Sign-in unavailable");
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)throw Error("Sign in to search news");
+  const {data,error}=await client.functions.invoke("news-search",{body:{q}});
+  if(error)throw error;
+  return(data.articles||[]).map(a=>({type:"News",source:a.source?.name||a.source||"Publisher",title:a.title,description:a.description,image:a.image||a.urlToImage,url:a.url,date:a.publishedAt}));
+}
+
+$("#search").onsubmit=async e=>{
+  e.preventDefault();
+  const q=$("#q").value.trim(),run=++latest;
+  $("#status").textContent="Searching the reading sources…";
+  $("#results").innerHTML='<div class="panel">Gathering available results…</div>';
+  const all=await Promise.allSettled([wiki(q),openalex(q),news(q)]);
+  if(run!==latest)return;
+  found=all.flatMap(x=>x.status==="fulfilled"?x.value:[]);
+  $("#status").textContent=all.map((x,i)=>["Wikipedia","OpenAlex","News"][i]+(x.status==="fulfilled"?" ready":" unavailable"+(i===2?" ("+x.reason.message+")":""))).join(" · ");
+  $("#results").innerHTML=found.length?found.map((x,i)=>'<button data-i="'+i+'" class="panel" style="text-align:left"><span class="tag">'+esc(x.type)+' · '+esc(x.source)+'</span><h2>'+esc(x.title)+'</h2><p class="muted">'+esc(x.description||"Open for details")+'</p></button>').join(""):'<div class="panel">No results returned. Try a broader search.</div>';
+};
+
+let opened=0;
+function show(html){$("#library").hidden=true;$("#reader").hidden=false;$("#article").innerHTML=html;scrollTo(0,0)}
+$("#back").onclick=()=>{opened++;$("#reader").hidden=true;$("#library").hidden=false};
+
+$("#results").onclick=async e=>{
+  const b=e.target.closest("[data-i]");if(!b)return;
+  const x=found[+b.dataset.i],run=++opened;
+  show("<p>Loading…</p>");
+  try{
+    if(x.type==="Reference"){
+      const r=await fetch("https://en.wikipedia.org/w/rest.php/v1/page/"+encodeURIComponent(x.key)+"/html");
+      if(!r.ok)throw Error("Could not load article");
+      const d=new DOMParser().parseFromString(await r.text(),"text/html");
+      if(run!==opened)return;
+      d.querySelectorAll("script,style,link,iframe,form,button,.mw-editsection,.reference,.noprint").forEach(n=>n.remove());
+      const page="https://en.wikipedia.org/wiki/"+encodeURIComponent(x.key);
+      d.querySelectorAll("a[href]").forEach(a=>{
+        const h=a.getAttribute("href");if(h.startsWith("#"))return;
+        try{a.href=safe(new URL(h,page).href)}catch(e){a.removeAttribute("href")}
+        a.target="_blank";a.rel="noopener noreferrer";
+      });
+      show('<div class="tag">WIKIPEDIA · REFERENCE</div><h1>'+esc(x.title)+'</h1>'+d.body.innerHTML+'<p class="muted">Source: <a href="'+page+'" target="_blank" rel="noopener">Wikipedia and article history</a>. Text is available under CC BY-SA 4.0.</p>');
+    }else if(x.type==="Research"){
+      const w=x.work,words=[];
+      Object.entries(w.abstract_inverted_index||{}).forEach(([word,pos])=>pos.forEach(i=>words[i]=word));
+      const url=safe(w.open_access?.oa_url||w.primary_location?.landing_page_url||w.id);
+      show('<div class="tag">OPENALEX · RESEARCH</div><h1>'+esc(x.title)+'</h1><p class="muted">'+esc((w.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(", "))+'</p><h2>Abstract</h2><p>'+esc(words.join(" ")||"No abstract is available in this record.")+'</p><p class="muted">Indexed by OpenAlex. <a href="'+esc(url)+'" target="_blank" rel="noopener">View publication or open-access copy</a>.</p>');
+    }else{
+      show('<div class="tag">NEWS · '+esc(x.source)+'</div><h1>'+esc(x.title)+'</h1><p class="muted">'+esc(x.date?new Date(x.date).toLocaleString():"")+'</p>'+(x.image?'<img style="width:100%;max-height:380px;object-fit:cover;border-radius:10px" src="'+esc(safe(x.image))+'" alt="">':"")+'<p>'+esc(x.description||"No preview was supplied by the publisher.")+'</p><p class="muted">NewsAPI provides headline and preview details, not the publisher’s complete article. <a href="'+esc(safe(x.url))+'" target="_blank" rel="noopener">Open original publisher page</a>.</p>');
+    }
+  }catch(err){if(run===opened)show("<h1>"+esc(x.title)+"</h1><p>"+esc(err.message)+"</p>")}
+};
 </script></body></html>
